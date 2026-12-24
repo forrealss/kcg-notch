@@ -202,5 +202,10 @@
   { "type": "reminder", "text": "birthday every year", "title": "Birthday", "months": 12 },
   { "type": "money", "text": "2x coffee 4.50", "amount": -4.5, "category": "Makan", "note": "2x coffee" },
   { "type": "money", "text": "coffee 2x4.50", "amount": -9, "category": "Makan", "note": "Coffee" },
-  { "type": "money", "text": "received $500 from Sam", "amount": 500, "category": "Lainnya", "note": "Received from Sam" }
+  { "type": "money", "text": "received $500 from Sam", "amount": 500, "category": "Lainnya", "note": "Received from Sam" },
+  { "type": "task", "text": "tonight at 1am watch the game", "title": "Watch the game", "due": "2026-12-25 01:00" },
+  { "type": "task", "text": "tomorrow night at 1 watch the game", "title": "Watch the game", "due": "2026-12-26 01:00" },
+  { "type": "task", "text": "tomorrow at 1am watch the game", "title": "Watch the game", "due": "2026-12-25 01:00" },
+  { "type": "reminder", "text": "take medicine every day from monday to friday at 8", "title": "Take medicine", "days": "12345", "at": "08:00" },
+  { "type": "reminder", "text": "gym monday to friday at 6am and 6pm", "title": "Gym", "days": "12345", "at": "06:00, 18:00" }
 ]

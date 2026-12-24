@@ -218,14 +218,14 @@ public sealed partial class QuickGrammar
 
             var (begin, length, guess) = Resolve(first.Part == ' ' ? first with { Part = part } : first, second, hint);
             var day = date ?? now.Date;
-            var start = day.AddMinutes(begin);
+            // "Besok malam jam 1" sudah lewat tengah malam; "besok jam 1 malam" tetap besok.
+            var start = day.AddMinutes(begin + (part == 'n' && first.Part == ' ' && begin < 300 ? 1440 : 0));
             var end = length is { } minutes ? start.AddMinutes(minutes) : (DateTime?)null;
             if (start <= now && day == now.Date)
             {
                 // Jam yang sudah lewat hari ini berarti malamnya, atau besok bila harinya tidak disebut.
                 if (guess && start.Hour is > 0 and < 12 && start.AddHours(12) > now && !(end?.AddHours(12) > day.AddDays(1))) (start, end) = (start.AddHours(12), end?.AddHours(12));
-                // "malam ini jam 1" sudah lewat tengah malam.
-                else if (date is null || (start.Hour < 6 && (first.Part == 'n' || part == 'n'))) (start, end) = (start.AddDays(1), end?.AddDays(1));
+                else if (date is null || (start.Hour < 5 && first.Part == 'n')) (start, end) = (start.AddDays(1), end?.AddDays(1));
             }
             if (_task.Zones.Read(m) is { } zone)
             {

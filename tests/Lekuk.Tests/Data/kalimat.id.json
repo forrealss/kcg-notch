@@ -234,5 +234,13 @@
   { "type": "money", "text": "kopi 2 x 15.000", "amount": -30000, "category": "Makan", "note": "Kopi" },
   { "type": "money", "text": "cetak foto 3x4 20rb", "amount": -20000, "category": "Lainnya", "note": "Cetak foto 3x4" },
   { "type": "task", "text": "dinas senin 11 sampai jumat 15", "title": "Dinas", "start": "2027-01-11", "due": "2027-01-15" },
-  { "type": "task", "text": "kelas sabtu 9 sampai 11", "title": "Kelas", "start": "2026-12-26 09:00", "due": "2026-12-26 11:00" }
+  { "type": "task", "text": "kelas sabtu 9 sampai 11", "title": "Kelas", "start": "2026-12-26 09:00", "due": "2026-12-26 11:00" },
+  { "type": "task", "text": "besok malam jam 1 nonton bola", "title": "Nonton bola", "due": "2026-12-26 01:00" },
+  { "type": "task", "text": "besok jam 1 malam nonton bola", "title": "Nonton bola", "due": "2026-12-25 01:00" },
+  { "type": "task", "text": "malam minggu jam 1 nonton bola", "title": "Nonton bola", "due": "2026-12-27 01:00" },
+  { "type": "task", "text": "malam ini jam 11 sampai jam 2 ronda", "title": "Ronda", "start": "2026-12-24 23:00", "due": "2026-12-25 02:00" },
+  { "type": "task", "text": "besok malam jam 12 kembang api", "title": "Kembang api", "due": "2026-12-26 00:00" },
+  { "type": "reminder", "text": "minum obat setiap hari dari senin sampai jumat jam 8", "title": "Minum obat", "days": "12345", "at": "08:00" },
+  { "type": "reminder", "text": "cek pintu setiap malam jam 1", "title": "Cek pintu", "at": "01:00" },
+  { "type": "reminder", "text": "minum obat setiap hari senin sampai jumat jam 8 dan 20", "title": "Minum obat", "days": "12345", "at": "08:00, 20:00" }
 ]

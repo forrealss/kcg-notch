@@ -52,7 +52,7 @@
   "daily": ["(?:setiap|tiap)\\s+hari"],
   "every": ["setiap", "tiap(?:-tiap)?", "saban"],
   "everyTail": ["sekali"],
-  "everyDays": ["{r}"],
+  "everyDays": ["(?:(?:setiap|tiap|saban)\\s+hari\\s+)?(?:(?:dari|mulai)\\s+)?{r}"],
   "everyWorkday": ["(?:(?:setiap|tiap|saban)\\s+)?hari\\s+kerja"],
   "everyWeekend": ["(?:setiap|tiap|saban)\\s+(?:akhir\\s+pekan|weekend)"],
   "everyDate": ["(?:setiap|tiap|saban)(?:\\s+bulan)?\\s+(?:(?:pada\\s+)?(?:tgl\\.?|tanggal))\\s*{d}(?:\\s+(?:(?:setiap|tiap)\\s+)?bulan(?:nya)?)?", "(?:tgl\\.?|tanggal)\\s*{d}\\s+(?:(?:setiap|tiap)\\s+bulan|bulannya)", "(?:setiap|tiap|saban)\\s+akhir\\s+bulan"],

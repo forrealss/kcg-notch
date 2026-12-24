@@ -54,7 +54,7 @@
   "opening": ["(?:please\\s+)?remind\\s+me(?:\\s+(?:to|about|of))?", "(?:don'?t|do\\s+not)\\s+forget(?:\\s+(?:to|about))?", "remember\\s+to"],
   "daily": ["every\\s*day", "each\\s+day", "daily"],
   "every": ["every", "each"],
-  "everyDays": ["(?:on\\s+)?{d}s", "{r}"],
+  "everyDays": ["(?:on\\s+)?{d}s", "(?:every\\s+day\\s+)?(?:from\\s+)?{r}"],
   "everyWorkday": ["(?:every|each)\\s+(?:week|work|working|business)\\s*day", "(?:on\\s+)?(?:weekdays|workdays)"],
   "everyWeekend": ["(?:every|each)\\s+weekend", "(?:on\\s+)?weekends"],
   "everyDate": ["(?:on\\s+)?(?:the\\s+)?{d}(?:st|nd|rd|th)?\\s+(?:day\\s+)?(?:of\\s+)?(?:every|each)\\s+month", "(?:every|each)\\s+month\\s+on\\s+(?:the\\s+)?{d}(?:st|nd|rd|th)?", "(?:every|each)\\s+{d}(?:st|nd|rd|th)(?!\\s+(?:minute|hour|day|week|month|year))", "(?:on\\s+)?(?:the\\s+)?(?:last\\s+day|end)\\s+of\\s+(?:every|each|the)\\s+month"],
