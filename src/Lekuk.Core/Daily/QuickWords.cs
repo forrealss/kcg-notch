@@ -45,6 +45,8 @@ public sealed class QuickWords
     public string[] ShortDays { get; set; } = [];
     public string[] DayLead { get; set; } = [];
     public string[] DayTail { get; set; } = [];
+    /// <summary>Di depan atau di belakang nama hari, berarti harinya di pekan depan: "next Friday", "Jumat depan".</summary>
+    public string[] NextDay { get; set; } = [];
     /// <summary>Dua belas isi, mulai Januari.</summary>
     public string[] Months { get; set; } = [];
     /// <summary>Bulan boleh di depan: "Dec 25".</summary>
@@ -84,6 +86,8 @@ public sealed class QuickWords
     public string[] ClockTail { get; set; } = [];
     /// <summary>Akhiran yang sudah cukup menandakan jam: "10h", "10'da".</summary>
     public string[] ClockMark { get; set; } = [];
+    /// <summary>Zona waktu setelah jam, dalam jam dari UTC: "wib" 7. Jamnya diubah ke waktu setempat.</summary>
+    public Dictionary<string, int> Zones { get; set; } = [];
     public string[] Am { get; set; } = [];
     public string[] Pm { get; set; } = [];
     /// <summary>"setengah 8" berarti 7.30.</summary>
@@ -128,6 +132,8 @@ public sealed class QuickWords
     public string[] By { get; set; } = [];
     public string[] ByAfter { get; set; } = [];
     public string[] Loose { get; set; } = [];
+    /// <summary>Pembuka kalimat yang bukan bagian judulnya: "ingatkan saya untuk", "remind me to".</summary>
+    public string[] Opening { get; set; } = [];
 
     // Pengulangan
     public string[] Daily { get; set; } = [];

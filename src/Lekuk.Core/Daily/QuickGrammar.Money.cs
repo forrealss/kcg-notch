@@ -27,7 +27,7 @@ public sealed partial class QuickGrammar
                 @"(?<whole>\d+)(?:[.,'’´](?<part>\d{1,2}))?(?!\d)",
             ]);
             string cents = $@"\s*(?:{p.And}\s+)?(?<cents>\d{{1,2}})\s*{Any(w.Cents)}{End}";
-            Amount = New($@"(?<![\w.,/:])(?<sign>[+\-−])?\s*(?:(?<cur>{currency})\s*)?(?:(?:{number})(?!\s*%|[/:]\d)|{Sums.Pattern()}{End}|{p.Numbers.Pattern()}(?=\s+(?:{scale}|{currency}){End}))"
+            Amount = New($@"(?<![\w.,/:])(?:(?<times>\d{{1,2}})\s*[x×*]\s*)?(?<sign>[+\-−])?\s*(?:(?<cur>{currency})\s*)?(?:(?:{number})(?!\s*%|[/:]\d)|{Sums.Pattern()}{End}|{p.Numbers.Pattern()}(?=\s+(?:{scale}|{currency}){End}))"
                 + $@"(?:\s*{scale})?(?:\s*(?<hundredth>{Any(w.Cents)})|\s*(?<cur>{currency})(?:{cents}|\s+(?<cents>\d{{2}})(?!\d|[.,]\d|{p.Measure}|\s*{currency}))?)?{End}");
             Measured = New($@"\G{p.Measure}");
             Income = New($"{Start}{Any(w.Income)}{End}");
@@ -78,6 +78,7 @@ public sealed partial class QuickGrammar
             value *= m.Groups["x3"].Success ? 1_000 : m.Groups["x6"].Success ? 1_000_000 : m.Groups["x9"].Success ? 1_000_000_000 : 1;
             if (m.Groups["hundredth"].Success) value /= 100;
             if (m.Groups["cents"] is { Success: true } cents) value += int.Parse(cents.Value) / 100m;
+            if (m.Groups["times"] is { Success: true } times) value *= int.Parse(times.Value); // "2 x 15rb"
             return value <= 1_000_000_000_000 ? value : 0;
         }
     }

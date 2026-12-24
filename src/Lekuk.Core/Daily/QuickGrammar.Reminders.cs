@@ -110,7 +110,7 @@ public sealed partial class QuickGrammar
             if (step is { } minutes)
             {
                 // Jam tunggal pada pengulangan yang rapat, seperti "setiap 2 jam mulai jam 8", belum bisa diikuti.
-                if (clock.End is not { } last || (last - clock.Begin).TotalMinutes / minutes > 48) return times;
+                if (clock.End is not { } last || (last - clock.Begin).TotalMinutes / minutes > 200) return times;
                 for (var t = clock.Begin; t <= last; t = t.AddMinutes(minutes)) times.Add(TimeOnly.FromDateTime(t));
                 (text, window) = (Cut(text, clock.Index, clock.Length), true);
                 return times;
@@ -118,7 +118,7 @@ public sealed partial class QuickGrammar
             for (Clock? next = clock; next is { } c;)
             {
                 times.Add(TimeOnly.FromDateTime(c.Begin));
-                if (c.End is { } second) times.Add(TimeOnly.FromDateTime(second));
+                if (c is { Both: true, End: { } second }) times.Add(TimeOnly.FromDateTime(second));
                 text = Cut(text, c.Index, c.Length);
                 next = _reminder.Joint.Match(text, c.Index + Trace) is { Success: true } joint ? FindClock(text, day, ' ', DateTime.MinValue, at: joint.Index + joint.Length) : null;
                 if (next is { } more) text = text.Remove(c.Index + Trace, more.Index - c.Index - Trace).Insert(c.Index + Trace, new string(' ', more.Index - c.Index - Trace));

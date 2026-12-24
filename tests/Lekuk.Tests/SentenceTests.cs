@@ -78,6 +78,41 @@ public class SentenceTests : IDisposable
             Assert.Equal(new QuickTask("Abc", null, day, true), QuickText.Task("Abc " + day.ToString("dddd", L.Culture), Now));
     }
 
+    /// <summary>Kalimat dibaca di setiap ketikan, jadi yang setengah jadi atau tidak masuk akal pun tidak boleh menggagalkan apa-apa.</summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Kalimat_acak_tidak_pernah_menggagalkan(string code)
+    {
+        Use(code);
+        var random = new Random(24122026);
+        string[] odd = ["1", "12", "31", "29", "24", "00", "99", "2027", "1/2", "31.12", "29.02.2027", "2027-02-30", "9.30", "25:61", "24:00", "0930", "-", "–", ",", ".", "(", ")", "/", ":", "@", "+", "%", "1.000", "0,5", "99999999999999999999", "\u200f", "İ"];
+        string[] words = [.. new[] { code, "en" }.SelectMany(c => JsonDocument.Parse(File.ReadAllText(Data(c))).RootElement.EnumerateArray().SelectMany(x => x.GetProperty("text").GetString()!.Split(' '))).Concat(odd).Distinct()];
+        DateTime[] nows = [Now, new(2027, 1, 31, 23, 59, 59), new(2028, 2, 29), new(2026, 12, 31, 23, 0, 0), new(2027, 2, 28, 6, 30, 0)];
+        for (int i = 0; i < 3000; i++)
+        {
+            string text = string.Join(' ', Enumerable.Range(0, random.Next(1, 12)).Select(_ => words[random.Next(words.Length)]));
+            var now = nows[random.Next(nows.Length)];
+            var task = QuickText.Task(text, now);
+            Assert.False(task.Start > task.Due, $"{text}: selesai sebelum mulai");
+            Assert.DoesNotContain('\u0001', task.Title);
+            QuickText.TaskOn(text, now.Date.AddDays(40), now);
+            QuickText.Money(text, 3);
+            if (QuickText.Reminder(text) is not { } reminder) continue;
+            var item = Reminder.From(reminder, 1, now);
+            Assert.True(item.Next() > now, $"{text}: berikutnya {item.Next()}");
+            Assert.NotEmpty(ReminderBook.Interval(item.Rang(now.AddDays(40))));
+        }
+    }
+
+    [Fact]
+    public void Jam_dengan_zona_waktu_diubah_ke_waktu_setempat()
+    {
+        Use("id");
+        var here = TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 25));
+        Assert.Equal(new QuickTask("Rapat", null, new DateTime(2026, 12, 25, 19, 0, 0) + here - TimeSpan.FromHours(7)), QuickText.Task("rapat besok pukul 19.00 WIB", Now));
+        Assert.Equal(new QuickTask("Rapat", null, new DateTime(2026, 12, 25, 10, 0, 0) + here - TimeSpan.FromHours(9)), QuickText.Task("rapat besok jam 10 pagi wit", Now));
+    }
+
     [Theory]
     [InlineData("en", "en-US", "Thursday, December 24", "Dec 24", "$1,250.50")]
     [InlineData("en", "en-GB", "Thursday, 24 December", "24 Dec", "$1,250.50")]

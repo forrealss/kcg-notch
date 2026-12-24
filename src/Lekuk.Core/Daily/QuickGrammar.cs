@@ -82,7 +82,7 @@ public sealed partial class QuickGrammar
     {
         public readonly QuickWords W;
         public readonly Values Numbers, Hours, Before, After, Moments;
-        public readonly string At, To, And, Range, Link, DayLead, DateLink, Ending, Measure, Units, AnyPart, Length;
+        public readonly string At, To, And, Range, Link, DayLead, DateLink, Ending, Measure, Units, UnitAfter, AnyPart, Length;
         private readonly Values _minutes, _spans, _monthSpans;
 
         public Pieces(QuickWords w)
@@ -104,6 +104,8 @@ public sealed partial class QuickGrammar
             DateLink = $@"(?:{Any(w.DateLink)}\s+)?";
             Ending = $"(?:st|nd|rd|th|[ºª°.]|{Any(w.DayEnding)})?";
             Units = Any(w.Minute, w.Hour, w.Day, w.Week, w.Month, w.Year);
+            // "28 jam 10": jamnya milik angka sesudahnya.
+            UnitAfter = $@"\s*{Units}{End}(?!\s*\d)";
             AnyPart = Any(w.Morning, w.Noon, w.Afternoon, w.Night);
             Measure = $@"\s*(?:%|(?:kgs?|gr?|mg|km|cm|mm|m|ml|cl|lt?|lbs?|oz|x|[kmgt]b|{Any(w.Measure)}){End})";
             Length = $@"(?:{One("")}(?:(?:\s*,\s*|\s+)(?:{And}\s+)?{Number("b")}{Unit("b")})?)";
