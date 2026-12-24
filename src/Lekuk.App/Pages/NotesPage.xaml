@@ -24,7 +24,7 @@
         </Grid>
         <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
             <TextBlock Text="{ui:T 'Belum ada catatan'}" Style="{StaticResource Title}" HorizontalAlignment="Center" />
-            <TextBlock Text="{ui:T 'Catatan tersimpan di komputer ini dan bisa ditempel di desktop.'}" Style="{StaticResource Dim}" Margin="0,4,0,14" />
+            <TextBlock Text="{ui:T 'Catatan tersimpan di komputer ini dan bisa ditempel di desktop.'}" Style="{StaticResource EmptyNote}" Margin="0,4,0,14" />
             <Button x:Name="FirstNote" Style="{StaticResource PrimaryButton}" Content="{ui:T 'Buat catatan'}" HorizontalAlignment="Center" />
         </StackPanel>
         <ui:UndoBar x:Name="Undo" />

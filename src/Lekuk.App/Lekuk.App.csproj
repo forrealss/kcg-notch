@@ -10,6 +10,8 @@
     <StartupObject>Lekuk.App.Program</StartupObject>
     <NoWarn>$(NoWarn);WFO0003;WPF0001</NoWarn>
     <ApplicationIcon>Aset\lekuk.ico</ApplicationIcon>
+    <!-- Kompilasi ulang berpemandu menambah beban saat animasi pertama berjalan, tanpa membuatnya lebih ringan sesudahnya. -->
+    <TieredPGO>false</TieredPGO>
     <!-- Teks bawaan WPF hanya untuk bahasa yang didukung Lekuk; Indonesia dan Melayu memang tidak disediakan Microsoft. -->
     <SatelliteResourceLanguages>en;ar;ru;es;pt-BR;tr;pl</SatelliteResourceLanguages>
   </PropertyGroup>

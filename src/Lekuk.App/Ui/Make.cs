@@ -19,6 +19,31 @@ public static class Make
         return block;
     }
 
+    /// <summary>Lebar sebuah teks dengan huruf aplikasi.</summary>
+    public static double WidthOf(string text, double size, FontFamily? font = null)
+    {
+        var probe = new TextBlock { Text = text, FontSize = size, FontFamily = font ?? (FontFamily)Application.Current.Resources["TextFont"] };
+        probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return probe.DesiredSize.Width;
+    }
+
+    /// <summary>Nama di bawah ikon. Yang sedikit terlalu panjang dikecilkan, yang jauh lebih panjang dibagi menjadi dua baris.</summary>
+    public static TextBlock Caption(string text, double size, double width)
+    {
+        const double least = 0.84;
+        var block = Text(text, null, size);
+        (block.MaxWidth, block.HorizontalAlignment, block.TextAlignment, block.TextTrimming) = (width, HorizontalAlignment.Center, TextAlignment.Center, TextTrimming.CharacterEllipsis);
+        double whole = WidthOf(text, size);
+        if (whole <= width) return block;
+        bool split = whole * least > width && text.Contains(' ');
+        double widest = split ? text.Split(' ').Max(word => WidthOf(word, size)) : whole;
+        if (widest > width) block.FontSize = Math.Max(size * least, Math.Floor(size * width / widest * 4) / 4);
+        if (!split) return block;
+        (block.TextWrapping, block.LineHeight, block.LineStackingStrategy) = (TextWrapping.WrapWithOverflow, Math.Ceiling(size * 1.15), LineStackingStrategy.BlockLineHeight);
+        block.MaxHeight = block.LineHeight * 2;
+        return block;
+    }
+
     public static TextBlock Glyph(string icon, double size = 15) => Text(icon, "Icon", size);
 
     public static Button IconButton(string icon, string label, Action click, bool small = false)

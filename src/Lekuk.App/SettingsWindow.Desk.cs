@@ -55,7 +55,8 @@ public partial class SettingsWindow
         Choice("Jenis", [("Gradasi", WallpaperKind.Gradient), ("Abstrak", WallpaperKind.Abstract), ("Foto", WallpaperKind.Photo), ("Pola dari gambar", WallpaperKind.Pattern)], s.WallpaperKind, (x, v) => x.WallpaperKind = v);
         palette = PaletteRow();
         source = ImageRow();
-        var fit = new ComboBox { Width = 210, ItemsSource = new[] { T("Penuhi layar"), T("Utuh, sisanya buram") }, SelectedIndex = s.WallpaperWhole ? 1 : 0 };
+        var fit = Combo();
+        (fit.ItemsSource, fit.SelectedIndex) = (new[] { T("Penuhi layar"), T("Utuh, sisanya buram") }, s.WallpaperWhole ? 1 : 0);
         fit.SelectionChanged += (_, _) => _settings.Update(x => x.WallpaperWhole = fit.SelectedIndex == 1);
         whole = Row("Penempatan foto", fit, fit);
         tile = Range("Ukuran pola", 80, 800, 40, " px", s.WallpaperTile, (x, v) => x.WallpaperTile = v, 60);

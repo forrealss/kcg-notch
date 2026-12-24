@@ -160,8 +160,8 @@ public sealed class ControlPage : PageView
     private StackPanel Face(string icon, string label)
     {
         var glyph = Make.Glyph(icon, _size == ControlSize.Large ? 21 : 18);
-        var text = Make.Text(label, null, _size == ControlSize.Large ? 13 : 12);
-        (text.HorizontalAlignment, text.TextTrimming, text.Margin) = (HorizontalAlignment.Center, TextTrimming.CharacterEllipsis, new Thickness(4, _size == ControlSize.Small ? 5 : 7, 4, 0));
+        var text = Make.Caption(label, _size == ControlSize.Large ? 13 : 12, Unit.W - 8);
+        text.Margin = new Thickness(0, _size == ControlSize.Small ? 5 : 7, 0, 0);
         var face = new StackPanel();
         face.Children.Add(glyph);
         face.Children.Add(text);

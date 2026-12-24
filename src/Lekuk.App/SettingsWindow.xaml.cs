@@ -510,9 +510,11 @@ public partial class SettingsWindow : Window
         HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, -2, 0, 8),
     });
 
+    private static ComboBox Combo() => new() { MinWidth = 210, MaxWidth = 320 };
+
     private void Choice<TValue>(string label, (string Text, TValue Value)[] options, TValue current, Action<AppSettings, TValue> set)
     {
-        var box = new ComboBox { Width = 210 };
+        var box = Combo();
         foreach (var option in options) box.Items.Add(T(option.Text));
         box.SelectedIndex = Array.FindIndex(options, o => EqualityComparer<TValue>.Default.Equals(o.Value, current));
         box.SelectionChanged += (_, _) =>
@@ -529,7 +531,8 @@ public partial class SettingsWindow : Window
 
     private FrameworkElement Range(string label, int min, int max, int step, Func<int, string> text, int current, Action<AppSettings, int> set, double valueWidth = 64)
     {
-        var value = new TextBlock { Text = text(current), Width = valueWidth, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        double widest = new[] { min, max, current }.Max(v => Make.WidthOf(text(v), FontSize, FontFamily)) + 10;
+        var value = new TextBlock { Text = text(current), Width = Math.Max(valueWidth, widest), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var slider = new Slider
         {
             Minimum = min, Maximum = max, Value = current, Width = 160,

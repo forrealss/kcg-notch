@@ -469,14 +469,16 @@ public partial class NotchWindow : Window
         _view?.SetShown(!show && Controller.IsOpen && !HasCard);
         if (!show) { Resize(); return; }
         AllPages.Children.Clear();
+        var names = _navPages.ToDictionary(id => id, id => Make.Caption(T(PageCatalog.Get(id).Title), 12.5, 80));
+        // Bila ada nama dua baris, semua ubin memakai tinggi yang sama supaya ikonnya tetap sejajar.
+        double least = names.Values.Any(n => n.TextWrapping != TextWrapping.NoWrap) ? 59 : 0;
         foreach (var id in _navPages)
         {
             var info = PageCatalog.Get(id);
-            var content = new StackPanel();
+            var content = new StackPanel { MinHeight = least };
             content.Children.Add(Make.Glyph(info.Icon, 20));
-            var name = Make.Text(T(info.Title), null, 12.5);
-            (name.HorizontalAlignment, name.Margin) = (HorizontalAlignment.Center, new Thickness(0, 9, 0, 0));
-            content.Children.Add(name);
+            names[id].Margin = new Thickness(0, 9, 0, 0);
+            content.Children.Add(names[id]);
             var tile = Make.Clickable(content, () => { ShowAll(false); SelectPage(id); });
             (tile.Width, tile.Height, tile.Padding) = (84, 72, new Thickness(0));
             AutomationProperties.SetName(tile, T(info.Title));

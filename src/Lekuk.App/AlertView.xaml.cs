@@ -51,7 +51,10 @@ public partial class AlertView : UserControl
             Actions.Children.Add(button);
         }
 
-        Measure(new Size(460, double.PositiveInfinity));
-        PageSize = new(460, Math.Ceiling(Math.Max(line ? 58 : 76, DesiredSize.Height)));
+        // Kartunya melebar bila deretan tombolnya tidak muat; 90 untuk jarak tepi dan tombol tutup.
+        Actions.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double width = Math.Clamp(Math.Ceiling(Actions.DesiredSize.Width + Badge.Width + 90), 460, 640);
+        Measure(new Size(width, double.PositiveInfinity));
+        PageSize = new(width, Math.Ceiling(Math.Max(line ? 58 : 76, DesiredSize.Height)));
     }
 }

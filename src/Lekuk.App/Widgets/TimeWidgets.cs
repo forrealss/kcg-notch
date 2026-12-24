@@ -30,8 +30,8 @@ public sealed class OverviewWidget : WidgetView
             Children.Add(At(_power, HorizontalAlignment.Left, VerticalAlignment.Bottom));
             return;
         }
-        var center = Stack(_percent, _power);
-        _percent.HorizontalAlignment = _power.HorizontalAlignment = HorizontalAlignment.Center;
+        var center = Stack(_percent, new Viewbox { Child = _power, MaxWidth = 62, StretchDirection = StretchDirection.DownOnly });
+        _percent.HorizontalAlignment = HorizontalAlignment.Center;
         var gauge = new Grid { Width = 96 };
         gauge.Children.Add(_ring);
         gauge.Children.Add(center);
