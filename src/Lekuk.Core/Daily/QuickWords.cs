@@ -166,6 +166,8 @@ public sealed class QuickWords
     /// <summary>Kata di antara jumlah dan keterangannya: "untuk", "for".</summary>
     public string[] MoneyLink { get; set; } = [];
     public string[] Income { get; set; } = [];
+    /// <summary>Untuk hitungan di kotak cari: "dari" pada "15% dari 80".</summary>
+    public string[] Of { get; set; } = [];
     /// <summary>Kategori bawaan, dengan nama Indonesianya sebagai kunci. Yang lebih dulu disebut menang.</summary>
     public Dictionary<string, string[]> Categories { get; set; } = [];
 

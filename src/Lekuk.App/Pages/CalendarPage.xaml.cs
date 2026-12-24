@@ -17,6 +17,7 @@ public partial class CalendarPage : PageView
     public CalendarPage(AppServices app) : base(app)
     {
         InitializeComponent();
+        QuickText.Warm();
         Direction.Turn(Before, After);
         Before.Click += (_, _) => Move(-1);
         After.Click += (_, _) => Move(1);

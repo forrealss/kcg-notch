@@ -20,6 +20,12 @@ public static class QuickText
     private static QuickGrammar Grammar =>
         _grammar is { } g && g.Code == Current.Code && g.Culture.Name == Culture.Name ? g : _grammar = new(QuickWords.For(Current.Code), Current.Code, Culture);
 
+    /// <summary>Menyusun polanya di latar, supaya huruf pertama yang diketik tidak tersendat.</summary>
+    public static void Warm()
+    {
+        if (_grammar is null) System.Threading.Tasks.Task.Run(() => (Grammar.Task("a", DateTime.UnixEpoch), Grammar.Reminder("a"), Grammar.Money("a")));
+    }
+
     /// <summary>Kata untuk menulis waktu mulai yang bisa dibaca kembali.</summary>
     public static string StartWord => Grammar.StartWord;
 

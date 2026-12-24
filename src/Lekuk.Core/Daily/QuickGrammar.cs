@@ -146,7 +146,7 @@ public sealed partial class QuickGrammar
     }
 
     /// <summary>Angka dari aksara lain dibaca sebagai angka biasa; tanda kendali dan tanda arah tulisan dibuang.</summary>
-    private static string Prepare(string text)
+    internal static string Prepare(string text)
     {
         var clean = new StringBuilder(text.Length);
         foreach (char c in text)

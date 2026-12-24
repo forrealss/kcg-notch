@@ -17,6 +17,7 @@ public partial class MoneyPage : PageView
     public MoneyPage(AppServices app) : base(app)
     {
         InitializeComponent();
+        QuickText.Warm();
         Direction.Turn(Before, After);
         Before.Click += (_, _) => { _month = _month.AddMonths(-1); Build(); };
         After.Click += (_, _) => { _month = _month.AddMonths(1); Build(); };

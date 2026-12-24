@@ -67,6 +67,7 @@
   "each": ["@", "masing-masing"],
   "moneyLink": ["untuk", "buat", "seharga", "sebesar"],
   "income": ["gaji", "bonus", "honor", "upah", "terima", "diterima", "dapat", "pemasukan", "masuk", "jual", "terjual"],
+  "of": ["dari"],
   "categories": {
     "Gaji": ["gaji", "bonus", "honor", "upah", "thr"],
     "Makan": ["makan", "minum", "kopi", "teh", "sarapan", "jajan", "bakso", "nasi", "mie", "ayam", "sate", "martabak", "warteg", "resto", "restoran", "gofood", "grabfood", "shopeefood"],

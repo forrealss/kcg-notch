@@ -15,6 +15,7 @@ public partial class TasksPage : PageView
     public TasksPage(AppServices app) : base(app)
     {
         InitializeComponent();
+        QuickText.Warm();
         Entry.Changed += ShowPreview;
         Entry.Submitted += Save;
         App.Tasks.Changed += () => { _stale = true; if (IsShown) Build(); };

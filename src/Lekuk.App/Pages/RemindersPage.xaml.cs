@@ -15,6 +15,7 @@ public partial class RemindersPage : PageView
     public RemindersPage(AppServices app) : base(app)
     {
         InitializeComponent();
+        QuickText.Warm();
         Entry.Changed += ShowPreview;
         Entry.Submitted += () =>
         {

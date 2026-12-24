@@ -70,6 +70,7 @@
   "each": ["@"],
   "moneyLink": ["for", "on"],
   "income": ["salary", "income", "received", "refund", "cashback", "paycheck", "sold"],
+  "of": ["of"],
   "categories": {
     "Gaji": ["salary", "paycheck", "payroll", "wages?"],
     "Makan": ["lunch", "dinner", "breakfast", "brunch", "coffees?", "teas?", "food", "snacks?", "restaurant", "pizzas?", "takeaway", "takeout", "beers?", "sandwich(?:es)?"],
