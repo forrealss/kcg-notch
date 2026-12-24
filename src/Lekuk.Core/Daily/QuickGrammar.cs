@@ -108,7 +108,7 @@ public sealed partial class QuickGrammar
             UnitAfter = $@"\s*{Units}{End}(?!\s*\d)";
             AnyPart = Any(w.Morning, w.Noon, w.Afternoon, w.Night);
             Measure = $@"\s*(?:%|(?:kgs?|gr?|mg|km|cm|mm|m|ml|cl|lt?|lbs?|oz|x|[kmgt]b|{Any(w.Measure)}){End})";
-            Length = $@"(?:{One("")}(?:(?:\s*,\s*|\s+)(?:{And}\s+)?{Number("b")}{Unit("b")})?)";
+            Length = $@"(?:{One("")}(?:\s*,?\s*(?:{And}\s+)?{Number("b")}{Unit("b")})?)";
         }
 
         private static string Any(params string[][] lists) => QuickGrammar.Any(lists.SelectMany(x => x));

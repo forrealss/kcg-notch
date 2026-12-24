@@ -25,7 +25,7 @@ public sealed partial class QuickGrammar
             TimesADay = New($@"{Start}{Times.Pattern(fill: t => t.Replace("{n}", $@"(?:(?<n>\d{{1,2}})|{p.Numbers.Pattern()})"))}{End}");
             Repeats = New($"{Start}(?:{Minutes.Pattern()}|{Months.Pattern()}){End}");
             Daily = New($@"{Start}(?:{Any(w.Daily)}|{every}{p.Part()}(?:{and}(?:{every})?{p.Part()})*|{Any(w.Every)}(?=\s+{p.At}\s*\d)){End}");
-            Every = New($@"{Start}(?:{every}(?:(?:{p.Number("")})?{p.Unit("")}(?:\s+(?:{p.And}\s+)?{p.Number("b")}{p.Unit("b")})?|{p.Span("")})(?:\s+{Any(w.EveryTail)})?|{p.Length}\s+{Any(w.EveryTail)}){End}");
+            Every = New($@"{Start}(?:{every}(?:(?:{p.Number("")})?{p.Unit("")}(?:\s*,?\s*(?:{p.And}\s+)?{p.Number("b")}{p.Unit("b")})?|{p.Span("")})(?:\s+{Any(w.EveryTail)})?|{p.Length}\s+{Any(w.EveryTail)}){End}");
             Joint = New($@"\G[\s{Mark}]*(?:(?:[,;/+]|{p.And}{End})\s*)+");
             BareHour = New($@"{Mark}\s*(?<h>\d{{1,2}})(?![\w.:,/-])");
             IsWeek = New($"^{Any(w.Week)}$");

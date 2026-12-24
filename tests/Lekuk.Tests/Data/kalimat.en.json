@@ -207,5 +207,14 @@
   { "type": "task", "text": "tomorrow night at 1 watch the game", "title": "Watch the game", "due": "2026-12-26 01:00" },
   { "type": "task", "text": "tomorrow at 1am watch the game", "title": "Watch the game", "due": "2026-12-25 01:00" },
   { "type": "reminder", "text": "take medicine every day from monday to friday at 8", "title": "Take medicine", "days": "12345", "at": "08:00" },
-  { "type": "reminder", "text": "gym monday to friday at 6am and 6pm", "title": "Gym", "days": "12345", "at": "06:00, 18:00" }
+  { "type": "reminder", "text": "gym monday to friday at 6am and 6pm", "title": "Gym", "days": "12345", "at": "06:00, 18:00" },
+  { "type": "task", "text": "call Sam in 2h", "title": "Call Sam", "due": "2026-12-24 16:05" },
+  { "type": "task", "text": "check the oven in 45m", "title": "Check the oven", "due": "2026-12-24 14:50" },
+  { "type": "task", "text": "call Sam in 1h30m", "title": "Call Sam", "due": "2026-12-24 15:35" },
+  { "type": "task", "text": "call Sam in 1h 30m", "title": "Call Sam", "due": "2026-12-24 15:35" },
+  { "type": "task", "text": "meeting tomorrow at 10 for 1h30m", "title": "Meeting", "start": "2026-12-25 10:00", "due": "2026-12-25 11:30" },
+  { "type": "task", "text": "buy a 5 m cable tomorrow", "title": "Buy a 5 m cable", "due": "2026-12-25" },
+  { "type": "reminder", "text": "stretch every 45m", "title": "Stretch", "every": 45 },
+  { "type": "reminder", "text": "stretch every 1h30m", "title": "Stretch", "every": 90 },
+  { "type": "reminder", "text": "stretch every 2h", "title": "Stretch", "every": 120 }
 ]
