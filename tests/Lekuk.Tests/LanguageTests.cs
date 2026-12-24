@@ -25,6 +25,16 @@ public class LanguageTests : IDisposable
     [InlineData(AppLanguage.Turkish, "id-ID", "tr")]
     public void Bahasa_mengikuti_pilihan_lalu_Windows(AppLanguage chosen, string windows, string expected) => Assert.Equal(expected, L.Resolve(chosen, C(windows)).Code);
 
+    [Theory]
+    [InlineData(AppLanguage.Indonesian, "85%")]
+    [InlineData(AppLanguage.Turkish, "%85")]
+    [InlineData(AppLanguage.Arabic, "85%")]
+    public void Tanda_persen_mengikuti_bahasanya(AppLanguage language, string expected)
+    {
+        L.Use(language, C("en-US"));
+        Assert.Equal(expected, L.Percent(84.6));
+    }
+
     [Fact]
     public void Format_wilayah_dipakai_bila_bahasanya_sama()
     {

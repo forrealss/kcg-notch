@@ -17,5 +17,5 @@ public static class IdleText
         _ => "",
     };
 
-    private static string Percent(string label, int? value) => value is int v ? $"{label}{v}%" : "";
+    private static string Percent(string label, int? value) => value is int v ? label + L.Percent(v) : "";
 }

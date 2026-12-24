@@ -79,8 +79,8 @@ public sealed class StatusStrip : StackPanel
             case BarItem.Language: AddLanguage(); break;
             case BarItem.Weather: AddWeather(); break;
             case BarItem.Clock: AddClock(); break;
-            case BarItem.Cpu: Number(item, "\uE950", () => _app.Stats.Cpu is { } v ? v + "%" : null, 30); break;
-            case BarItem.Ram: Number(item, "\uE964", () => _app.Stats.Memory is { } m ? m.Percent + "%" : null, 30); break;
+            case BarItem.Cpu: Number(item, "\uE950", () => _app.Stats.Cpu is { } v ? L.Percent(v) : null, 30); break;
+            case BarItem.Ram: Number(item, "\uE964", () => _app.Stats.Memory is { } m ? L.Percent(m.Percent) : null, 30); break;
             case BarItem.Network:
                 Number(item, "\uE896", () => { _app.Stats.WantDetails(); return _app.Stats.Network is { } n ? SystemStats.SpeedText(n.Down) : null; }, 56);
                 break;
@@ -208,7 +208,7 @@ public sealed class StatusStrip : StackPanel
             Text(glyph, power.PluggedIn ? step switch { 9 => "\uE83E", 10 => "\uEA93", _ => ((char)(0xE85A + step)).ToString() } : step == 10 ? "\uE83F" : ((char)(0xE850 + step)).ToString());
             if (percent <= 20 && !power.PluggedIn) glyph.Foreground = Theme.Red; else glyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
             Make.Show(label, _app.Settings.Current.BarBatteryPercent);
-            Text(label, percent + "%");
+            Text(label, L.Percent(percent));
             string tip = power.PluggedIn ? T("Baterai {0}%, mengisi daya", percent) : T("Baterai {0}%", percent);
             if (!Equals(button.ToolTip, tip)) button.ToolTip = tip;
         });

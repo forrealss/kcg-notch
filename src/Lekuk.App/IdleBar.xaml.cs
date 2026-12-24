@@ -96,7 +96,7 @@ public partial class IdleBar : UserControl
         Show(RingBolt, ring is not null && s.Ring == StatusRing.Battery && power.PluggedIn);
         Ring.Set(ring ?? 0, low ? Theme.Red : Theme.Accent, Theme.Track);
         Show(RingText, ring is not null && s.RingPercent);
-        RingText.Text = $"{Math.Round((ring ?? 0) * 100)}%";
+        RingText.Text = L.Percent((ring ?? 0) * 100);
 
         // Mengukur ulang hanya bila isinya berubah.
         string signature = $"{look}|{eyes}|{Logo.Visibility}|{Left.Text}|{Center.Text}|{Right.Text}|{activity?.Glyph}|{activity?.Dot is null}|{activity?.Picture is null}|{Ring.Visibility}{(s.RingPercent ? RingText.Text : "")}|{power.PluggedIn}";
