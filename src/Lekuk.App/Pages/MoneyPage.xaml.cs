@@ -24,7 +24,7 @@ public partial class MoneyPage : PageView
         Entry.Changed += ShowPreview;
         Entry.Submitted += () =>
         {
-            if (QuickText.Money(Entry.Text) is not { } money) return;
+            if (QuickText.Money(Entry.Text, MoneyBook.Decimals(Currency)) is not { } money) return;
             Entry.Text = "";
             _month = DateTime.Today;
             App.Money.Change(b => b.Add(money, DateTime.Now));
@@ -39,7 +39,7 @@ public partial class MoneyPage : PageView
 
     private void ShowPreview()
     {
-        var money = QuickText.Money(Entry.Text);
+        var money = QuickText.Money(Entry.Text, MoneyBook.Decimals(Currency));
         Preview.Text = Entry.Text.Trim().Length == 0 ? "" : money is null ? T("Sertakan jumlahnya, misalnya 25rb")
             : T(money.Amount > 0 ? "Masuk {0}, kategori {1}" : "Keluar {0}, kategori {1}", MoneyBook.Format(Math.Abs(money.Amount), Currency), T(money.Category));
         Preview.Tint(money is null ? "FgDim" : "Fg");

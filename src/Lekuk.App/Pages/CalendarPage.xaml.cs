@@ -101,7 +101,7 @@ public partial class CalendarPage : PageView
         DayName.Text = Capital(Date(_selected, "dddd, d MMMM"));
         Agenda.Children.Clear();
         foreach (var item in App.Calendar.On(_selected)) Agenda.Children.Add(Row(item));
-        foreach (var task in App.Tasks.Book.Between(_selected, _selected.AddDays(1))) Agenda.Children.Add(Row(task));
+        foreach (var task in App.Tasks.Book.Between(_selected, _selected.AddDays(1)).Where(t => t.On(_selected))) Agenda.Children.Add(Row(task));
         Empty.Show(Agenda.Children.Count == 0);
     }
 
@@ -117,7 +117,7 @@ public partial class CalendarPage : PageView
         var dots = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Height = 5, Margin = new Thickness(0, 2, 0, 0) };
         var items = App.Calendar.On(day).ToList();
         foreach (var color in items.Select(i => Source(i.SourceId)).OfType<CalendarSource>().Distinct().Take(3).Select(CalendarService.Color)) dots.Children.Add(Dot(color, 5));
-        int due = tasks.Count(t => t.When?.Date == day && t.Done is null);
+        int due = tasks.Count(t => t.On(day) && t.Done is null);
         if (due > 0) dots.Children.Add(Dot(Make.Resource("FgDim"), 5));
 
         var content = new StackPanel { Opacity = day.Month == _month.Month ? 1 : 0.55 };
@@ -147,7 +147,7 @@ public partial class CalendarPage : PageView
             name.Margin = new Thickness(0, 0, 0, 6);
             column.Children.Add(name);
             var entries = App.Calendar.On(day).Select(i => (i.Title, Time: i.AllDay ? "" : TaskText.Clock(i.Start), Color: Source(i.SourceId) is { } s ? CalendarService.Color(s) : Theme.Gray))
-                .Concat(App.Tasks.Book.Between(day, day.AddDays(1)).Where(t => t.Done is null && t.When?.Date == day).Select(t => (t.Title, Time: t.AllDay ? "" : TaskText.Clock(t.When!.Value), Color: Make.Resource("FgDim")))).ToList();
+                .Concat(App.Tasks.Book.Between(day, day.AddDays(1)).Where(t => t.Done is null && t.On(day)).Select(t => (t.Title, Time: t.TimeOn(day), Color: Make.Resource("FgDim")))).ToList();
             foreach (var e in entries.Take(entries.Count > max ? max - 1 : max))
             {
                 var text = new StackPanel();
@@ -201,7 +201,7 @@ public partial class CalendarPage : PageView
         var main = new DockPanel();
         main.Children.Add(check);
         main.Children.Add(title);
-        return Make.Row(main, null, task.AllDay ? [] : [Make.Text(TaskText.Clock(task.When!.Value))]);
+        return Make.Row(main, null, task.TimeOn(_selected) is { Length: > 0 } time ? [Make.Text(time)] : []);
     }
 
     private static Ellipse Dot(Brush color, double size, double right = 0) =>

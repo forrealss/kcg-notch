@@ -27,20 +27,22 @@ public class SentenceTests : IDisposable
         foreach (var x in JsonDocument.Parse(File.ReadAllText(Data(code))).RootElement.EnumerateArray())
         {
             string? Read(string name) => x.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            int Whole(string name) => x.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
             string text = Read("text")!, actual, expected;
             switch (Read("type"))
             {
                 case "task":
                     var task = QuickText.Task(text, Now);
-                    (expected, actual) = ($"{Read("title")}|{Read("start")}|{Read("due")}", $"{task.Title}|{Show(task.Start, false)}|{Show(task.Due, task.AllDay)}");
+                    (expected, actual) = ($"{Read("title")}|{Read("start")}|{Read("due")}", $"{task.Title}|{Show(task.Start, task.AllDay)}|{Show(task.Due, task.AllDay)}");
                     break;
                 case "reminder":
                     var reminder = QuickText.Reminder(text);
-                    expected = Read("title") is null ? "tidak ada" : $"{Read("title")}|{(x.TryGetProperty("every", out var every) ? every.GetInt32() : 0)}|{Read("at")}";
-                    actual = reminder is null ? "tidak ada" : $"{reminder.Text}|{reminder.EveryMinutes}|{reminder.At?.ToString("HH:mm", CultureInfo.InvariantCulture)}";
+                    expected = Read("title") is null ? "tidak ada" : $"{Read("title")}|{Whole("every")} menit|{Whole("months")} bulan|hari {Read("days")}|tanggal {Whole("date")}|{Read("at")}";
+                    actual = reminder is null ? "tidak ada" : $"{reminder.Text}|{reminder.EveryMinutes} menit|{reminder.EveryMonths} bulan|hari {Days(reminder.Weekdays)}|tanggal {reminder.MonthDay}|"
+                        + string.Join(", ", Reminder.From(reminder, 0, Now).Times.Select(t => t.ToString("HH:mm", CultureInfo.InvariantCulture)));
                     break;
                 default:
-                    var money = QuickText.Money(text);
+                    var money = QuickText.Money(text, x.TryGetProperty("decimals", out var decimals) ? decimals.GetInt32() : 2);
                     expected = x.TryGetProperty("amount", out var amount) ? $"{Number(amount.GetDecimal())}|{Read("category")}|{Read("note")}" : "tidak ada";
                     actual = money is null ? "tidak ada" : $"{Number(money.Amount)}|{money.Category}|{money.Note}";
                     break;
@@ -49,7 +51,9 @@ public class SentenceTests : IDisposable
         }
         Assert.True(wrong.Count == 0, string.Join('\n', wrong));
         static string? Show(DateTime? t, bool day) => t?.ToString(day ? "yyyy-MM-dd" : "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-        static string Number(decimal n) => n.ToString("0.##", CultureInfo.InvariantCulture);
+        static string Number(decimal n) => n.ToString("0.###", CultureInfo.InvariantCulture);
+        // 1 = Senin sampai 7 = Minggu
+        static string Days(int mask) => string.Concat(Enumerable.Range(1, 7).Where(d => (mask >> d % 7 & 1) == 1));
     }
 
     [Theory]
@@ -60,7 +64,11 @@ public class SentenceTests : IDisposable
         for (int month = 1; month <= 12; month++)
         {
             var due = new DateTime(2027, month, 15, 9, 30, 0);
-            foreach (var (start, end, allDay) in new[] { ((DateTime?)null, (DateTime?)due.Date, true), (null, due, false), (due, null, false), (due, due.AddMinutes(75), false) })
+            foreach (var (start, end, allDay) in new[]
+            {
+                ((DateTime?)null, (DateTime?)due.Date, true), (null, due, false), (due, null, false), (due, due.AddMinutes(75), false), (due, due.AddHours(16.5), false), (due.AddHours(12.5), due.AddHours(16.5), false),
+                (due.Date, due.Date.AddDays(20), true), (due.Date, null, true), (due, due.AddDays(20).AddHours(1), false),
+            })
             {
                 var item = new TaskItem(1, "Abc", start, end, allDay, Now, null, Now, null);
                 Assert.Equal(new QuickTask("Abc", start, end, allDay), QuickText.Task(TaskText.Editable(item), Now));

@@ -22,6 +22,8 @@ public sealed class Store : IDisposable
         CREATE TABLE power(at TEXT NOT NULL, percent INTEGER NOT NULL, plugged INTEGER NOT NULL);
         CREATE INDEX power_at ON power(at);
         """,
+        // Angka ketiga di belakang koma, untuk dinar dan rial yang dibagi seribu.
+        "ALTER TABLE money ADD COLUMN mills INTEGER NOT NULL DEFAULT 0;",
     ];
 
     private readonly SqliteConnection _db;

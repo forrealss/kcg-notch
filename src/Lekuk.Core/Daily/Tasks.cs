@@ -15,12 +15,18 @@ public sealed record TaskItem(long Id, string Title, DateTime? Start, DateTime? 
         return when.Date <= now.Date ? TaskGroup.Today : when.Date == now.Date.AddDays(1) ? TaskGroup.Tomorrow : TaskGroup.Later;
     }
 
+    /// <summary>Apakah terjadwal pada hari itu. Yang beberapa hari terlihat di setiap harinya.</summary>
+    public bool On(DateTime day) => When is { } when && (when.Date == day.Date || (when < day.Date && Due is { } end && (AllDay ? end.Date >= day.Date : end > day.Date)));
+
+    /// <summary>Jam mulainya pada hari itu; kosong untuk seharian dan untuk hari-hari sesudah yang pertama.</summary>
+    public string TimeOn(DateTime day) => !AllDay && When is { } when && when.Date == day.Date ? L.Clock(when) : "";
+
     /// <summary>Saat pengingat berikutnya, atau null.</summary>
     /// <param name="morning">Jam pengingat untuk tugas seharian.</param>
     public DateTime? NextAlert(TimeSpan morning)
     {
         if (Done is not null) return null;
-        DateTime?[] moments = AllDay ? [Due?.Date + morning] : [Start, Due];
+        DateTime?[] moments = AllDay ? [Start?.Date + morning, Due?.Date + morning] : [Start, Due];
         return moments.Where(m => m > Alerted).Append(Snooze).Min();
     }
 }
@@ -113,7 +119,7 @@ public static class TaskText
     {
         if ((start ?? due) is not { } first) return "";
         string day = Day(first, now);
-        if (allDay) return day;
+        if (allDay) return start is null || due?.Date == first.Date ? day : due is { } last ? $"{day} - {Day(last, now)}" : T("Mulai {0}", DayInline(first, now));
         string time = Clock(first);
         if (start is not null && due is { } end) time += end.Date == first.Date ? $" - {Clock(end)}" : $" - {Day(end, now)} {Clock(end)}";
         else if (start is not null) time = T("mulai {0}", time);
@@ -134,13 +140,26 @@ public static class TaskText
         _ => Date(date, date.Year == now.Year ? "ddd, d MMM" : "ddd, d MMM yyyy"),
     };
 
+    /// <summary>Hari-hari tugas seharian untuk di tengah kalimat: "besok", "hari ini - Min, 27 Des".</summary>
+    public static string DaysInline(TaskItem t, DateTime now)
+    {
+        string first = DayInline(t.When ?? now, now);
+        return t.Start is null || t.Due?.Date == t.Start?.Date ? first : t.Due is { } last ? $"{first} - {DayInline(last, now)}" : T("mulai {0}", first);
+    }
+
     /// <summary>Bentuk yang bisa diketik ulang, untuk mengubah tugas.</summary>
     public static string Editable(TaskItem t)
     {
         if (t.When is not { } first) return t.Title;
-        string text = $"{t.Title} {Date(first, "d MMM yyyy")}";
-        if (t.AllDay) return text;
-        if (t.Start is not null && t.Due is { } end) return $"{text} {Typed(first)}-{Typed(end)}";
+        const string day = "d MMM yyyy";
+        string text = $"{t.Title} {Date(first, day)}";
+        if (t.Start is not null && t.Due is { } end)
+        {
+            if (t.AllDay) return end.Date == first.Date ? text : $"{text} - {Date(end, day)}";
+            // Lewat tengah malam masih bisa ditulis singkat, asalkan tidak terbaca sebagai siang harinya: "22.00-02.00".
+            return end.Date == first.Date || end - first < TimeSpan.FromHours(12) ? $"{text} {Typed(first)}-{Typed(end)}" : $"{text} {Typed(first)} - {Date(end, day)} {Typed(end)}";
+        }
+        if (t.AllDay) return t.Start is null ? text : $"{t.Title} {QuickText.StartWord} {Date(first, day)}";
         return $"{text} {(t.Start is not null ? QuickText.StartWord + " " : "")}{Typed(first)}";
     }
 }
