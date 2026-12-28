@@ -1,13 +1,18 @@
 #!/bin/sh
 # Menjalankan paket yang sudah jadi di layar X11 tiruan, lalu memeriksa jendelanya.
-# Butuh: xvfb, openbox, dbus, x11-utils, xdotool. Pakai: dbus-run-session -- xvfb-run -s "-screen 0 1920x1080x24" installer/linux/uji.sh <folder program>
+# Butuh: xvfb, openbox, picom, dbus, x11-utils, x11-xserver-utils, xdotool, imagemagick.
+# Pakai: dbus-run-session -- xvfb-run -s "-screen 0 1920x1080x24" installer/linux/uji.sh <folder program> [folder gambar]
 set -eu
 program=$1/hanzdeck
+gambar=${2:-$(mktemp -d)}
+mkdir -p "$gambar"
 LEKUK_DATA=$(mktemp -d)
 export LEKUK_DATA
 openbox & wm=$!
+picom --backend xrender & lapis=$! # tanpa ini jendela tembus pandang tampil hitam
+xsetroot -solid steelblue
 "$program" & app=$!
-trap 'kill $app $wm 2>/dev/null || true; rm -rf "$LEKUK_DATA"' EXIT
+trap 'kill $app $lapis $wm 2>/dev/null || true; rm -rf "$LEKUK_DATA"' EXIT
 
 jendela=
 for _ in $(seq 40); do
@@ -26,16 +31,38 @@ echo "$info" | grep -q _NET_WM_WINDOW_TYPE_DOCK
 echo "$info" | grep -q _NET_WM_STATE_ABOVE
 echo "$letak" | grep -Eq 'Absolute upper-left Y: +0$'
 
-di_notch() { eval "$(xdotool getmouselocation --shell)"; [ "$WINDOW" = "$jendela" ]; }
+# Pengelola jendela bisa membungkus jendelanya dengan bingkai sendiri; klik ke bingkai itu juga terhitung.
+bingkai=$(xwininfo -id "$jendela" -tree | sed -n 's/.*Parent window id: \(0x[0-9a-f]*\).*/\1/p')
+akar=$(xwininfo -root | sed -n 's/.*Window id: \(0x[0-9a-f]*\).*/\1/p')
+di_notch() {
+    eval "$(xdotool getmouselocation --shell)"
+    echo "mouse $X,$Y di jendela $WINDOW (notch $((jendela)), bingkai $((bingkai)), akar $((akar)))"
+    [ "$WINDOW" -eq "$((jendela))" ] || { [ "$((bingkai))" -ne "$((akar))" ] && [ "$WINDOW" -eq "$((bingkai))" ]; }
+}
+warna() { import -window root -crop "1x1+$1+$2" -depth 8 txt:- | sed -n 's/.*\(#[0-9A-F]\{6\}\).*/\1/p'; }
+foto() { import -window root -crop 1000x320+460+0 +repage "$gambar/$1.png"; }
+
+gagal=0
+salah() { echo "GAGAL: $1" >&2; gagal=1; }
+
+foto tertutup
+[ "$(warna 700 100)" = "#4682B4" ] || salah "area di sekitar notch tidak tembus pandang: $(warna 700 100)"
 # Di sebelah notch tertutup, klik harus sampai ke jendela di bawahnya.
 xdotool mousemove 600 15; sleep 0.5
-if di_notch; then echo "Area kosong masih menangkap mouse." >&2; exit 1; fi
+if di_notch; then salah "area kosong masih menangkap mouse"; fi
 # Menunjuk notch membukanya, jadi tempat yang tadi kosong sekarang miliknya.
-xdotool mousemove 960 15; sleep 1.5
-xdotool mousemove 700 100; sleep 0.2
-di_notch || { echo "Notch tidak terbuka saat ditunjuk." >&2; exit 1; }
+xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 1.5
+di_notch || salah "notch tertutup tidak menangkap mouse"
+foto terbuka
+[ "$(warna 700 200)" = "#000000" ] || salah "notch tidak terbuka saat ditunjuk: $(warna 700 200)"
+xdotool mousemove 700 100; sleep 0.5
+di_notch || salah "notch yang terbuka tidak menangkap mouse"
+xdotool mousemove 960 700; sleep 1.5
+foto ditinggalkan
+[ "$(warna 700 200)" = "#4682B4" ] || salah "notch tidak menutup setelah ditinggalkan: $(warna 700 200)"
 
 LEKUK_DATA=$LEKUK_DATA timeout 10 "$program" # yang kedua harus langsung selesai
 kill -0 $app
 [ ! -e "$LEKUK_DATA/galat.txt" ] || { cat "$LEKUK_DATA/galat.txt" >&2; exit 1; }
+[ "$gagal" -eq 0 ] || exit 1
 echo "Uji paket Linux lulus."
