@@ -1,11 +1,14 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Lekuk.App.Linux/Lekuk.App.Linux.csproj" />
     <Project Path="src/Lekuk.App/Lekuk.App.csproj" />
     <Project Path="src/Lekuk.Core/Lekuk.Core.csproj" />
+    <Project Path="src/Lekuk.Linux/Lekuk.Linux.csproj" />
     <Project Path="src/Lekuk.Sensor/Lekuk.Sensor.csproj" />
     <Project Path="src/Lekuk.Windows/Lekuk.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Lekuk.Linux.Tests/Lekuk.Linux.Tests.csproj" />
     <Project Path="tests/Lekuk.Tests/Lekuk.Tests.csproj" />
   </Folder>
 </Solution>

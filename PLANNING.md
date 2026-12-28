@@ -26,10 +26,13 @@ Alternatif yang tidak dipilih: **Tauri** (UI bebas, tetapi integrasi Windows har
 ## 2. Arsitektur
 
 ```
-Lekuk.App      WPF: jendela notch, halaman, pengaturan, widget
-Lekuk.Core     logika murni tanpa UI: timer, tugas, status AI, model pengaturan
-Lekuk.Windows  integrasi OS: media, clipboard, baterai, layar, hotkey
-Lekuk.Tests    pengujian Core
+Lekuk.Core         logika murni tanpa UI: timer, tugas, status AI, model pengaturan, kontrak platform (Platform.cs)
+Lekuk.Windows      integrasi Windows: media, clipboard, baterai, layar, hotkey
+Lekuk.App          tampilan Windows, WPF: jendela notch, halaman, pengaturan, widget
+Lekuk.Linux        integrasi Linux: MPRIS, /proc dan /sys, area klik X11
+Lekuk.App.Linux    tampilan Linux, Avalonia: jendela notch, halaman Musik dan Sistem
+Lekuk.Tests        pengujian Core
+Lekuk.Linux.Tests  pengujian Linux dengan layar tiruan; bisa dijalankan di Windows
 ```
 
 - `App` memakai `Core` dan `Windows`. `Core` tidak bergantung pada keduanya supaya mudah diuji.
@@ -43,6 +46,20 @@ Lekuk.Tests    pengujian Core
 - Diterapkan lewat `Timeline.DesiredFrameRate`. Microsoft menyebut nilai ini panduan, **bukan jaminan**, jadi hasilnya harus diukur.
 - Laptop pengembangan: panel 144 Hz, Ryzen 7 8845HS, RTX 4050.
 - Saat diam tidak ada animasi berjalan.
+
+### Windows dan Linux
+
+Satu repo dan satu nomor versi, bukan aplikasi kloningan. Logika, terjemahan, dan format pengaturan hanya ada di `Core`; tampilannya dua, karena WPF tidak berjalan di Linux.
+
+- Fitur baru: logikanya di `Core`, lalu tampilannya di tiap aplikasi. `Core` tidak boleh memanggil sistem operasi.
+- Linux memakai X11. Di Wayland ia berjalan lewat XWayland, karena layer-shell belum ada di rilis Avalonia (PR #22945).
+- Jendelanya bertipe *dock* supaya tidak merebut fokus, dan area kliknya dibatasi ke bentuk notch lewat XFixes.
+- Data di `~/.local/share/hanzdeck`, hanya bisa dibaca pemiliknya. Pemasangan per pengguna, tanpa root.
+- Sampul lagu hanya dari berkas biasa, HTTPS, atau data gambar, paling besar 20 MB, karena alamatnya bisa berasal dari halaman web.
+- Halaman yang butuh API key menunggu penyimpanan lewat Secret Service; kunci tidak akan ditulis ke berkas biasa.
+- Paket: `sh installer/linux/buat.sh`. Uji di layar X11 tiruan: `installer/linux/uji.sh`, dijalankan otomatis oleh `.github/workflows/periksa.yml`.
+
+Belum ada di Linux: halaman selain Musik dan Sistem, jendela Pengaturan, lirik, Dock, bilah atas, widget, dan pembaruan otomatis. Belum diuji di desktop Linux sungguhan.
 
 ## 3. Status AI coding
 

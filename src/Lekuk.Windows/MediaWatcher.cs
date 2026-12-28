@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Lekuk.Core;
 using Lekuk.Core.Media;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
@@ -8,7 +9,7 @@ using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
 namespace Lekuk.Windows;
 
 /// <summary>Mengikuti pemutar musik apa pun yang terdaftar di kontrol media Windows.</summary>
-public sealed class MediaWatcher : IDisposable
+public sealed class MediaWatcher : IMediaPlayer
 {
     private readonly SemaphoreSlim _reading = new(1);
     private readonly Lock _gate = new();

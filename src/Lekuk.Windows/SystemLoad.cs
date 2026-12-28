@@ -1,8 +1,7 @@
 using System.Runtime.InteropServices;
+using Lekuk.Core;
 
 namespace Lekuk.Windows;
-
-public readonly record struct MemoryState(int Percent, double UsedGB, double TotalGB);
 
 public sealed class SystemLoad
 {

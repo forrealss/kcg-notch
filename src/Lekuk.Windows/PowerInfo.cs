@@ -1,9 +1,7 @@
 using System.Runtime.InteropServices;
+using Lekuk.Core;
 
 namespace Lekuk.Windows;
-
-/// <param name="Percent">Null bila perangkat tidak punya baterai.</param>
-public readonly record struct PowerState(int? Percent, bool PluggedIn, bool BatterySaver, TimeSpan? Remaining = null);
 
 public static class PowerInfo
 {
