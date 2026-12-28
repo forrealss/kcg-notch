@@ -21,7 +21,7 @@ Status yang dipakai:
 | `NotchPage.Search` | Belum |  |
 | `NotchPage.Chat` | Belum | Menunggu penyimpanan API key lewat Secret Service. |
 | `NotchPage.Translate` | Belum | Menunggu penyimpanan API key lewat Secret Service. |
-| `NotchPage.Music` | Sebagian | Kontrol, sampul, dan geser posisi sudah ada. Lirik, gaya kaset, dan tombol buka pemutar belum. |
+| `NotchPage.Music` | Sebagian | Kontrol, sampul, dan geser posisi sudah ada. Lirik, gaya kaset, dan tombol buka pemutar belum. Lulus dengan mpv di Ubuntu; pemutar lain belum dicoba. |
 | `NotchPage.Timer` | Belum |  |
 | `NotchPage.Tasks` | Belum |  |
 | `NotchPage.Notes` | Belum |  |
@@ -84,8 +84,8 @@ Status yang dipakai:
 
 | Fitur | Linux | Catatan |
 | --- | --- | --- |
-| Bentuk, tema, dan animasi notch | Sebagian | Latar kaca, butiran, dan warna sampul belum. Belum dicoba di desktop asli. |
-| Buka dengan ditunjuk atau diklik, dan sematan | Sebagian | Belum dicoba di desktop asli. |
+| Bentuk, tema, dan animasi notch | Sebagian | Latar kaca, butiran, dan warna sampul belum. Tanpa compositor, atau bila compositor menyala belakangan, sudutnya siku. Lulus di Ubuntu dengan layar tiruan; belum dicoba di desktop asli. |
+| Buka dengan ditunjuk atau diklik, dan sematan | Sebagian | Lulus di Ubuntu dengan layar tiruan; belum dicoba di desktop asli. |
 | Slot di notch tertutup | Sebagian | Jam, tanggal, baterai, CPU, RAM, dan suhu sudah ada. Tugas, air, GPU, dan cincin status belum. |
 | Notch tipis, minimal, dan sembunyi saat layar penuh | Belum | |
 | Menggeser notch dan mengingat halaman terakhir | Belum | Letak dari berkas pengaturan sudah diikuti. |
