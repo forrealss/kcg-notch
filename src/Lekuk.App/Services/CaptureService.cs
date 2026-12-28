@@ -19,7 +19,7 @@ public sealed class CaptureService(SettingsService settings, AlertService alerts
     public Action<string> Translate { get; init; } = _ => { };
 
     public string Folder => settings.Current.CaptureFolder.Length > 0 ? settings.Current.CaptureFolder
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Screenshots");
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures, Environment.SpecialFolderOption.DoNotVerify), "Screenshots");
 
     /// <summary>Seluruh monitor tempat mouse berada.</summary>
     public async Task FullAsync()

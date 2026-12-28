@@ -16,6 +16,9 @@ public static class Native
     /// <summary>Program curl bawaan sistem.</summary>
     public static string Curl => System.IO.Path.Combine(Environment.SystemDirectory, "curl.exe");
 
+    /// <summary>Isi gambarnya baru saja ditulis ulang. WPF mengetahuinya sendiri.</summary>
+    public static void Repaint(ImageBrush brush) { }
+
     /// <summary>Kolom sandi di aplikasi lain bisa dikenali.</summary>
     public static bool SeesPasswords => true;
 

@@ -106,7 +106,7 @@ public sealed class SystemStats
         _diskAt = DateTime.Now;
         try
         {
-            var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
+            var drive = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory) is { Length: > 0 } system ? system : "/");
             Disk = ((drive.TotalSize - drive.TotalFreeSpace) / 1e9, drive.TotalSize / 1e9);
         }
         catch (IOException) { Disk = null; }

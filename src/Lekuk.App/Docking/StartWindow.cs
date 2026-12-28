@@ -402,7 +402,7 @@ public sealed class StartWindow : Window
         });
         Side("\uE713", T("Pengaturan Windows"), () => { Dismiss(false); Shell.Open("ms-settings:"); });
         Side("\uE896", T("Unduhan"), () => { Dismiss(false); Shell.Open(ShellPlaces.Downloads); });
-        Side("\uE8A5", T("Dokumen"), () => { Dismiss(false); Shell.Open(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)); });
+        Side("\uE8A5", T("Dokumen"), () => { Dismiss(false); Shell.Open(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.DoNotVerify)); });
 
         Button Side(string icon, string label, Action click)
         {

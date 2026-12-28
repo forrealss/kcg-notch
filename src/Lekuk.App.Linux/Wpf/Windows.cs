@@ -75,6 +75,7 @@ namespace System.Windows
         {
             if (_source) return;
             _source = true;
+            if (WindowStartupLocation == WindowStartupLocation.Manual && WindowDecorations == WindowDecorations.None) Position = Position;
             OnSourceInitialized(EventArgs.Empty);
         }
 

@@ -56,6 +56,12 @@ public sealed class App : Application
         RequestedThemeVariant = ThemeVariant.Dark;
         ShellIcons.Decode = Images.Icon;
         ForegroundWatch.Post = work => Dispatcher.UIThread.Post(work);
+        OverlayWindow.Own = (hwnd, x, y) =>
+        {
+            if (!Dispatcher.UIThread.CheckAccess() || Windows.FirstOrDefault(w => w.Id == hwnd) is not { } window) return false;
+            window.Position = new PixelPoint(x, y);
+            return true;
+        };
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -69,6 +75,7 @@ public sealed class App : Application
 
     private void Start(string[] args)
     {
+        FollowScale();
         Core.Docking.DockItem.Files = InstalledApps.FileManager() is { } files ? new(Core.Docking.DockKind.App, files.Name, files.Target) : null;
         if (args is [Program.Snapshot, var folder]) { _ = Diagnostics.RunAsync(folder, Program.Snapshot); return; }
         Instance.Asked += what => Dispatcher.UIThread.Post(what == "quit" ? Quit : Reveal);
@@ -78,6 +85,17 @@ public sealed class App : Application
         _services = CreateServices(data);
         if (_services.Settings.IsNew && args is not [Program.StartedByWindows]) ShowIntro(true, () => Begin(args, true));
         else Begin(args, false);
+    }
+
+    // Skala tiap monitor hanya diketahui Avalonia, sedangkan letak jendela dihitung di bagian yang memakai X11 langsung, juga dari thread lain.
+    private static void FollowScale()
+    {
+        var screens = new Avalonia.Controls.Window().Screens; // jendelanya tidak pernah ditampilkan
+        Dictionary<(int, int), double> known = [];
+        void Read() => known = screens.All.DistinctBy(s => s.Bounds.Position).ToDictionary(s => (s.Bounds.X, s.Bounds.Y), s => s.Scaling);
+        Read();
+        screens.Changed += (_, _) => Read();
+        DisplayInfo.Scale = m => known.TryGetValue((m.Left, m.Top), out double scale) && scale > 0 ? scale : known.Values.FirstOrDefault(1);
     }
 
     private void Begin(string[] args, bool introduced)

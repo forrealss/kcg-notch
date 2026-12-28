@@ -28,11 +28,13 @@ Alternatif yang tidak dipilih: **Tauri** (UI bebas, tetapi integrasi Windows har
 ```
 Lekuk.Core         logika murni tanpa UI: timer, tugas, status AI, model pengaturan, kontrak platform (Platform.cs)
 Lekuk.Windows      integrasi Windows: media, clipboard, baterai, layar, hotkey
-Lekuk.App          tampilan Windows, WPF: jendela notch, halaman, pengaturan, widget
-Lekuk.Linux        integrasi Linux: MPRIS, /proc dan /sys, area klik X11
-Lekuk.App.Linux    tampilan Linux, Avalonia: jendela notch, halaman Musik dan Sistem
+Lekuk.App          tampilan: jendela notch, halaman, pengaturan, widget, Dock. Dikompilasi dua kali: WPF di Windows, Avalonia di Linux
+Lekuk.Linux        integrasi Linux dengan nama yang sama seperti Lekuk.Windows: X11, D-Bus, /proc, /sys, program desktop
+Lekuk.App.Linux    yang membuat kode Lekuk.App berjalan di Avalonia: nama-nama WPF (Wpf), bagian khusus Linux (Khusus), gaya (Gaya), huruf (Huruf)
+Lekuk.Xaml         alat build: menerjemahkan XAML WPF milik Lekuk.App ke XAML Avalonia
 Lekuk.Tests        pengujian Core
 Lekuk.Linux.Tests  pengujian Linux dengan layar tiruan; bisa dijalankan di Windows
+Lekuk.Linux.Gambar menggambar semua tampilan Linux tanpa layar dan menjalankan pemeriksaan mandiri aplikasinya
 ```
 
 - `App` memakai `Core` dan `Windows`. `Core` tidak bergantung pada keduanya supaya mudah diuji.
@@ -49,17 +51,19 @@ Lekuk.Linux.Tests  pengujian Linux dengan layar tiruan; bisa dijalankan di Windo
 
 ### Windows dan Linux
 
-Satu repo dan satu nomor versi, bukan aplikasi kloningan. Logika, terjemahan, dan format pengaturan hanya ada di `Core`; tampilannya dua, karena WPF tidak berjalan di Linux.
+Satu repo, satu nomor versi, dan satu kode tampilan. WPF tidak berjalan di Linux, jadi berkas C# yang sama dikompilasi terhadap Avalonia lewat nama-nama WPF di `Lekuk.App.Linux/Wpf`, dan XAML-nya diterjemahkan `Lekuk.Xaml` saat build. Perubahan tampilan di `Lekuk.App` langsung ikut ke Linux.
 
-- Fitur baru: logikanya di `Core`, lalu tampilannya di tiap aplikasi. `Core` tidak boleh memanggil sistem operasi.
+- Fitur baru: logikanya di `Core`, tampilannya di `Lekuk.App`. `Core` tidak boleh memanggil sistem operasi. API sistem yang baru ditulis dua kali dengan nama yang sama, di `Lekuk.Windows` dan `Lekuk.Linux` (namespace `Lekuk.Platform`).
+- Yang tidak bisa sama ditaruh di `Khusus`, dengan nama kelas yang sama seperti versi Windows-nya. Tulisan yang berbeda ada di `Khusus/Kata.json`, dan pengaturan yang tidak berlaku di `Khusus/Words.cs`.
+- Huruf dan ikon Segoe tidak boleh dibagikan, jadi Linux memakai huruf bebas berukuran sama. Ikon baru harus ditambahkan di `Huruf/buat.py`; tesnya gagal bila lupa.
 - Linux memakai X11. Di Wayland ia berjalan lewat XWayland, karena layer-shell belum ada di rilis Avalonia (PR #22945).
 - Jendelanya bertipe *dock* supaya tidak merebut fokus, dan area kliknya dibatasi ke bentuk notch lewat XFixes.
 - Data di `~/.local/share/hanzdeck`, hanya bisa dibaca pemiliknya. Pemasangan per pengguna, tanpa root.
 - Sampul lagu hanya dari berkas biasa, HTTPS, atau data gambar, paling besar 20 MB, karena alamatnya bisa berasal dari halaman web.
-- Halaman yang butuh API key menunggu penyimpanan lewat Secret Service; kunci tidak akan ditulis ke berkas biasa.
-- Paket: `sh installer/linux/buat.sh`. Uji di layar X11 tiruan: `installer/linux/uji.sh`, dijalankan otomatis oleh `.github/workflows/periksa.yml`.
+- API key dan alamat kalender disimpan lewat Secret Service (GNOME Keyring atau KWallet), tidak pernah ke berkas biasa.
+- Paket: `sh installer/linux/buat.sh`. Uji di layar X11 tiruan: `installer/linux/uji*.sh`, dijalankan otomatis oleh `.github/workflows/periksa.yml`.
 
-Belum ada di Linux: halaman selain Musik dan Sistem, jendela Pengaturan, lirik, Dock, bilah atas, widget, dan pembaruan otomatis. Belum diuji di desktop Linux sungguhan.
+Yang belum sama dengan Windows dicatat di `LINUX.md`. Belum diuji di desktop Linux sungguhan.
 
 ## 3. Status AI coding
 

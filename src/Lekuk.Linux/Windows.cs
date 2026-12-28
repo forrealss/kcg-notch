@@ -187,9 +187,12 @@ public static class OverlayWindow
         if (!AppWindows.IsTopmost(hwnd)) SetTopmost(hwnd, true);
     }
 
+    /// <summary>Memindahkan jendela milik aplikasi ini lewat penggambarnya, yang juga menandai letaknya sebagai disengaja. Tanpa tanda itu, pengelola jendela memilih tempat sendiri saat jendelanya muncul.</summary>
+    public static Func<nint, int, int, bool> Own { get; set; } = (_, _, _) => false;
+
     public static void Move(nint hwnd, int x, int y)
     {
-        if (hwnd <= 0 || !X11.IsReady) return;
+        if (hwnd <= 0 || !X11.IsReady || Own(hwnd, x, y)) return;
         lock (X11.Lock)
         {
             _ = X11.XMoveWindow(X11.Display, (nuint)hwnd, x, y);

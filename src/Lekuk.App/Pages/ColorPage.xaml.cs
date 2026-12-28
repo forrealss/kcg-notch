@@ -116,6 +116,7 @@ public partial class ColorPage : PageView
         if (_image is null || _image.PixelWidth != frame.Width || _image.PixelHeight != frame.Height)
             Picture.ImageSource = _image = new(frame.Width, frame.Height, 96, 96, PixelFormats.Bgr32, null);
         _image.WritePixels(new(0, 0, frame.Width, frame.Height), frame.Pixels, frame.Width * 4, 0);
+        Native.Repaint(Picture);
 
         // Diratakan antar gambar supaya nama dan kodenya tidak berkedip.
         var s = _smooth ?? average;

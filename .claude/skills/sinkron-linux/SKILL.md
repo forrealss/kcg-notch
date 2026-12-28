@@ -17,8 +17,8 @@ description: Menjaga HanzDeck versi Linux mengikuti versi Windows. Pakai setiap 
    ```
 
 2. Untuk setiap perubahan yang terasa oleh pengguna, pilih salah satu:
-   - **Bawa sekarang** bila logikanya sudah di `Lekuk.Core` dan tampilannya kecil.
-   - **Catat** bila belum dibawa: tambahkan baris di "Perubahan Windows yang belum dibawa ke Linux" berisi versi, perubahannya, dan yang perlu dibuat di Linux.
+   - **Bawa sekarang**. Kode `src/Lekuk.App` juga dikompilasi untuk Linux, jadi perubahan tampilan biasanya sudah ikut; tinggal dibangun dan dilihat.
+   - **Catat** bila belum bisa dibawa: tambahkan baris di "Perubahan Windows yang belum dibawa ke Linux" berisi versi, perubahannya, dan yang perlu dibuat di Linux.
    - **Tidak berlaku** bila memang khusus Windows. Tulis alasannya.
 
    Refaktor yang tidak terasa oleh pengguna tidak perlu dicatat.
@@ -27,7 +27,16 @@ description: Menjaga HanzDeck versi Linux mengikuti versi Windows. Pakai setiap 
 
 ## Membawa fitur ke Linux
 
-- Logika bersama ditaruh di `Lekuk.Core`, bukan disalin. Akses sistem di `Lekuk.Linux`, tampilan di `Lekuk.App.Linux`.
+1. Bangun: `dotnet build src/Lekuk.App.Linux`. Kesalahan di sini berarti ada yang belum punya padanan:
+   - API baru di `Lekuk.Windows`: tulis versi Linux-nya di `Lekuk.Linux` dengan nama dan bentuk yang sama.
+   - Nama WPF yang belum dikenal: tambahkan di `Lekuk.App.Linux/Wpf`. Gaya XAML yang tidak bisa diterjemahkan: tulis di `Lekuk.App.Linux/Gaya`.
+   - Ikon baru: tambahkan kodenya di `Lekuk.App.Linux/Huruf/buat.py`, lalu jalankan skripnya.
+2. Tulisan yang hanya benar di Windows: beri versi Linux di `Khusus/Kata.json`. Pengaturan yang tidak ada artinya di Linux: tambahkan di `Khusus/Words.cs` dan catat alasannya di `LINUX.md`.
+3. Lihat hasilnya: `LEKUK_FOTO=hal-05 dotnet run --project tests/Lekuk.Linux.Gambar -- <folder>` menggambar tampilan yang namanya cocok; `periksa` dan `dock-periksa` menjalankan pemeriksaan mandiri. Bandingkan dengan `HanzDeck.exe --snapshot <folder>` di Windows.
+
+Aturannya:
+
+- Logika bersama ditaruh di `Lekuk.Core`, bukan disalin.
 - Jangan memindahkan API Windows ke `Core`, dan jangan mengubah perilaku versi Windows tanpa diminta.
 - Tambahkan tes di `tests/Lekuk.Linux.Tests`.
 - Rahasia seperti API key hanya lewat Secret Service, tidak pernah ke berkas biasa.

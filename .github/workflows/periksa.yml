@@ -100,7 +100,14 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet build tests/Lekuk.Linux.Gambar -c Release --nologo
-      - run: |
+      - name: Gambar semua tampilan
+        run: |
+          # Dock butuh beberapa aplikasi terpasang.
+          mkdir -p aplikasi/applications
+          for nama in Firefox Spotify Steam Editor Calculator Files Terminal Gimp Mail Maps; do
+            printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/bin/true %s\nIcon=hanzdeck\n' "$nama" "$nama" > "aplikasi/applications/$nama.desktop"
+          done
+          export XDG_DATA_HOME="$PWD/aplikasi"
           hasil=0
           for bagian in periksa dock-periksa hal-0,hal-1 atur dock-panel,dock-kaca,dock-menu,dock-mulai widget,pesan,kenalan; do
             folder=gambar/$(echo "$bagian" | tr , +); mkdir -p "$folder"

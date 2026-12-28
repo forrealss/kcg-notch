@@ -25,6 +25,7 @@ public static class Native
         }
     }
 
+    public static void Repaint(ImageBrush brush) { var image = brush.ImageSource; brush.ImageSource = null; brush.ImageSource = image; }
     public static bool SeesPasswords => false;
     public static bool Skips(string label) => Words.Skipped.Contains(label);
     public static string Curl => "/usr/bin/curl";
