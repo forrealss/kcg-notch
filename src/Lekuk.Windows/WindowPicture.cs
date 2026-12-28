@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Gambar kecil sebuah jendela, diambil dari salinan yang sudah dimiliki Windows sehingga aplikasinya tidak terganggu.</summary>
 public static class WindowPicture

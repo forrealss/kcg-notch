@@ -4,7 +4,7 @@ using Windows.Media.SpeechSynthesis;
 using Windows.Storage;
 using Windows.Storage.Streams;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Suara bawaan Windows; tidak memakai internet.</summary>
 public static class Speech

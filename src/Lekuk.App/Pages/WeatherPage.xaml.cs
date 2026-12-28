@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core.Daily;
 
@@ -76,7 +77,7 @@ public partial class WeatherPage : PageView
 
     internal static StackPanel Cell(string title, Sky sky, bool isDay, string temperature, string rain, string tip)
     {
-        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Background = System.Windows.Media.Brushes.Transparent, ToolTip = rain.Length > 0 ? T("{0}, kemungkinan hujan {1}", tip, rain) : tip };
+        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = rain.Length > 0 ? T("{0}, kemungkinan hujan {1}", tip, rain) : tip };
         stack.Children.Add(Center(Make.Text(title, "Dim", 12)));
         stack.Children.Add(new WeatherIcon(sky, isDay, 26) { Margin = new Thickness(0, 5, 0, 4) });
         stack.Children.Add(Center(new TextBlock { Text = temperature, FontSize = 13.5, FontWeight = FontWeights.SemiBold }));

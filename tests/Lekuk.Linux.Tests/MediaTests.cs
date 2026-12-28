@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
-using Lekuk.Linux;
+using Lekuk.Platform;
 using Tmds.DBus.Protocol;
 
 namespace Lekuk.Linux.Tests;

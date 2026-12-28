@@ -1,7 +1,7 @@
 using System.Security;
 using Microsoft.Win32;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Menjalankan aplikasi saat pengguna masuk Windows.</summary>
 public static class Startup

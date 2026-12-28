@@ -157,7 +157,7 @@ public partial class App : Application
         if (services.Settings.IsNew)
             services.Settings.Update(s =>
             {
-                HomeCountry.Apply(s, Lekuk.Windows.WindowsUser.Country());
+                HomeCountry.Apply(s, Lekuk.Platform.WindowsUser.Country());
                 if (L.Available.FirstOrDefault(l => l.Code == language) is { } chosen) s.Language = chosen.Id;
             });
         L.Use(services.Settings.Current.Language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
@@ -205,6 +205,6 @@ public partial class App : Application
         _quitSignal?.Dispose();
         _mutex?.Dispose();
         base.OnExit(e);
-        Lekuk.Windows.ProcessExit.Now(e.ApplicationExitCode);
+        Lekuk.Platform.ProcessExit.Now(e.ApplicationExitCode);
     }
 }

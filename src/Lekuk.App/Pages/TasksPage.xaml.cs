@@ -101,7 +101,7 @@ public partial class TasksPage : PageView
         bool done = task.Done is not null;
         var title = new TextBlock { Text = task.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }.Own();
         var check = new CheckBox { IsChecked = done, Margin = new Thickness(-4, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-        check.SetResourceReference(StyleProperty, "RoundCheck");
+        check.SetResourceReference(FrameworkElement.StyleProperty, "RoundCheck");
         AutomationProperties.SetName(check, done ? T("Tandai belum selesai: {0}", task.Title) : T("Selesaikan: {0}", task.Title));
         FrameworkElement? line = null;
         check.WhenToggled(_ => { if (done) App.Tasks.Change((b, t) => b.SetDone(task.Id, false, t)); else Complete(); });
@@ -113,7 +113,7 @@ public partial class TasksPage : PageView
 
         var schedule = Make.Text(done ? "" : TaskText.Schedule(task, now));
         schedule.Margin = new Thickness(12, 0, 0, 0);
-        if (group == TaskGroup.Overdue) schedule.Foreground = Theme.IsLight ? Theme.DeepRed : Theme.Red;
+        if (group == TaskGroup.Overdue) schedule.Foreground = Ui.Theme.IsLight ? Ui.Theme.DeepRed : Ui.Theme.Red;
         var delete = Make.IconButton("\uE74D", T("Hapus tugas"), () =>
         {
             App.Tasks.Change((b, _) => b.Delete(task.Id));

@@ -4,7 +4,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core.Desk;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App.Docking;

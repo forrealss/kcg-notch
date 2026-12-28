@@ -2,7 +2,7 @@ using System.Net.Http;
 using System.Text;
 using Lekuk.Core;
 using Lekuk.Core.Chat;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

@@ -3,7 +3,7 @@ using System.Text;
 using Windows.Graphics.Imaging;
 using Windows.Media.Ocr;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Membaca tulisan di gambar dengan pengenal teks bawaan Windows, tanpa internet.</summary>
 public static class ScreenText

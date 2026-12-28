@@ -2,18 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Lekuk.Core.Control;
 
-namespace Lekuk.Windows;
-
-/// <param name="Signal">0 sampai 100.</param>
-/// <param name="Profile">Nama profil yang tersimpan di Windows; kosong bila belum pernah dipakai.</param>
-public sealed record WifiNetwork(string Name, int Signal, WifiLock Lock, bool IsConnected, string Profile)
-{
-    public bool IsKnown => Profile.Length > 0;
-    internal byte[] Ssid { get; init; } = [];
-    internal bool Old { get; init; }
-}
-
-public enum WifiAccess { Ready, NoPermission, NoDevice }
+namespace Lekuk.Platform;
 
 /// <summary>Jaringan Wi-Fi di sekitar. Semua panggilannya bisa lama, jadi jangan dari thread tampilan.</summary>
 public static class WifiNetworks

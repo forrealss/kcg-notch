@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows.Automation;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 

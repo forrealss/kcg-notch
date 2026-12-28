@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Rahasia seperti API key disimpan di Windows Credential Manager, bukan di berkas pengaturan.</summary>
 /// <param name="scope">Membedakan data pengujian dari data asli.</param>

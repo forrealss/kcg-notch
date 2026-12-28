@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Ui;
 

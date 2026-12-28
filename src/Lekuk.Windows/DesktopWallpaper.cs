@@ -1,11 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace Lekuk.Windows;
-
-/// <param name="Id">Alamat perangkat monitor menurut Windows.</param>
-/// <param name="Path">Kosong berarti monitor ini memakai warna polos.</param>
-public sealed record MonitorWallpaper(string Id, string Path, int Width, int Height, bool IsPrimary, int Left = 0, int Top = 0);
+namespace Lekuk.Platform;
 
 /// <summary>Wallpaper desktop per monitor. Pemanggilannya bisa memakan ratusan milidetik, jadi jangan dari thread tampilan.</summary>
 public static class DesktopWallpaper

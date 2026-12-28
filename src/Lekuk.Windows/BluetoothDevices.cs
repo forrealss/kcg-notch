@@ -1,14 +1,7 @@
 using System.Collections.Concurrent;
 using global::Windows.Devices.Enumeration;
 
-namespace Lekuk.Windows;
-
-/// <param name="IsAudio">Perangkat suara, yang bisa disambungkan dari sini; yang lain menyambung sendiri saat dinyalakan.</param>
-public sealed record BluetoothItem(string Id, string Name, bool IsPaired, bool IsConnected, bool CanPair, bool IsAudio)
-{
-    /// <summary>Alamat perangkatnya, bagian terakhir identitasnya.</summary>
-    public string Address => Id[(Id.LastIndexOf('-') + 1)..].Replace(":", "");
-}
+namespace Lekuk.Platform;
 
 /// <summary>Perangkat Bluetooth yang tersanding dan yang ada di sekitar, selama dipantau. Semua event datang dari thread latar belakang.</summary>
 public sealed class BluetoothDevices : IDisposable

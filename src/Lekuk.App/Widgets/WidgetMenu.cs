@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Shapes;
 using Lekuk.App.Ui;
 using Lekuk.Core;
@@ -29,7 +30,7 @@ public static class WidgetMenu
             {
                 string color = AppSettings.CardColors[i];
                 var dot = new Ellipse { Width = 20, Height = 20, StrokeThickness = 2 };
-                if (color.Length > 0) dot.Fill = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(color)!;
+                if (color.Length > 0) dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
                 else dot.SetResourceReference(Shape.FillProperty, "Soft");
                 if (color == widget.Color) dot.SetResourceReference(Shape.StrokeProperty, "Fg");
                 var button = Make.Clickable(dot, () => Change(w => w with { Color = color }));

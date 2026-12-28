@@ -42,7 +42,7 @@ internal sealed class RowSorter
         int index = _rows.Count;
         _rows.Add(row);
         box.RenderTransform = new TransformGroup { Children = { row.Size, row.Place } };
-        box.RenderTransformOrigin = new(0.5, 0.5);
+        box.RenderTransformOrigin = Native.Origin(0.5, 0.5);
         box.Background = Brushes.Transparent; // sela di antara tulisan juga bisa dipegang
         // Sakelar dan tombol di baris ini menangani kliknya sendiri, jadi tidak pernah sampai ke sini.
         box.MouseLeftButtonDown += (_, e) => { if (Hold(row, e.GetPosition(_panel).Y) && !box.CaptureMouse()) Drop(false); };
@@ -159,7 +159,7 @@ internal sealed class RowSorter
 }
 
 /// <summary>Pegangan enam titik di kiri baris. Dengan keyboard, barisnya dipindah memakai tombol panah.</summary>
-internal sealed class RowGrip : Control
+internal sealed class RowGrip : DrawnControl
 {
     /// <summary>Jumlah langkah, atau int.MinValue dan int.MaxValue untuk ujung daftar.</summary>
     public event Action<int>? Moved;
@@ -168,14 +168,14 @@ internal sealed class RowGrip : Control
     {
         (Width, Height, Margin, VerticalAlignment) = (18, 26, new(-4, 0, 9, 0), VerticalAlignment.Center);
         (Focusable, IsTabStop, Cursor) = (true, true, Cursors.SizeNS);
-        SetResourceReference(ForegroundProperty, "Muted");
-        SetResourceReference(FocusVisualStyleProperty, "SettingsFocus");
+        this.SetResourceReference(ForegroundProperty, "Muted");
+        this.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "SettingsFocus");
     }
 
     protected override void OnRender(DrawingContext dc)
     {
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
-        dc.PushOpacity(IsMouseOver ? 1 : 0.6);
+        dc.PushOpacity(this.IsMouseOver ? 1 : 0.6);
         for (int i = 0; i < 6; i++)
             dc.DrawEllipse(Foreground, null, new Point(ActualWidth / 2 + (i % 2 == 0 ? -2.75 : 2.75), ActualHeight / 2 + (i / 2 - 1) * 5.5), 1.4, 1.4);
         dc.Pop();

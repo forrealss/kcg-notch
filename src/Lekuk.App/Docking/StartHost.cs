@@ -1,6 +1,6 @@
 using Lekuk.Core.Control;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 

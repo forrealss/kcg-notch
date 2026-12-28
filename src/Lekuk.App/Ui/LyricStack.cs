@@ -67,7 +67,7 @@ public sealed class LyricStack : Canvas
     public void Show(Lyrics lyrics, int index, TimeSpan position, double rate, bool glow)
     {
         _again = () => Show(lyrics, index, position, rate, glow);
-        if (ActualWidth < 40) return;
+        if (this.ActualWidth < 40) return;
         if (lyrics != _of) Clear();
         _of = lyrics;
         if (index != _index) Arrange(index);
@@ -162,7 +162,7 @@ public sealed class LyricStack : Canvas
             layers.Children.Add(shade);
         }
         layers.Children.Add(words);
-        var body = new Border { Child = layers, Width = ActualWidth, Background = Brushes.Transparent, RenderTransformOrigin = new Point(_look.Centered ? 0.5 : rtl ? 1 : 0, 0) };
+        var body = new Border { Child = layers, Width = this.ActualWidth, Background = Brushes.Transparent, RenderTransformOrigin = Native.Origin(_look.Centered ? 0.5 : rtl ? 1 : 0, 0) };
         var row = new Row(body, words, shade);
         body.RenderTransform = new TransformGroup { Children = { row.Scale, row.Place } };
         if (Picked is not null && index >= 0)
@@ -172,7 +172,7 @@ public sealed class LyricStack : Canvas
             body.MouseLeftButtonUp += (_, e) => { e.Handled = true; Picked?.Invoke(at); };
         }
         Children.Add(body);
-        body.Measure(new Size(ActualWidth, double.PositiveInfinity));
+        body.Measure(new Size(this.ActualWidth, double.PositiveInfinity));
         row.Height = body.DesiredSize.Height;
         return row;
     }

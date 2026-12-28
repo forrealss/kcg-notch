@@ -10,7 +10,7 @@ using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Daily;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;
@@ -34,7 +34,7 @@ public partial class SettingsWindow
         Choice("Bahasa", [("Ikuti Windows", AppLanguage.Windows), .. L.Available.Select(l => (l.Name, l.Id))], s.Language, (x, v) => { x.Language = v; Dispatcher.BeginInvoke(Build); });
         if (L.Resolve(s.Language, CultureInfo.CurrentUICulture) != L.Current)
         {
-            var restart = new Button { Content = T("Mulai ulang HanzDeck"), Style = (Style)FindResource("PrimaryAction") };
+            var restart = new Button { Content = T("Mulai ulang HanzDeck"), Style = (Style)this.FindResource("PrimaryAction") };
             restart.Click += (_, _) => { _settings.Flush(); _app.Restart("Umum"); };
             Row("Bahasa berganti setelah HanzDeck dimulai ulang", restart, restart);
         }
@@ -217,11 +217,11 @@ public partial class SettingsWindow
         {
             if (_app.Updates.Found is not null) { await _app.Updates.InstallAsync(); return; }
             await _app.Updates.CheckAsync();
-            if (_app.Updates.Found is { } found) Say(T("HanzDeck {0} tersedia", found.Version));
+            if (_app.Updates.Found is { } found) Say(T("HanzDeck {0} tersedia", Updater.Name(found.Version)));
             if (_app.Updates.State == UpdateState.Current) Say(T("HanzDeck sudah versi terbaru."));
             if (_app.Updates.State == UpdateState.Failed) Say(T("Tidak bisa mengecek sekarang. Periksa internet Anda."));
         };
-        Row(T("HanzDeck {0}", UpdateService.Version), update, update);
+        Row(T("HanzDeck {0}", Updater.Name(Updater.Version)), update, update);
         Toggle("Beri tahu bila ada versi baru", _settings.Current.UpdateCheck, (x, v) => x.UpdateCheck = v);
         Action("Pengaturan, tugas, dan catatan tersimpan di folder ini", "Buka folder", () => Shell.Open(_app.Folder));
         if (ErrorLog.FileIn(_app.Folder) is { } errors) Action("Catatan galat, hanya tersimpan di komputer ini", "Buka", () => Shell.Open(errors));
@@ -261,7 +261,7 @@ public partial class SettingsWindow
         var swatches = new WrapPanel { MaxWidth = 356 };
         foreach (var (name, color) in SurfaceColors)
         {
-            var chip = new RadioButton { IsChecked = string.Equals(color, current, StringComparison.OrdinalIgnoreCase), Style = null, Margin = new Thickness(0, 0, 2, 0), ToolTip = T(name), Cursor = Cursors.Hand, Template = SwatchTemplate([color, color]) };
+            var chip = new RadioButton { IsChecked = string.Equals(color, current, StringComparison.OrdinalIgnoreCase), Style = null, Margin = new Thickness(0, 0, 2, 0), ToolTip = T(name), Cursor = Cursors.Hand, Template = Swatch.Template([color, color]) };
             AutomationProperties.SetName(chip, T(name));
             chip.Checked += (_, _) => { _settings.Update(x => set(x, color)); Build(); };
             swatches.Children.Add(chip);

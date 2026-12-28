@@ -5,12 +5,12 @@ using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
 /// <summary>Satu ikon di Dock beserta titik penanda berjalan dan namanya.</summary>
-public sealed class DockTile : Button
+public sealed class DockTile : BareButton
 {
     private readonly AppServices _app;
     private readonly Grid _face = new();
@@ -23,17 +23,13 @@ public sealed class DockTile : Button
     public DockTile(AppServices app, DockItem? pin, RunningApp? running)
     {
         (_app, Pin, Running) = (app, pin, running);
-        (Focusable, OverridesDefaultStyle, HorizontalAlignment, VerticalAlignment) = (false, true, HorizontalAlignment.Left, VerticalAlignment.Top);
-        Template = new ControlTemplate(typeof(DockTile)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) };
+        (Focusable, HorizontalAlignment, VerticalAlignment) = (false, HorizontalAlignment.Left, VerticalAlignment.Top);
         Content = _face;
-        RenderTransform = new TransformGroup { Children = { _zoom, _shift } };
+        (RenderTransform, RenderTransformOrigin) = (new TransformGroup { Children = { _zoom, _shift } }, Native.Origin(0, 1)); // membesar ke atas dari dasarnya
         Dot.IsHitTestVisible = Label.IsHitTestVisible = false;
         Dot.SetResourceReference(Border.BackgroundProperty, "FgDim");
         Label.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
     }
-
-    // Klik diurus DockWindow. Bila tombol ini sempat menangkap mouse, semua klik berikutnya di Dock jatuh ke ikon ini.
-    protected override void OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e) { }
 
     /// <summary>Isi yang tersemat; null berarti hanya tampil selama berjalan.</summary>
     public DockItem? Pin { get; set; }
@@ -74,7 +70,6 @@ public sealed class DockTile : Button
         _size = size;
         int pixels = (int)Math.Ceiling(size * largest * dpi);
         (Width, Height) = (BaseWidth, size);
-        _zoom.CenterY = size;
         _face.Children.Clear();
         switch (Kind)
         {
@@ -150,7 +145,7 @@ public sealed class DockTile : Button
     public static Border Squircle(double size, byte r, byte g, byte b) => new()
     {
         Margin = new Thickness(size * 0.04), CornerRadius = new CornerRadius(size * 0.23),
-        Background = new LinearGradientBrush(Color.FromRgb(Lift(r), Lift(g), Lift(b)), Color.FromRgb(r, g, b), 90),
+        Background = Native.Line(Color.FromRgb(Lift(r), Lift(g), Lift(b)), Color.FromRgb(r, g, b), 90),
     };
 
     private static byte Lift(byte value) => (byte)Math.Min(255, value + 26);
@@ -175,7 +170,7 @@ public sealed class DockTile : Button
         Dot.Visibility = running ? Visibility.Visible : Visibility.Hidden;
         Dot.Width = active ? 16 : Running?.Windows.Length > 1 ? 9 : 4;
         if (active) Dot.SetResourceReference(Border.BackgroundProperty, "Accent");
-        else if (flashing) Dot.Background = Theme.Orange;
+        else if (flashing) Dot.Background = Ui.Theme.Orange;
         else Dot.SetResourceReference(Border.BackgroundProperty, "FgDim");
         AutomationProperties.SetHelpText(this, flashing ? T("Butuh perhatian") : running ? T("{0} jendela terbuka", Running!.Windows.Length) : "");
     }

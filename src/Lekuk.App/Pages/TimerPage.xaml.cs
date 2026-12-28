@@ -127,10 +127,10 @@ public partial class TimerPage : PageView
                 var p = state.Pomodoro;
                 var left = p.Clock.Remaining(now);
                 Digits.Text = WheelDigits.Text = TimeText.Countdown(left);
-                var color = p.Phase == PomodoroPhase.Focus ? Theme.Accent : Theme.Blue;
+                var color = p.Phase == PomodoroPhase.Focus ? Ui.Theme.Accent : Ui.Theme.Blue;
                 double share = p.Clock.IsActive ? left / p.Clock.Length : 1;
-                Ring.Set(share, color, Theme.Track);
-                Blocks.Set(1 - share, p.Clock.Length.TotalMinutes, color, Theme.Track);
+                Ring.Set(share, color, Ui.Theme.Track);
+                Blocks.Set(1 - share, p.Clock.Length.TotalMinutes, color, Ui.Theme.Track);
                 Phase.Text = p.Phase switch { PomodoroPhase.Focus => T("Fokus"), PomodoroPhase.ShortBreak => T("Jeda pendek"), _ => T("Jeda panjang") };
                 Caption.Text = p.Clock.EndsAt is { } until ? T("Sampai pukul {0}", L.Clock(until.ToLocalTime().DateTime))
                     : p.Clock.IsActive ? T("Dijeda") : T("Siap dimulai");

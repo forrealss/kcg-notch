@@ -31,9 +31,9 @@ public sealed class NotchDemo : Grid
         _back = new(app, _shape);
         _app.Stats.Sample();
         (Height, VerticalAlignment) = (284, VerticalAlignment.Top);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(TextElement.ForegroundProperty, "Fg");
-        SetResourceReference(TextElement.FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(TextElement.ForegroundProperty, "Fg");
+        this.SetResourceReference(TextElement.FontFamilyProperty, "TextFont");
         _page = new HomePage(app) { Margin = new Thickness(0, 36, 0, 0) }.Reads();
         _closed.Children.Add(_idle);
         _open.Children.Add(_page);
@@ -42,9 +42,9 @@ public sealed class NotchDemo : Grid
         Children.Add(_closed);
         Children.Add(_open);
 
-        MouseEnter += (_, _) => { _controller.PointerEntered(_time.Elapsed); Arm(); };
-        MouseLeave += (_, _) => { _controller.PointerLeft(_time.Elapsed); Arm(); };
-        MouseLeftButtonUp += (_, _) => { _controller.Clicked(_time.Elapsed); Arm(); };
+        this.MouseEnter += (_, _) => { _controller.PointerEntered(_time.Elapsed); Arm(); };
+        this.MouseLeave += (_, _) => { _controller.PointerLeft(_time.Elapsed); Arm(); };
+        this.MouseLeftButtonUp += (_, _) => { _controller.Clicked(_time.Elapsed); Arm(); };
         _controller.OpenChanged += open =>
         {
             _open.IsHitTestVisible = open;

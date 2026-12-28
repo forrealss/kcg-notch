@@ -119,7 +119,7 @@ public partial class SettingsWindow
                 field.LostKeyboardFocus -= OnLeave;
                 _app.Input.Suspend(false);
             }
-            void OnLeave(object sender, KeyboardFocusChangedEventArgs e) { Stop(); field.Content = Display(key); }
+            void OnLeave(object sender, RoutedEventArgs e) { Stop(); field.Content = Display(key); }
             void OnKey(object sender, KeyEventArgs e)
             {
                 e.Handled = true;

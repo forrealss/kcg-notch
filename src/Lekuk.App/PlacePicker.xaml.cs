@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core.Daily;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

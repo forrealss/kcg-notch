@@ -1552,5 +1552,9 @@
   "Tidak ada aplikasi yang memberatkan saat ini.": "No app is putting on much load right now.",
   "Lihat semua": "See all",
   "Tutup {0}": "Close {0}",
-  "Tutup?": "Close?"
+  "Tutup?": "Close?",
+  "Ya": "Yes",
+  "Batal": "Cancel",
+  "OK": "OK",
+  "Jangan": "No"
 }

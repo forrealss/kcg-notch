@@ -8,3 +8,9 @@ Icon=hanzdeck
 Terminal=false
 Categories=Utility;
 StartupWMClass=hanzdeck
+Actions=Tutup;
+
+[Desktop Action Tutup]
+Name=Quit HanzDeck
+Name[id]=Tutup HanzDeck
+Exec="@BERKAS@" --tutup

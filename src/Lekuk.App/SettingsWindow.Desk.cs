@@ -22,13 +22,13 @@ public partial class SettingsWindow
         var stage = new Border { Width = width * 0.75, Height = height * 0.75, CornerRadius = new CornerRadius(12), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 10), Background = picture }.Drawn();
         var missing = new TextBlock { Text = "", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0.72, TextWrapping = TextWrapping.Wrap, MaxWidth = 300, TextAlignment = TextAlignment.Center };
         var frame = new Grid { Width = stage.Width, HorizontalAlignment = HorizontalAlignment.Left };
-        frame.Children.Add(new Border { CornerRadius = new CornerRadius(12), Margin = stage.Margin, Background = (Brush)FindResource("FieldFill") });
+        frame.Children.Add(new Border { CornerRadius = new CornerRadius(12), Margin = stage.Margin, Background = (Brush)this.FindResource("FieldFill") });
         frame.Children.Add(missing);
         frame.Children.Add(stage);
         AutomationProperties.SetName(stage, T("Pratinjau wallpaper"));
         Rows.Children.Add(new Viewbox { Child = frame, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0) });
 
-        var apply = new Button { Content = T("Pasang di desktop"), Style = (Style)FindResource("PrimaryAction") };
+        var apply = new Button { Content = T("Pasang di desktop"), Style = (Style)this.FindResource("PrimaryAction") };
         var restore = new Button { Content = T("Pulihkan wallpaper asli"), Margin = new Thickness(8, 0, 0, 0) };
         var actions = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
         actions.Children.Add(apply);
@@ -97,7 +97,7 @@ public partial class SettingsWindow
         {
             int index = i;
             var chip = new RadioButton { GroupName = "palet", IsChecked = _settings.Current.WallpaperPalette == i, Style = null, Margin = new Thickness(0, 0, 8, 8), ToolTip = i < 0 ? T("Acak") : T(WallpaperPalette.All[i].Name), Cursor = System.Windows.Input.Cursors.Hand };
-            chip.Template = SwatchTemplate(i < 0 ? [.. WallpaperPalette.All.Take(9).Where((_, n) => n % 2 == 0).Select(p => p.Colors[2])] : WallpaperPalette.All[i].Colors);
+            chip.Template = Swatch.Template(i < 0 ? [.. WallpaperPalette.All.Take(9).Where((_, n) => n % 2 == 0).Select(p => p.Colors[2])] : WallpaperPalette.All[i].Colors);
             AutomationProperties.SetName(chip, (string)chip.ToolTip);
             chip.Checked += (_, _) => { _settings.Update(x => x.WallpaperPalette = index); };
             panel.Children.Add(chip);
@@ -111,32 +111,6 @@ public partial class SettingsWindow
         var row = Row("Warna", all, all);
         row.Margin = new Thickness(0, 8, 0, 8);
         return row;
-    }
-
-    internal static ControlTemplate SwatchTemplate(string[] colors)
-    {
-        var ring = new FrameworkElementFactory(typeof(Border), "Ring");
-        ring.SetValue(Border.CornerRadiusProperty, new CornerRadius(11));
-        ring.SetValue(Border.BorderThicknessProperty, new Thickness(2));
-        ring.SetValue(Border.BorderBrushProperty, Brushes.Transparent);
-        ring.SetValue(Border.PaddingProperty, new Thickness(2));
-        var fill = new FrameworkElementFactory(typeof(Rectangle));
-        fill.SetValue(WidthProperty, 34.0);
-        fill.SetValue(HeightProperty, 26.0);
-        fill.SetValue(Rectangle.RadiusXProperty, 7.0);
-        fill.SetValue(Rectangle.RadiusYProperty, 7.0);
-        // Warna gelap tetap terlihat batasnya di jendela gelap, begitu juga sebaliknya.
-        fill.SetValue(Shape.StrokeProperty, new SolidColorBrush(Color.FromArgb(0x60, 0x80, 0x80, 0x80)));
-        fill.SetValue(Shape.FillProperty, new LinearGradientBrush([.. colors.Select((c, i) => new GradientStop((Color)ColorConverter.ConvertFromString(c), i / (colors.Length - 1.0)))], 35));
-        ring.AppendChild(fill);
-        var template = new ControlTemplate(typeof(RadioButton)) { VisualTree = ring };
-        foreach (var (property, brush) in new[] { (IsMouseOverProperty, "ControlStrongStrokeColorDefaultBrush"), (IsKeyboardFocusedProperty, "TextFillColorPrimaryBrush"), (System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, "AccentFillColorDefaultBrush") })
-        {
-            var trigger = new Trigger { Property = property, Value = true };
-            trigger.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension(brush), "Ring"));
-            template.Triggers.Add(trigger);
-        }
-        return template;
     }
 
     private FrameworkElement ImageRow()
@@ -196,6 +170,6 @@ public partial class SettingsWindow
 
         Header("Kamera warna");
         Toggle("Ucapkan nama warna otomatis", s.ColorVoice, (x, v) => x.ColorVoice = v);
-        if (!Lekuk.Windows.Speech.Has(Culture.TwoLetterISOLanguageName)) Note("Suara untuk bahasa ini belum terpasang di Windows, jadi dipakai suara bahasa lain. Tambahkan di Pengaturan Windows, bagian Ucapan.");
+        if (!Lekuk.Platform.Speech.Has(Culture.TwoLetterISOLanguageName)) Note("Suara untuk bahasa ini belum terpasang di Windows, jadi dipakai suara bahasa lain. Tambahkan di Pengaturan Windows, bagian Ucapan.");
     }
 }

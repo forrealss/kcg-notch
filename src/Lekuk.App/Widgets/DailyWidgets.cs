@@ -65,7 +65,7 @@ public sealed class WeatherWidget : WidgetView
         }
         var now = DateTimeOffset.Now;
         bool f = App.Settings.Current.Fahrenheit;
-        string key = $"{report.At}|{report.LocalNow(now):yyyyMMddHH}|{f}|{Theme.IsLight}";
+        string key = $"{report.At}|{report.LocalNow(now):yyyyMMddHH}|{f}|{Ui.Theme.IsLight}";
         if (key == _built) return;
         _built = key;
         _icon.Set(report.Sky, report.IsDay);
@@ -192,7 +192,7 @@ public sealed class PrayerWidget : WidgetView
         _time.Text = PrayerService.Clock(next.At);
         _left.Text = T("{0} lagi", PrayerService.Left(next.At - now));
         if (IsSmall) return;
-        string key = $"{next.Key}|{next.At}|{Theme.IsLight}";
+        string key = $"{next.Key}|{next.At}|{Ui.Theme.IsLight}";
         if (key == _built) return;
         _built = key;
         _times.Children.Clear();
@@ -256,7 +256,7 @@ public sealed class TasksWidget : WidgetView
         foreach (var task in open.Take(IsLarge ? 9 : 3))
         {
             var check = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(-5, 0, 5, 0) };
-            check.SetResourceReference(StyleProperty, "RoundCheck");
+            check.SetResourceReference(FrameworkElement.StyleProperty, "RoundCheck");
             AutomationProperties.SetName(check, T("Selesaikan: {0}", task.Title));
             check.WhenToggled(_ => App.Tasks.Change((b, t) => b.SetDone(task.Id, true, t)));
             var schedule = Dim(TaskText.Schedule(task, now), 12);
@@ -312,7 +312,7 @@ public sealed class CalendarWidget : WidgetView
         _head.Text = IsLarge ? T("Hari ini") : Capital(Date(now, "ddd, d MMM"));
         AgendaList.Fill(App, _agenda, IsLarge ? 3 : 2, IsLarge, now, ref _agendaBuilt);
         if (IsSmall) return;
-        string key = $"{now:yyyyMMdd}|{App.Settings.Current.WeekStart}|{Theme.IsLight}|{Widget.Color}";
+        string key = $"{now:yyyyMMdd}|{App.Settings.Current.WeekStart}|{Ui.Theme.IsLight}|{Widget.Color}";
         if (key == _monthBuilt) return;
         _monthBuilt = key;
         _title.Text = Capital(now.ToString("MMMM", Culture));
@@ -382,7 +382,7 @@ public sealed class NoteWidget : WidgetView
     {
         bool more = !_editing && _box.ExtentHeight > _box.ViewportHeight + 2;
         if (more == (_box.OpacityMask is not null)) return;
-        _box.OpacityMask = more ? new LinearGradientBrush([new(Colors.Black, 0), new(Colors.Black, 0.74), new(Colors.Transparent, 0.97)], 90) : null;
+        _box.OpacityMask = more ? Native.Line([new(Colors.Black, 0), new(Colors.Black, 0.74), new(Colors.Transparent, 0.97)], 90) : null;
     }
 
     public override void Refresh()

@@ -1,7 +1,7 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 

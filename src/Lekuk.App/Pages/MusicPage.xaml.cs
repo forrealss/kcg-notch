@@ -37,7 +37,7 @@ public partial class MusicPage : PageView
         Lines.Dress(21, 1, 2, false, true, false);
         Lines.Picked = at => { if (App.Media.Current is { CanSeek: true }) _ = App.Media.Seek(at - TimeSpan.FromMilliseconds(App.Settings.Current.LyricsOffsetMs)); };
         // Baris yang tidak muat memudar di tepinya, bukan terpotong di tengah huruf.
-        Stage.SizeChanged += (_, e) => Stage.OpacityMask = new LinearGradientBrush([new(Colors.Transparent, 0), new(Colors.Black, 0.12), new(Colors.Black, 0.76), new(Colors.Transparent, 1)], new Point(0, 0), new Point(0, Math.Max(1, e.NewSize.Height))) { MappingMode = BrushMappingMode.Absolute };
+        Stage.SizeChanged += (_, e) => Stage.OpacityMask = Native.Line([new(Colors.Transparent, 0), new(Colors.Black, 0.12), new(Colors.Black, 0.76), new(Colors.Transparent, 1)], new Point(0, 0), new Point(0, Math.Max(1, e.NewSize.Height)), true);
         _clock.Tick += (_, _) => ShowPosition();
         App.Media.Changed += RefreshIfShown;
         App.Settings.Changed += RefreshIfShown;
@@ -152,7 +152,7 @@ public partial class MusicPage : PageView
     /// <summary>Teks redup disesuaikan supaya tetap terbaca di atas warna sampul.</summary>
     private void Tint(AppSettings settings)
     {
-        var tone = settings.LyricsGlow && App.Media is { Current: not null, CoverTone: { } cover } ? Theme.Tone.Tinted(cover) : null;
+        var tone = settings.LyricsGlow && App.Media is { Current: not null, CoverTone: { } cover } ? Ui.Theme.Tone.Tinted(cover) : null;
         if (tone == _tone) return;
         _tone = tone;
         foreach (var (key, color) in new[] { ("FgDim", tone?.TextDim), ("FgFaint", tone?.TextFaint), ("AccentText", tone?.AccentText) })

@@ -6,7 +6,7 @@ using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Daily;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

@@ -7,7 +7,7 @@ using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Pages;
 
@@ -119,9 +119,8 @@ public sealed class ControlPage : PageView
     private void Shade()
     {
         int share = App.Settings.Current.ControlOpacity;
-        if (share == 100 || Application.Current.Resources["Soft"] is not SolidColorBrush soft) { Resources.Remove("Soft"); return; }
-        var color = soft.Color;
-        color.A = (byte)(color.A * share / 100);
+        if (share == 100 || Application.Current.TryFindResource("Soft") is not SolidColorBrush soft) { Resources.Remove("Soft"); return; }
+        var color = Color.FromArgb((byte)(soft.Color.A * share / 100), soft.Color.R, soft.Color.G, soft.Color.B);
         if (Resources["Soft"] is SolidColorBrush now && now.Color == color) return;
         var brush = new SolidColorBrush(color);
         brush.Freeze();
@@ -137,7 +136,7 @@ public sealed class ControlPage : PageView
         _tiles.Children.Clear();
         foreach (var module in _modules) _tiles.Children.Add(Tile(module));
         _empty.Show(_modules.Length == 0 && _list is null);
-        _tiles.Measure(new Size(_columns * (Unit.W + Gap), double.PositiveInfinity));
+        Native.Measure(_tiles, new Size(_columns * (Unit.W + Gap), double.PositiveInfinity));
         _height = 50 + 4 + Math.Max(_tiles.DesiredSize.Height, 60) + 10;
         Update();
         RequestResize();
@@ -211,7 +210,7 @@ public sealed class ControlPage : PageView
     private ToggleButton Switch(FrameworkElement face, string label, Func<bool?> state, Func<bool, Task<bool>> set, string? tip)
     {
         var button = new ToggleButton { Content = face, Padding = new Thickness(0) };
-        button.SetResourceReference(StyleProperty, "SoftButton");
+        button.SetResourceReference(FrameworkElement.StyleProperty, "SoftButton");
         ToolTipService.SetShowOnDisabled(button, true);
         AutomationProperties.SetName(button, label);
         bool busy = false;
@@ -282,7 +281,7 @@ public sealed class ControlPage : PageView
         (number.Width, number.TextAlignment, number.Margin) = (40, TextAlignment.Right, new Thickness(8, 0, 14, 0));
         number.Typography.NumeralAlignment = FontNumeralAlignment.Tabular;
         var slider = new Slider { Maximum = 100, SmallChange = 2, LargeChange = 10, VerticalAlignment = VerticalAlignment.Center };
-        slider.SetResourceReference(StyleProperty, "NotchSlider");
+        slider.SetResourceReference(FrameworkElement.StyleProperty, "NotchSlider");
         AutomationProperties.SetName(slider, label);
         slider.ValueChanged += (_, e) => { if (!_updating) { set(Math.Round(e.NewValue)); number.Text = $"{Math.Round(e.NewValue)}%"; } };
         slider.PreviewMouseWheel += (_, e) => { slider.Value += Math.Sign(e.Delta) * 2; e.Handled = true; };
@@ -399,7 +398,7 @@ public sealed class ControlPage : PageView
                 {
                     BuildPowerFace(face, T("Klik lagi"));
                     armed = Environment.TickCount64;
-                    button.Background = Theme.DeepRed;
+                    button.Background = Ui.Theme.DeepRed;
                     button.Foreground = Brushes.White;
                     AutomationProperties.SetName(button, T("Klik lagi untuk {0}", Inline(label)));
                     _armed.Stop();

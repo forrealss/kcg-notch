@@ -2,7 +2,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App.Docking;

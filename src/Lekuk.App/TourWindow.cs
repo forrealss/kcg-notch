@@ -7,7 +7,7 @@ using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -31,10 +31,10 @@ public sealed class TourWindow : Window
         _notch = notch;
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = (T("Tur singkat"), WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, Topmost, SizeToContent, Width, UseLayoutRounding, WindowStartupLocation) = (false, true, SizeToContent.Height, CardWidth + 2 * Edge, true, WindowStartupLocation.Manual);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
         Resources["KeyboardMode"] = true;
-        SetResourceReference(FontFamilyProperty, "TextFont");
-        SetResourceReference(ForegroundProperty, "Fg");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
+        this.SetResourceReference(ForegroundProperty, "Fg");
         this.Reads();
 
         string search = Keys(HotkeyAction.Search), ask = Keys(HotkeyAction.AskAi), pin = Keys(HotkeyAction.PinNotch);
@@ -65,7 +65,7 @@ public sealed class TourWindow : Window
         _arrow.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Panel");
         Content = new Grid { Margin = new Thickness(Edge, 0, Edge, Edge), Children = { card, _arrow } };
 
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); } };
+        this.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); } };
         _notch.Controller.OpenChanged += OnOpenChanged;
         Closed += (_, _) => { _notch.Controller.OpenChanged -= OnOpenChanged; _notch.EndTour(); };
 
@@ -108,7 +108,7 @@ public sealed class TourWindow : Window
         var (center, bottom, dpi) = _notch.Below();
         double left = center / dpi - ActualOrPlanned / 2;
         OverlayWindow.MoveTopmost(_hwnd, (int)Math.Round(left * dpi), (int)Math.Round(bottom + 8 * dpi));
-        double target = spot is not null && spot.IsVisible ? spot.PointToScreen(new Point(Math.Min(spot.ActualWidth, 560) / 2, 0)).X / dpi : center / dpi;
+        double target = spot is not null && spot.IsVisible ? Native.ToScreen(spot, new Point(Math.Min(spot.ActualWidth, 560) / 2, 0)).X / dpi : center / dpi;
         PointAt(target - left - Edge);
     }
 

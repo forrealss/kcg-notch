@@ -5,12 +5,12 @@ using Lekuk.Core.Daily;
 namespace Lekuk.App.Ui;
 
 /// <summary>Ikon cuaca yang digambar sendiri pada bidang 24 x 24.</summary>
-public sealed class WeatherIcon : FrameworkElement
+public sealed class WeatherIcon : DrawnElement
 {
     private static readonly Geometry Cloud = Frozen("M6.8,19 A4.6,4.6 0 0 1 6.4,9.85 A6.2,6.2 0 0 1 18.2,9.2 A4.95,4.95 0 0 1 17.6,19 Z");
     private static readonly Geometry Moon = Frozen("M15,3.6 A9,9 0 1 0 20.6,14.8 A7.3,7.3 0 0 1 15,3.6 Z");
     private static readonly Geometry Bolt = Frozen("M13.2,13.2 L9.2,18.6 L11.9,18.6 L10.8,23.2 L15.2,17 L12.5,17 L14,13.2 Z");
-    private static readonly Brush Sun = Color(0xFF, 0xB3, 0x40), Rain = Color(0x4D, 0xA3, 0xFF);
+    private static readonly Brush Sun = Ink(0xFF, 0xB3, 0x40), Rain = Ink(0x4D, 0xA3, 0xFF);
 
     private Sky _sky;
     private bool _isDay = true;
@@ -28,7 +28,7 @@ public sealed class WeatherIcon : FrameworkElement
     {
         double scale = Math.Min(ActualWidth, ActualHeight) / 24;
         dc.PushTransform(new ScaleTransform(scale, scale));
-        var cloud = Theme.IsLight ? Color(0x92, 0x99, 0xA8) : Color(0xD5, 0xD8, 0xE0);
+        var cloud = Ui.Theme.IsLight ? Ink(0x92, 0x99, 0xA8) : Ink(0xD5, 0xD8, 0xE0);
         switch (_sky)
         {
             case Sky.Clear:
@@ -77,11 +77,11 @@ public sealed class WeatherIcon : FrameworkElement
 
     private static void At(DrawingContext dc, double x, double y, double scale, Action draw)
     {
-        dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, x, y));
+        dc.PushTransform(new MatrixTransform(new Matrix(scale, 0, 0, scale, x, y)));
         draw();
         dc.Pop();
     }
 
     private static Geometry Frozen(string path) { var g = Geometry.Parse(path); g.Freeze(); return g; }
-    private static Brush Color(byte r, byte g, byte b) { var brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
+    private static Brush Ink(byte r, byte g, byte b) { var brush = new SolidColorBrush(Color.FromRgb(r, g, b)); brush.Freeze(); return brush; }
 }

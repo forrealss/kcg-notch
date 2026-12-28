@@ -1,7 +1,7 @@
 using System.Windows.Interop;
 using System.Windows.Threading;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 

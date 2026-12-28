@@ -3,11 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-namespace Lekuk.Windows;
-
-/// <param name="Id">AppUserModelID yang tertulis di pintasannya; kosong bila tidak ada.</param>
-/// <param name="Target">Berkas program tujuannya.</param>
-public sealed record ShortcutFile(string Name, string Path, string Id, string Target, string Arguments);
+namespace Lekuk.Platform;
 
 /// <summary>Membaca pintasan .lnk, termasuk yang tersemat di taskbar.</summary>
 public static partial class ShortcutFiles

@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace Lekuk.App.Ui;
 
 /// <summary>Langit menurut jam, dengan lintasan matahari dan titik tiap waktu ibadah.</summary>
-public sealed class SkyView : FrameworkElement
+public sealed class SkyView : DrawnElement
 {
     private double _now, _rise = 6, _set = 18;
     private double[] _marks = [];
@@ -23,7 +23,7 @@ public sealed class SkyView : FrameworkElement
         if (w < 10 || h < 10) return;
         dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h), 14, 14));
         var (top, bottom) = Colors();
-        dc.DrawRectangle(new LinearGradientBrush(top, bottom, 90), null, new Rect(0, 0, w, h));
+        dc.DrawRectangle(Native.Line(top, bottom, 90), null, new Rect(0, 0, w, h));
 
         double horizon = h * 0.76;
         dc.DrawLine(new Pen(White(0x40), 1), new(0, horizon), new(w, horizon));

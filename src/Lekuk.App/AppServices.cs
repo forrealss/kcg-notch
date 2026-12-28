@@ -2,11 +2,12 @@ using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Daily;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;
@@ -130,7 +131,7 @@ public sealed class AppServices : IDisposable
     public Action<string> Translate { get; set; } = _ => { };
 
     /// <summary>Memindahkan ketikan ke kolom di halaman notch.</summary>
-    public Action<global::System.Windows.Controls.Control> FocusField { get; set; } = _ => { };
+    public Action<Control> FocusField { get; set; } = _ => { };
 
     /// <summary>Tepat setiap pergantian detik.</summary>
     public event Action? Tick;

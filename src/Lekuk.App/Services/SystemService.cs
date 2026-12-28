@@ -1,5 +1,5 @@
 using System.Windows.Threading;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

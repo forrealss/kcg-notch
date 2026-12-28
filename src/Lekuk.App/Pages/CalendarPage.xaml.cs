@@ -82,11 +82,11 @@ public partial class CalendarPage : PageView
     }
 
     private Holiday[] Marks(DateTime day) => [.. HolidayCalendar.On(day, App.Settings.Current.IndonesianHolidays, App.Settings.Current.InternationalDays)];
-    private static Brush HolidayRed => Theme.IsLight ? Theme.DeepRed : Theme.Red;
+    private static Brush HolidayRed => Ui.Theme.IsLight ? Ui.Theme.DeepRed : Ui.Theme.Red;
     private static readonly Brush International = new SolidColorBrush(Color.FromRgb(0xAD, 0x82, 0xFF));
     private static Brush Ink(HolidayKind kind) => kind switch
     {
-        HolidayKind.National => HolidayRed, HolidayKind.Leave => Theme.Orange, _ => International
+        HolidayKind.National => HolidayRed, HolidayKind.Leave => Ui.Theme.Orange, _ => International
     };
     private static string KindName(HolidayKind kind) => kind switch
     {
@@ -150,7 +150,7 @@ public partial class CalendarPage : PageView
         else if (red) { number.Foreground = HolidayRed; number.FontWeight = FontWeights.SemiBold; }
         else if (day.Month != _month.Month) number.Tint("FgFaint");
         var circle = new Border { Child = number, Width = 26, Height = 26, CornerRadius = new CornerRadius(13) };
-        if (today && red) { circle.Background = Theme.DeepRed; number.Foreground = Brushes.White; }
+        if (today && red) { circle.Background = Ui.Theme.DeepRed; number.Foreground = Brushes.White; }
         else if (today) circle.SetResourceReference(Border.BackgroundProperty, "Accent");
 
         var dots = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Height = 5, Margin = new Thickness(0, 2, 0, 0) };
@@ -185,14 +185,14 @@ public partial class CalendarPage : PageView
             const int max = 5;
             var column = new StackPanel { Margin = new Thickness(4, 6, 4, 0) };
             var name = Make.Text($"{Capital(ShortDay(day))} {day.Day}", day == DateTime.Today ? null : "Dim", 13);
-            if (day == DateTime.Today) { name.FontWeight = FontWeights.SemiBold; name.Tint("Accent"); if (Theme.IsLight) name.Tint("Fg"); }
+            if (day == DateTime.Today) { name.FontWeight = FontWeights.SemiBold; name.Tint("Accent"); if (Ui.Theme.IsLight) name.Tint("Fg"); }
             name.HorizontalAlignment = HorizontalAlignment.Center;
             var marks = Marks(day);
             if (RedDay(day, marks)) name.Foreground = HolidayRed;
             name.Margin = new Thickness(0, 0, 0, 6);
             column.Children.Add(name);
             var entries = marks.Select(m => (Title: m.Name, Time: KindName(m.Kind), Color: Ink(m.Kind)))
-                .Concat(App.Calendar.On(day).Select(i => (i.Title, Time: i.AllDay ? "" : TaskText.Clock(i.Start), Color: Source(i.SourceId) is { } s ? CalendarService.Color(s) : Theme.Gray)))
+                .Concat(App.Calendar.On(day).Select(i => (i.Title, Time: i.AllDay ? "" : TaskText.Clock(i.Start), Color: Source(i.SourceId) is { } s ? CalendarService.Color(s) : Ui.Theme.Gray)))
                 .Concat(App.Tasks.Book.Between(day, day.AddDays(1)).Where(t => t.Done is null && t.When?.Date == day).Select(t => (t.Title, Time: t.AllDay ? "" : TaskText.Clock(t.When!.Value), Color: Make.Resource("FgDim")))).ToList();
             foreach (var e in entries.Take(entries.Count > max ? max - 1 : max))
             {
@@ -227,7 +227,7 @@ public partial class CalendarPage : PageView
         text.Children.Add(new TextBlock { Text = item.Title, FontSize = 13.5, TextTrimming = TextTrimming.CharacterEllipsis }.Own());
         text.Children.Add(Make.Text(item.Location.Length > 0 ? $"{time}, {item.Location}" : time, "Dim", 12));
         var main = new DockPanel();
-        main.Children.Add(Dot(source is null ? Theme.Gray : CalendarService.Color(source), 8, 10));
+        main.Children.Add(Dot(source is null ? Ui.Theme.Gray : CalendarService.Color(source), 8, 10));
         main.Children.Add(text);
         string link = AppSettings.IsWebUrl(item.Link) ? item.Link : AppSettings.IsWebUrl(item.Location) ? item.Location : "";
         var row = Make.Row(main, link.Length > 0 ? () => Shell.Open(link) : null);
@@ -239,7 +239,7 @@ public partial class CalendarPage : PageView
     {
         bool done = task.Done is not null;
         var check = new CheckBox { IsChecked = done, Margin = new Thickness(-6, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
-        check.SetResourceReference(StyleProperty, "RoundCheck");
+        check.SetResourceReference(FrameworkElement.StyleProperty, "RoundCheck");
         AutomationProperties.SetName(check, done ? T("Tandai belum selesai: {0}", task.Title) : T("Selesaikan: {0}", task.Title));
         check.WhenToggled(_ => App.Tasks.Change((b, now) => b.SetDone(task.Id, !done, now)));
         var title = new TextBlock { Text = task.Title, FontSize = 13.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }.Own();

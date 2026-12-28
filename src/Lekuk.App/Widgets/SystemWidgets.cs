@@ -40,13 +40,13 @@ public sealed class BatteryWidget : WidgetView
         _percent.Text = _big.Text = power.Percent is int p ? $"{p}%" : "–";
         _state.Text = power.Percent is null ? T("Tanpa baterai") : power.PluggedIn ? T("Mengisi daya") : T("Memakai baterai");
         bool low = power is { Percent: <= 20, PluggedIn: false };
-        if (IsSmall) _ring.Set((power.Percent ?? 0) / 100.0, low ? Theme.Red : Paint("Accent"), Paint("Track"));
+        if (IsSmall) _ring.Set((power.Percent ?? 0) / 100.0, low ? Ui.Theme.Red : Paint("Accent"), Paint("Track"));
         else _chart.Set(App.Battery.History, power.Percent, Paint("Accent"), Paint("Track"), Paint("FgDim"));
     }
 }
 
 /// <summary>Garis baterai 24 jam terakhir; putus saat komputer atau Lekuk tidak berjalan.</summary>
-public sealed class PowerChart : FrameworkElement
+public sealed class PowerChart : DrawnElement
 {
     private static readonly TimeSpan Span = TimeSpan.FromHours(24), Break = TimeSpan.FromMinutes(35);
     private IReadOnlyList<PowerPoint> _points = [];
@@ -60,7 +60,7 @@ public sealed class PowerChart : FrameworkElement
     {
         if (ReferenceEquals(points, _points) && now == _now && line == _line && DateTime.Now - _drawn < TimeSpan.FromMinutes(5)) return;
         (_points, _now, _line, _track, _text, _drawn) = (points, now, line, track, text, DateTime.Now);
-        ToolTip = T("Baterai selama HanzDeck berjalan dalam 24 jam terakhir");
+        this.ToolTip = T("Baterai selama HanzDeck berjalan dalam 24 jam terakhir");
         InvalidateVisual();
     }
 
@@ -147,7 +147,7 @@ public sealed class SystemWidget : WidgetView
             string text = percent is int p ? $"{p}%" : "…";
             if (value.Text == text && note.Text == detail) return;
             (value.Text, note.Text) = (text, detail);
-            bar.Set((percent ?? 0) / 100.0, percent >= 90 || hot ? Theme.Red : Paint("Accent"), 0);
+            bar.Set((percent ?? 0) / 100.0, percent >= 90 || hot ? Ui.Theme.Red : Paint("Accent"), 0);
         }
     }
 

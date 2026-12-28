@@ -1,7 +1,7 @@
 using System.Windows.Threading;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App.Docking;
@@ -236,7 +236,7 @@ public static class StaTask
             try { done.SetResult(work()); }
             catch (Exception ex) { done.SetException(ex); }
         }) { IsBackground = true, Name = "Shell" };
-        thread.SetApartmentState(ApartmentState.STA);
+        if (OperatingSystem.IsWindows()) thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         return done.Task;
     }

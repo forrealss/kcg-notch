@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -35,8 +35,8 @@ public sealed class BarWindow : Window
         (_app, _host, _monitor) = (app, host, monitor);
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = (T("Bar atas"), WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, false, true, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
         _left = new(app, host, this, false) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(6, 0, 0, 0) };
         _right = new(app, host, this, false) { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 0) };
         _left.LogoClicked = _right.LogoClicked = area => app.ToggleStart(new(_monitor.Device, (area.X + area.Width / 2) / Math.Max(1, ActualWidth), true));
@@ -83,11 +83,11 @@ public sealed class BarWindow : Window
     private async Task DressAsync()
     {
         var s = Settings;
-        var color = (Color)ColorConverter.ConvertFromString(s.BarColor switch { "" => Theme.IsLight ? "#FAFAFC" : "#121215", "aksen" => s.Accent, _ => s.BarColor });
+        var color = (Color)ColorConverter.ConvertFromString(s.BarColor switch { "" => Ui.Theme.IsLight ? "#FAFAFC" : "#121215", "aksen" => s.Accent, _ => s.BarColor });
         var glass = await _host.Glass.GetAsync(_monitor, s.BarMaterial == DockMaterial.Glass ? 70 : 0);
         var behind = glass is BitmapSource image ? await Painter.Run(() => TopColor(image)) : ((byte)0, (byte)0, (byte)0);
         bool dark = BarRules.NeedsDarkText((color.R, color.G, color.B), s.BarOpacity, behind);
-        Theme.Fill(Resources, s, dark ? PartTheme.Light : PartTheme.Dark);
+        Ui.Theme.Fill(Resources, s, dark ? PartTheme.Light : PartTheme.Dark);
         _plate.Dress(s.BarMaterial == DockMaterial.Glass ? glass : null, color, dark, s.BarOpacity, 0, false);
         _plate.Move(new Rect(0, 0, Wide, s.BarHeight), new Rect(0, 0, Wide, _monitor.Height / _dpi));
         _left.Build(s.BarLeft, s.BarHeight);

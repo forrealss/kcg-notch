@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Pintasan global.</summary>
 public static class GlobalKeys

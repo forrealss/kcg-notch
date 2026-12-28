@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>
 /// Mengakhiri proses tanpa membongkar pustaka satu per satu. Pembaca PDF Windows memakai Direct3D, dan sebagian driver grafis

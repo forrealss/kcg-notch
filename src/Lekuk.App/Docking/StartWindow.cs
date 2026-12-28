@@ -11,7 +11,7 @@ using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -21,11 +21,6 @@ public sealed class StartWindow : Window
     /// <summary>Satu baris daftar; isinya baru dibuat saat terlihat.</summary>
     /// <param name="Name">Yang dibacakan pembaca layar untuk baris ini.</param>
     private sealed record Line(Func<FrameworkElement> Create, string Name = "") { public override string ToString() => Name; }
-
-    private sealed class LineHost : Decorator
-    {
-        public LineHost() => DataContextChanged += (_, _) => Child = (DataContext as Line)?.Create();
-    }
 
     private readonly AppServices _app;
     private readonly DockHost _host;
@@ -50,10 +45,10 @@ public sealed class StartWindow : Window
         (_app, _host) = (app, host);
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = (T("Menu Mulai"), WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, true, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
         Resources["KeyboardMode"] = true;
-        SetResourceReference(FontFamilyProperty, "TextFont");
-        SetResourceReference(ForegroundProperty, "Fg");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
+        this.SetResourceReference(ForegroundProperty, "Fg");
 
         _box = new TextBox { FontSize = 15, Padding = new Thickness(14, 9, 14, 9), MaxLength = 200, Tag = T("Cari aplikasi, berkas, atau pengaturan") };
         AutomationProperties.SetName(_box, T("Cari aplikasi, berkas, atau pengaturan"));
@@ -70,7 +65,7 @@ public sealed class StartWindow : Window
         _body.Children.Add(_found);
         layout.Children.Add(_body);
         _root.RenderTransform = new TransformGroup { Children = { _zoom, _slide } };
-        _root.RenderTransformOrigin = new Point(0.5, 0.5);
+        _root.RenderTransformOrigin = Native.Origin(0.5, 0.5);
         _root.Children.Add(_plate);
         _root.Children.Add(layout);
         Content = _root;
@@ -82,8 +77,8 @@ public sealed class StartWindow : Window
             _found.Show(searching);
             _list.Show(!searching);
         };
-        PreviewKeyDown += OnKey;
-        PreviewTextInput += (_, e) =>
+        this.PreviewKeyDown += OnKey;
+        this.PreviewTextInput += (_, e) =>
         {
             // Mengetik di mana saja langsung mencari.
             if (_box.IsKeyboardFocused || string.IsNullOrWhiteSpace(e.Text) || char.IsControl(e.Text[0])) return;
@@ -101,8 +96,8 @@ public sealed class StartWindow : Window
         Deactivated += (_, _) => Dismiss(false);
         _app.Apps.Changed += () => { if (IsOpen) _ = LoadAsync(); };
         _app.Foreground.Changed += hwnd => { if (IsOpen && !Passive && hwnd != _hwnd && !_opening && Flyout.On(this) is null) Dismiss(false); };
-        IsVisibleChanged += (_, _) => { if (IsVisible) InputManager.Current.PostProcessInput += OnAnyInput; else InputManager.Current.PostProcessInput -= OnAnyInput; };
-        MouseLeftButtonUp += (_, e) => { if (_drawer && e.OriginalSource is not TextBlock) Dismiss(true); };
+        this.IsVisibleChanged += (_, _) => { if (IsVisible) InputManager.Current.PostProcessInput += OnAnyInput; else InputManager.Current.PostProcessInput -= OnAnyInput; };
+        this.MouseLeftButtonUp += (_, e) => { if (_drawer && e.OriginalSource is not TextBlock) Dismiss(true); };
     }
 
     internal bool Passive { get; init; }
@@ -118,25 +113,7 @@ public sealed class StartWindow : Window
         _list.Focusable = false;
         KeyboardNavigation.SetTabNavigation(_list, KeyboardNavigationMode.Continue);
         KeyboardNavigation.SetDirectionalNavigation(_list, KeyboardNavigationMode.Continue);
-        VirtualizingPanel.SetIsVirtualizing(_list, true);
-        VirtualizingPanel.SetVirtualizationMode(_list, VirtualizationMode.Recycling);
-        VirtualizingPanel.SetScrollUnit(_list, ScrollUnit.Pixel);
-        ScrollViewer.SetCanContentScroll(_list, true);
-        ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
-        _list.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
-        _list.ItemTemplate = new DataTemplate { VisualTree = new FrameworkElementFactory(typeof(LineHost)) };
-        // Barisnya bukan pilihan; yang bisa dipilih hanya tombol aplikasi di dalamnya.
-        var plain = new Style(typeof(ListBoxItem));
-        plain.Setters.Add(new Setter(FocusableProperty, false));
-        plain.Setters.Add(new Setter(TemplateProperty, new ControlTemplate(typeof(ListBoxItem)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) }));
-        _list.ItemContainerStyle = plain;
-        var frame = new FrameworkElementFactory(typeof(ScrollViewer));
-        frame.SetValue(FocusableProperty, false);
-        frame.SetValue(ScrollViewer.CanContentScrollProperty, true);
-        frame.SetValue(ScrollViewer.VerticalScrollBarVisibilityProperty, ScrollBarVisibility.Auto);
-        frame.SetValue(ScrollViewer.HorizontalScrollBarVisibilityProperty, ScrollBarVisibility.Disabled);
-        frame.AppendChild(new FrameworkElementFactory(typeof(ItemsPresenter)));
-        _list.Template = new ControlTemplate(typeof(ListBox)) { VisualTree = frame };
+        Native.Lines(_list, line => (line as Line)?.Create());
     }
 
     // ---- Membuka dan menutup ----
@@ -260,8 +237,8 @@ public sealed class StartWindow : Window
         _drawer = s.StartStyle == StartStyle.Drawer;
         _monitor = _monitor.Width > 0 ? _monitor : DisplayInfo.Primary();
         _dpi = Passive ? VisualTreeHelper.GetDpi(this).DpiScaleX : DisplayInfo.ScaleOf(_monitor);
-        Theme.Fill(Resources, s, s.DockTheme);
-        bool light = Theme.IsLightFor(s.DockTheme);
+        Ui.Theme.Fill(Resources, s, s.DockTheme);
+        bool light = Ui.Theme.IsLightFor(s.DockTheme);
         var glass = s.DockMaterial == DockMaterial.Glass ? await _host.Glass.GetAsync(_monitor, 100) : null;
         // Cukup pekat supaya puluhan nama aplikasi tetap mudah dibaca di atas wallpaper apa pun.
         _plate.Dress(glass, light, glass is null ? 100 : _drawer ? 62 : 80, _drawer ? 0 : 20, !_drawer);
@@ -392,7 +369,7 @@ public sealed class StartWindow : Window
         if (Settings.DockItems.All(i => i.Target != app.Target)) menu.Item("\uE90E", T("Sematkan di Dock"), () => _host.Actions.Pin(app));
         if (app.Path.Length > 0) menu.Item("\uE838", T("Buka lokasi berkas"), () => { Dismiss(false); Shell.Open("explorer.exe", $"/select,\"{app.Path}\""); });
         menu.Item("\uE74D", T("Copot aplikasi"), () => { Dismiss(false); Shell.Open("ms-settings:appsfeatures"); });
-        if (beside is null) menu.OpenAtMouse(); else menu.OpenBeside(beside.TransformToAncestor(this).TransformBounds(new Rect(0, 0, beside.ActualWidth, beside.ActualHeight)), false);
+        if (beside is null) menu.OpenAtMouse(); else menu.OpenBeside(Native.AreaIn(beside, this), false);
 
         void Pins(Func<DockItem[], IEnumerable<DockItem>> change)
         {
@@ -421,7 +398,7 @@ public sealed class StartWindow : Window
             var menu = new Flyout(this, 230);
             menu.Title(T("Daya"));
             PowerMenu.Fill(menu);
-            menu.OpenBeside(power.TransformToAncestor(this).TransformBounds(new Rect(0, 0, power.ActualWidth, power.ActualHeight)), true);
+            menu.OpenBeside(Native.AreaIn(power, this), true);
         });
         Side("\uE713", T("Pengaturan Windows"), () => { Dismiss(false); Shell.Open("ms-settings:"); });
         Side("\uE896", T("Unduhan"), () => { Dismiss(false); Shell.Open(ShellPlaces.Downloads); });

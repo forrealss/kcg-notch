@@ -43,8 +43,8 @@ public partial class PrompterPage : PageView
         Viewport.SizeChanged += (_, e) =>
         {
             // Diukur dari layarnya, bukan dari naskah yang jauh lebih panjang.
-            Viewport.OpacityMask = new LinearGradientBrush(
-                [new(Colors.Transparent, 0), new(Colors.Black, 0.09), new(Colors.Black, 0.6), new(Color.FromArgb(20, 0, 0, 0), 1)], new(0, 0), new(0, e.NewSize.Height)) { MappingMode = BrushMappingMode.Absolute };
+            Viewport.OpacityMask = Native.Line(
+                [new(Colors.Transparent, 0), new(Colors.Black, 0.09), new(Colors.Black, 0.6), new(Color.FromArgb(20, 0, 0, 0), 1)], new(0, 0), new(0, e.NewSize.Height), true);
             Measure();
         };
         Viewport.MouseLeftButtonUp += (_, e) => { e.Handled = true; Toggle(); };
@@ -96,7 +96,7 @@ public partial class PrompterPage : PageView
     private void Measure()
     {
         Script.Width = Math.Max(100, Viewport.ActualWidth);
-        Script.Measure(new Size(Script.Width, double.PositiveInfinity));
+        Native.Measure(Script, new Size(Script.Width, double.PositiveInfinity));
         double height = Script.DesiredSize.Height;
         System.Windows.Controls.Canvas.SetTop(Script, Math.Round(Viewport.ActualHeight * ReadingLine));
         _end = Math.Max(1, height - Script.LineHeight);

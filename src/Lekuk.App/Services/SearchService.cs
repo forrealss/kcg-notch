@@ -2,7 +2,7 @@ using System.IO;
 using Lekuk.App.Pages;
 using Lekuk.Core;
 using Lekuk.Core.Search;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

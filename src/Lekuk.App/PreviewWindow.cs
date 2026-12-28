@@ -13,7 +13,7 @@ using Lekuk.App.Ui;
 using Lekuk.Core.Desk;
 using Lekuk.Core.Shelf;
 using Lekuk.Core.Time;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -94,10 +94,10 @@ public sealed class PreviewWindow : Window
         (_app, IsPassive) = (app, passive);
         (Title, WindowStyle, ResizeMode, ShowInTaskbar, Topmost, ShowActivated, UseLayoutRounding) = (T("Pratinjau"), WindowStyle.None, ResizeMode.NoResize, false, true, !passive, true);
         (WindowStartupLocation, Left, Top) = (WindowStartupLocation.Manual, -32000, -32000);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(BackgroundProperty, "Panel");
-        SetResourceReference(ForegroundProperty, "Fg");
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(BackgroundProperty, "Panel");
+        this.SetResourceReference(ForegroundProperty, "Fg");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
 
         var head = new DockPanel { Height = Head };
         var close = Make.IconButton("\uE711", T("Tutup"), Close);
@@ -288,7 +288,7 @@ public sealed class PreviewWindow : Window
                 if (bottom > scroll.VerticalOffset && top < scroll.VerticalOffset + scroll.ViewportHeight * 2 && asked.Add(i))
                 {
                     var target = pages[i];
-                    try { var bytes = await pdf.RenderAsync(i, (int)(page * scale)); target.Background = new ImageBrush(Images.Decode(bytes, (int)(page * scale))); }
+                    try { var bytes = await pdf.RenderAsync(i, (int)(page * scale)); target.Background = new ImageBrush(Images.Decode(bytes, (int)(page * scale))) { Stretch = Stretch.Fill }; }
                     catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException) { }
                 }
                 top = bottom;

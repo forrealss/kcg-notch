@@ -5,12 +5,13 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.App.Widgets;
 using Lekuk.Core;
 using Lekuk.Core.Widgets;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -79,8 +80,8 @@ public partial class SettingsWindow : Window
         Find.TextChanged += (_, _) => Search();
         Find.PreviewKeyDown += OnFindKey;
         // Dibaca begitu kolomnya dipilih, supaya huruf pertama tidak tersendat.
-        Find.GotKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(() => _index ??= ReadRows(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        PreviewKeyDown += (_, e) => { if (!_recording && e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Find.Focus(); Find.SelectAll(); e.Handled = true; } };
+        Find.GotKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(() => _index ??= ReadRows(), DispatcherPriority.ApplicationIdle);
+        this.PreviewKeyDown += (_, e) => { if (!_recording && e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Find.Focus(); Find.SelectAll(); e.Handled = true; } };
 
         ShowStatus();
         _settings.Saved += ShowStatus;
@@ -205,13 +206,12 @@ public partial class SettingsWindow : Window
         {
             if (Sections.SelectedItem is not ListBoxItem { Tag: Target selected } || target != selected) return;
             if (_shown.FirstOrDefault(r => r.Tag as string == target.Row && r.IsVisible) is not { } row) return;
-            Scroll.ScrollToVerticalOffset(Math.Max(0, row.TranslatePoint(default, RowsPanel).Y - 32));
-            var mark = Theme.Accent.Clone();
-            mark.Opacity = 0.25;
+            Scroll.ScrollToVerticalOffset(Math.Max(0, Native.CornerIn(row, RowsPanel).Y - 32));
+            var mark = new SolidColorBrush(((SolidColorBrush)Ui.Theme.Accent).Color) { Opacity = 0.25 };
             if (row is Border border) border.Background = mark;
             else if (row is TextBlock heading) heading.Background = mark;
-            mark.Play(Brush.OpacityProperty, new DoubleAnimation(0.25, 0, Motion.Time(1150)) { BeginTime = TimeSpan.FromMilliseconds(550) });
-        }, System.Windows.Threading.DispatcherPriority.Loaded);
+            mark.Play(SolidColorBrush.OpacityProperty, new DoubleAnimation(0.25, 0, Motion.Time(1150)) { BeginTime = TimeSpan.FromMilliseconds(550) });
+        }, DispatcherPriority.Loaded);
     }
 
     public void Select(int index)
@@ -277,7 +277,7 @@ public partial class SettingsWindow : Window
         RowsPanel.Children.Clear();
         SectionTitle.Text = T(_sections[_section].Title);
         _sections[_section].Build();
-        if (focus is not null) Dispatcher.BeginInvoke(() => Refocus(focus), System.Windows.Threading.DispatcherPriority.Loaded);
+        if (focus is not null) Dispatcher.BeginInvoke(() => Refocus(focus), DispatcherPriority.Loaded);
     }
 
     private void BuildLook()
@@ -411,7 +411,7 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>Bagian yang bisa ditekan di sebuah baris daftar, supaya fokus keyboard ikut pindah bersama barisnya.</summary>
-    private sealed record ListPart(int List, object Item, int Index, int Part, Control Control);
+    private sealed record ListPart(int List, object Item, int Index, int Part, FrameworkElement Control);
     private readonly List<ListPart> _parts = [];
     private readonly List<Func<bool>> _lists = []; // apakah isinya masih sama dengan yang ditampilkan
 
@@ -486,7 +486,8 @@ public partial class SettingsWindow : Window
 
     private static Button Move(string icon, string name, bool enabled, Action click)
     {
-        var glyph = new TextBlock { Text = icon, FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["Icons"], FontSize = 12 };
+        var glyph = new TextBlock { Text = icon, FontSize = 12 };
+        glyph.SetResourceReference(TextBlock.FontFamilyProperty, "Icons");
         var button = new Button { Content = glyph, IsEnabled = enabled, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(4, 0, 0, 0), ToolTip = T(name) };
         AutomationProperties.SetName(button, T(name));
         button.Click += (_, _) => click();
@@ -655,6 +656,7 @@ public partial class SettingsWindow : Window
 
     private void Action(string label, string button, Action click)
     {
+        if (Native.Skips(label)) return;
         var element = new Button { Content = T(button) };
         element.Click += (_, _) => click();
         Row(label, element, element);
@@ -662,6 +664,7 @@ public partial class SettingsWindow : Window
 
     private void Toggle(string label, bool current, Action<AppSettings, bool> set)
     {
+        if (Native.Skips(label)) return;
         var box = new SettingsSwitch { IsChecked = current, MinWidth = 0 };
         box.WhenToggled(on => _settings.Update(s => set(s, on)));
         Row(label, box, box);

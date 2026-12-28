@@ -153,7 +153,7 @@ public partial class SettingsWindow
     {
         ItemList(get, i => T(BarText.Name(i)), set);
         var s = _settings.Current;
-        BarItem[] free = [.. Enum.GetValues<BarItem>().Except(s.BarLeft).Except(s.BarRight)];
+        BarItem[] free = [.. Enum.GetValues<BarItem>().Except(s.BarLeft).Except(s.BarRight).Where(i => !Ui.Native.Skips(BarText.Name(i)))];
         if (free.Length == 0) return;
         var box = new ComboBox { Width = 222 };
         box.Items.Add(T("Pilih"));

@@ -21,9 +21,12 @@ public sealed record DockItem(DockKind Kind, string Name = "", string Target = "
 
     public const int Most = 40;
 
+    /// <summary>Pengelola berkas yang mengisi Dock baru. Di Linux diisi dengan yang terpasang.</summary>
+    public static DockItem? Files { get; set; } = new(DockKind.App, "File Explorer", @"shell:AppsFolder\Microsoft.Windows.Explorer");
+
     public static DockItem[] Defaults =>
     [
-        new(DockKind.Start), new(DockKind.App, "File Explorer", @"shell:AppsFolder\Microsoft.Windows.Explorer"),
+        new(DockKind.Start), .. Files is null ? [] : new[] { Files },
         new(DockKind.Separator), new(DockKind.Downloads), new(DockKind.Trash),
     ];
 

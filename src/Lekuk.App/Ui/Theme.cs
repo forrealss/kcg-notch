@@ -1,8 +1,9 @@
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Ui;
 
@@ -83,7 +84,7 @@ public static class Theme
     private static Brush SurfaceOf(SurfaceTone tone, byte alpha)
     {
         if (tone.Top == tone.Bottom) return Frozen(ToColor(tone.Top, alpha));
-        var brush = new LinearGradientBrush(ToColor(tone.Top, alpha), ToColor(tone.Bottom, alpha), new Point(0.35, 0), new Point(0.65, 1));
+        var brush = Native.Line([new(ToColor(tone.Top, alpha), 0), new(ToColor(tone.Bottom, alpha), 1)], new Point(0.35, 0), new Point(0.65, 1));
         brush.Freeze();
         return brush;
     }
@@ -105,7 +106,7 @@ public static class Theme
             byte alpha = (byte)(random.NextDouble() * random.NextDouble() * 1.3 * percent), shade = random.Next(2) == 0 ? alpha : (byte)0;
             (pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]) = (shade, shade, shade, alpha);
         }
-        var image = System.Windows.Media.Imaging.BitmapSource.Create(size, size, 96, 96, PixelFormats.Pbgra32, null, pixels, size * 4);
+        var image = BitmapSource.Create(size, size, 96, 96, PixelFormats.Pbgra32, null, pixels, size * 4);
         image.Freeze();
         var brush = new ImageBrush(image) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, size * 0.8, size * 0.8), Stretch = Stretch.Fill };
         brush.Freeze();

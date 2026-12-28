@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -28,7 +28,7 @@ public partial class SettingsWindow
         var scene = new Border
         {
             Height = 106, Child = view, CornerRadius = new(15), Margin = new(0, 0, 0, 16),
-            Background = (Brush)FindResource("PreviewSky"), IsHitTestVisible = false,
+            Background = (Brush)this.FindResource("PreviewSky"), IsHitTestVisible = false,
         };
         AutomationProperties.SetName(scene, T("Pratinjau"));
         RowsPanel.Children.Add(scene);
@@ -63,7 +63,7 @@ public partial class SettingsWindow
             bool floating = s.Style == NotchStyle.Floating;
             back.Apply(monitor, scale);
             shape.ClosedHeight = bar.Height = content.Height = NotchRules.ClosedHeight(s, monitor.Device == DisplayInfo.Primary().Device, scale);
-            content.LayoutTransform = new ScaleTransform(scale, scale);
+            Native.Zoom(content, scale);
             view.Margin = new(14, floating ? s.TopMargin * scale : 0, 14, 0);
             Tick();
         }

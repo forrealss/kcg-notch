@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
@@ -26,11 +25,6 @@ public sealed class UpdateService(AppServices app)
     private Saved _saved = new();
     private DateTimeOffset _tried;
 
-    public static Version Version { get; } = typeof(UpdateService).Assembly.GetName().Version is { } v ? new(v.Major, v.Minor, v.Build) : new(0, 0, 0);
-
-    /// <summary>Hanya HanzDeck yang dipasang lewat pemasangnya; yang dijalankan dari folder proyek diarahkan ke halaman unduhan.</summary>
-    private static bool IsInstalled => File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
-
     public UpdateState State { get; private set; }
     public Release? Found { get; private set; }
     /// <summary>Persen unduhan yang sedang berjalan, atau null.</summary>
@@ -55,10 +49,10 @@ public sealed class UpdateService(AppServices app)
         _saved = _file.Load();
         try { if (Directory.Exists(Folder)) Directory.Delete(Folder, true); } // sisa pembaruan sebelumnya
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        string now = Version.ToString();
+        string now = Updater.Version.ToString();
         if (_saved.Version != now)
         {
-            if (Version.TryParse(_saved.Version, out var before) && before < Version) app.Alerts.Show(new(T("HanzDeck sudah diperbarui"), T("Sekarang versi {0}.", now), "\uE73E"));
+            if (Version.TryParse(_saved.Version, out var before) && before < Updater.Version) app.Alerts.Show(new(T("HanzDeck sudah diperbarui"), T("Sekarang versi {0}.", Updater.Name(Updater.Version)), "\uE73E"));
             _saved.Version = now;
             _file.TrySave(_saved);
         }
@@ -97,8 +91,8 @@ public sealed class UpdateService(AppServices app)
         Set(UpdateState.Checking);
         try
         {
-            var latest = Release.Parse(await app.Http.GetStringAsync(Release.Latest));
-            Found = latest is not null && latest.Version > Version ? latest : null;
+            var latest = Updater.Parse(await app.Http.GetStringAsync(Updater.Source));
+            Found = latest is not null && latest.Version > Updater.Version ? latest : null;
             Set(Found is null ? UpdateState.Current : UpdateState.Available);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException) { Set(Found is null ? UpdateState.Failed : UpdateState.Available); }
@@ -107,7 +101,7 @@ public sealed class UpdateService(AppServices app)
     internal void Offer()
     {
         if (Found is not { } release) return;
-        app.Alerts.Show(new(T("HanzDeck {0} tersedia", release.Version), T("Unduhannya {0} MB. HanzDeck tertutup sebentar, lalu terbuka lagi sendiri.", Math.Round(release.Size / 1e6)), "\uE896")
+        app.Alerts.Show(new(T("HanzDeck {0} tersedia", Updater.Name(release.Version)), T("Unduhannya {0} MB. HanzDeck tertutup sebentar, lalu terbuka lagi sendiri.", Math.Round(release.Size / 1e6)), "\uE896")
         {
             Persistent = true,
             Actions = [new(T("Perbarui"), () => _ = InstallAsync()), new(T("Nanti"), () => { })],
@@ -117,9 +111,9 @@ public sealed class UpdateService(AppServices app)
     public async Task InstallAsync()
     {
         if (Found is not { } release || State == UpdateState.Downloading) return;
-        if (!IsInstalled) { Shell.Open(Release.Page); return; }
+        if (!Updater.IsInstalled) { Shell.Open(Updater.Page); return; }
         Set(UpdateState.Downloading);
-        app.Alerts.Show(new(T("Mengunduh HanzDeck {0}", release.Version), T("HanzDeck akan tertutup, lalu terbuka lagi sendiri."), "\uE896") { Logged = false });
+        app.Alerts.Show(new(T("Mengunduh HanzDeck {0}", Updater.Name(release.Version)), T("HanzDeck akan tertutup, lalu terbuka lagi sendiri."), "\uE896") { Logged = false });
         try
         {
             string setup = TestSetup ?? await DownloadAsync(release, Folder);
@@ -131,11 +125,7 @@ public sealed class UpdateService(AppServices app)
                 file.Dispose();
                 throw new InvalidDataException("Sidik pemasang tidak cocok.");
             });
-            // Jendela kemajuannya tampil, tanpa tombol Batal. Catatannya disimpan untuk mencari sebab bila gagal.
-            using var run = Process.Start(new ProcessStartInfo(setup) { ArgumentList = { "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCANCEL", "/LOG=" + Path.Combine(app.Folder, "pasang.log") }, UseShellExecute = true, WorkingDirectory = Path.GetTempPath() });
-            // Pemasangnya menutup HanzDeck. Bila ternyata berhenti lebih dulu, berarti gagal.
-            if (run is not null) await run.WaitForExitAsync();
-            throw new InvalidOperationException("Pemasang berhenti sebelum selesai.");
+            await Updater.RunAsync(setup, Path.Combine(app.Folder, "pasang.log"), app.Restart);
         }
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -147,7 +137,7 @@ public sealed class UpdateService(AppServices app)
     internal async Task<string> DownloadAsync(Release release, string folder)
     {
         Directory.CreateDirectory(folder);
-        string setup = Path.Combine(folder, $"HanzDeck-{release.Version}-setup.exe");
+        string setup = Path.Combine(folder, Updater.FileName(release));
         using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(20));
         using var answer = await app.Http.GetAsync(release.Setup, HttpCompletionOption.ResponseHeadersRead, limit.Token);
         answer.EnsureSuccessStatusCode();

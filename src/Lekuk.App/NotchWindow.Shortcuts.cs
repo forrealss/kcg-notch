@@ -5,7 +5,7 @@ using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

@@ -2,6 +2,8 @@
   <!-- Integrasi Linux: padanan Lekuk.Windows. Tanpa penanda platform, supaya pembacanya bisa diuji di OS mana pun. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Lekuk.Linux</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />

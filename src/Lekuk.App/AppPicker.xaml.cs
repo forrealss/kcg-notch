@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;

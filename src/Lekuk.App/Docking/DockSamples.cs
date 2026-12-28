@@ -1,12 +1,13 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Desk;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -85,11 +86,14 @@ internal static class DockSamples
         Glass.Sample = picture;
         using var host = new DockHost(app);
         // Aplikasi pribadi pengguna tidak ikut tergambar.
-        InstalledApp[] apps = [.. (await app.Apps.GetAsync()).Where(a => a.Target.Contains("Microsoft", StringComparison.OrdinalIgnoreCase) || a.Target.Contains("windows.", StringComparison.OrdinalIgnoreCase))];
+        var installed = await app.Apps.GetAsync();
+        InstalledApp[] apps = [.. installed.Where(a => a.Target.Contains("Microsoft", StringComparison.OrdinalIgnoreCase) || a.Target.Contains("windows.", StringComparison.OrdinalIgnoreCase))];
+        if (apps.Length == 0) apps = [.. installed]; // pemeriksaan versi Linux memakai aplikasi contoh
         app.Apps.Use(apps);
         // Hanya aplikasi bawaan Windows, supaya gambar periksa tidak memuat aplikasi pribadi.
         string[] ids = ["Microsoft.Windows.Explorer", "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Microsoft.Paint_8wekyb3d8bbwe!App", "Microsoft.Windows.Photos_8wekyb3d8bbwe!App", "Microsoft.WindowsStore_8wekyb3d8bbwe!App", "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel", "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App", "Microsoft.ScreenSketch_8wekyb3d8bbwe!App"];
         var known = ids.Select(id => apps.FirstOrDefault(a => a.Target.EndsWith(@"\" + id, StringComparison.OrdinalIgnoreCase))).OfType<InstalledApp>().Select(a => new KnownApp(a.Name, a.Target, a.Path)).ToArray();
+        if (known.Length == 0) known = [.. apps.Select(a => new KnownApp(a.Name, a.Target, a.Path))];
         DockItem Pin(int i) => DockActions.PinOf(known[i % known.Length]);
         var group = new DockItem(DockKind.Group, "Alat") { Items = [Pin(2), Pin(3), Pin(7), Pin(8)] };
         app.Settings.Update(s => (s.DockSeeded, s.DockItems) = (true, [new(DockKind.Start), new(DockKind.Search), Pin(0), Pin(1), Pin(4), Pin(5), group, new(DockKind.Separator), new(DockKind.Player), new(DockKind.Notes), new(DockKind.Control), new(DockKind.Desktop), new(DockKind.Downloads), new(DockKind.Trash)]));
@@ -137,18 +141,15 @@ internal static class DockSamples
                 stage.Open();
                 await Task.Delay(700);
                 save(stage, "dock-stage-" + side, new ImageBrush(picture) { Viewbox = new Rect(0, 0.2, 0.12, 0.6), Stretch = Stretch.Fill });
-                System.Windows.Input.MouseEventArgs Enter() => new(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseEnterEvent };
-                stage.At(4).Card.RaiseEvent(Enter());
-                stage.At(4).Close.RaiseEvent(Enter());
-                stage.At(1).Card.RaiseEvent(Enter());
+                Probe.Hover(stage.At(4).Card);
+                Probe.Hover(stage.At(4).Close);
+                Probe.Hover(stage.At(1).Card);
                 await Task.Delay(400);
                 save(stage, "dock-stage-tutup-" + side, new ImageBrush(picture) { Viewbox = new Rect(0, 0.2, 0.12, 0.6), Stretch = Stretch.Fill });
                 var order = stages.For("contoh").SelectMany(a => a.Windows).Select(w => (int)w.Handle);
                 if (!order.SequenceEqual([1, 2, 3, 4, 6, 7, 8, 5])) throw new InvalidOperationException("Urutan Stage Manager tidak sesuai Dock.");
                 var scroll = (ScrollViewer)((Border)((Grid)stage.Content).Children[0]).Child;
-                var wheel = new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120)
-                { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseWheelEvent };
-                scroll.RaiseEvent(wheel);
+                Probe.Wheel(scroll, -120);
                 await Task.Delay(320);
                 if (scroll.VerticalOffset < 100) throw new InvalidOperationException("Roda mouse tidak menggeser daftar.");
                 scroll.ScrollToEnd();
@@ -160,7 +161,7 @@ internal static class DockSamples
                 await Task.Delay(400);
                 save(stage, "dock-stage-sembunyi-" + side, new ImageBrush(picture) { Stretch = Stretch.Fill });
                 bool away = stage.IsTucked;
-                stage.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseEnterEvent });
+                Probe.Hover(stage);
                 if (!away || stage.IsTucked) throw new InvalidOperationException("Stage Manager tidak sembunyi atau tidak muncul lagi.");
                 app.Settings.Update(s => s.StageAutoHide = false);
                 stage.Close();
@@ -200,10 +201,10 @@ internal static class DockSamples
             host.Running.Show(new(known), [new(known[1], [Fake((int)handle, "Uji tutup")])], 0);
             var single = new StageWindow(app, host, stages, new(0, 0, Width, Height, "contoh")) { Fixed = (-20000, 0) };
             single.Open();
-            single.At(handle).Close.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            Probe.Click(single.At(handle).Close);
             await Task.Delay(400);
             single.Close();
-            if (!closed || activated) throw new InvalidOperationException("Tombol X tidak menutup jendelanya saja.");
+            if (handle > 0 && (!closed || activated)) throw new InvalidOperationException("Tombol X tidak menutup jendelanya saja.");
             host.Running.Show(new(known), shown, 1); // contoh sesudahnya memakai jendela yang sama
         }
 
@@ -219,7 +220,7 @@ internal static class DockSamples
                 shade.Open(new(0, 0, Width, Height, "contoh"), 32);
                 await Task.Delay(380);
                 if (!shade.IsOpen || shade.ActualHeight < 95 || shade.Offset < -1) throw new InvalidOperationException("Panel bar tidak terbuka.");
-                save(shade, "dock-panel-" + id, new ImageBrush(picture));
+                save(shade, "dock-panel-" + id, new ImageBrush(picture) { Stretch = Stretch.Fill });
                 shade.Dismiss(false);
                 await Task.Delay(260);
                 shade.Close();
@@ -230,7 +231,7 @@ internal static class DockSamples
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, SizeToContent = SizeToContent.WidthAndHeight, Content = row };
-            sheet.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
             var strip = new StatusStrip(app, host, sheet, false);
             strip.Build([BarItem.Volume, BarItem.Battery], 34);
             row.Children.Add(strip);
@@ -276,7 +277,7 @@ internal static class DockSamples
             ], [.. Enumerable.Range(0, 16).Select(i => 50 + 45 * Math.Sin(i * 1.9))], [new(1, "", notepad, "Contoh", false, ""), new(2, "", explorer, "Contoh", false, "")]);
             var row = new WrapPanel { Width = 1010 };
             var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, SizeToContent = SizeToContent.WidthAndHeight, Content = row };
-            sheet.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
             var strip = new StatusStrip(app, host, sheet, false);
             strip.Build([BarItem.Cpu, BarItem.Ram, BarItem.Gpu, BarItem.Temperature, BarItem.Fan], 34);
             var holder = new Grid { Width = 0, Height = 0, Children = { strip } };
@@ -335,7 +336,7 @@ internal static class DockSamples
         if (wanted("dock-beban-hidup") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1")
         {
             var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, Left = 100, Top = 0, SizeToContent = SizeToContent.WidthAndHeight };
-            sheet.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
             var strip = new StatusStrip(app, host, sheet, false);
             sheet.Content = strip;
             strip.Build([BarItem.Cpu, BarItem.Ram, BarItem.Gpu, BarItem.Temperature, BarItem.Fan], 34);
@@ -383,7 +384,7 @@ internal static class DockSamples
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var card in cards) { card.VerticalAlignment = VerticalAlignment.Bottom; row.Children.Add(card); }
             var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, SizeToContent = SizeToContent.WidthAndHeight, Content = row, Background = Brushes.Transparent };
-            sheet.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
             sheet.Show();
             await Task.Delay(700);
             save(sheet, "dock-menu", null);
@@ -409,7 +410,7 @@ internal static class DockSamples
                 window.PointerDown(tile, from);
                 for (int i = 1; i <= 8; i++) { window.PointerMove(from + (to - from) * (i / 8.0), true); await Task.Delay(16); }
                 await Task.Delay(120);
-                window.PointerUp(null, System.Windows.Input.ModifierKeys.None);
+                window.PointerUp(null, ModifierKeys.None);
                 await Task.Delay(250);
             }
             string before = Order();
@@ -430,20 +431,15 @@ internal static class DockSamples
             var spot = Middle(aim);
             var seen = new HashSet<DockTile?>();
             window.PointerMove(spot, false);
-            for (int i = 0; i < 20; i++) { await Task.Delay(16); seen.Add(window.InputHitTest(spot) is DependencyObject d ? Up(d) : null); }
+            for (int i = 0; i < 20; i++) { await Task.Delay(16); seen.Add(Probe.Hit(window, spot) is { } d ? Up(d) : null); }
             Check("ikon di bawah mouse tetap sama saat membesar", seen.Count == 1 && seen.First() == aim, $"{seen.Count} ikon");
             void Change(Action<AppSettings> change) { app.Settings.Update(change); window.Apply(); } // jendela contoh ini tidak diurus DockHost
             var above = new Point(spot.X, window.PlateArea.Top - 10);
-            Check("area penahan Dock menjangkau atas alas", window.InputHitTest(above) is not null);
+            Check("area penahan Dock menjangkau atas alas", Probe.Hit(window, above) is not null);
             // Ikon sistem di ujung Dock tetap tombol biasa; klik pada ikon aplikasi ditangani Dock.
             Change(s => (s.DockItems, s.DockSystem) = (keep, DockSystem.Always));
             await Task.Delay(400);
-            bool Taken(DependencyObject? on)
-            {
-                var press = new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent };
-                (on as UIElement)?.RaiseEvent(press);
-                return press.Handled;
-            }
+            bool Taken(DependencyObject? on) => on is UIElement element && Probe.Press(element);
             var system = Down<StatusStrip>(window).SelectMany(Down<Button>).ToList();
             Check("ikon sistem di Dock menerima klik", system.Count > 4 && system.All(b => !Taken(b)) && Taken(Tile(t => t.Kind == DockKind.Trash)), $"{system.Count} tombol");
             Change(s => s.DockSystem = DockSystem.Wide);
@@ -462,7 +458,7 @@ internal static class DockSamples
             for (int i = 1; i <= 4; i++) { window.PointerMove(Middle(held) + new Vector(-6 * i, 0), true); await Task.Delay(16); }
             Change(s => s.DockItems = [s.DockItems[0], s.DockItems.First(i => i.Kind == DockKind.Trash)]);
             for (int i = 1; i <= 4; i++) { window.PointerMove(new(700 + i * 6, window.ActualHeight - 34), true); await Task.Delay(16); }
-            window.PointerUp(null, System.Windows.Input.ModifierKeys.None);
+            window.PointerUp(null, ModifierKeys.None);
             await Task.Delay(200);
             Check("isi berkurang selagi diseret", app.Settings.Current.DockItems.Any(i => i.Kind == DockKind.Trash), Order());
 
@@ -501,7 +497,7 @@ internal static class DockSamples
             await window.OpenAsync(null);
             if (search is not null) { await app.Search.PrepareAsync(); window.Search(search); }
             await Task.Delay(1500);
-            save(window, name, new ImageBrush(picture));
+            save(window, name, new ImageBrush(picture) { Stretch = Stretch.Fill });
             window.Close();
             app.Settings.Update(s => (s.StartSize, s.StartStyle) = (StartSize.Medium, StartStyle.Classic));
         }

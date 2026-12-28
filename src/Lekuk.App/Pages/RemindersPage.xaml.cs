@@ -66,7 +66,7 @@ public partial class RemindersPage : PageView
     private FrameworkElement Row(Reminder item)
     {
         var toggle = new CheckBox { IsChecked = item.Enabled, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-        toggle.SetResourceReference(StyleProperty, "Switch");
+        toggle.SetResourceReference(FrameworkElement.StyleProperty, "Switch");
         AutomationProperties.SetName(toggle, item.Text);
         toggle.WhenToggled(on => App.Reminders.Change((b, now) => b.Change(item.Id, r => r with { Enabled = on, Last = now })));
         var next = item.Next();

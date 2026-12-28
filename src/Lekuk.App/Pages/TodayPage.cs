@@ -66,7 +66,7 @@ public sealed class TodayPage : PageView
             var card = new Border { Child = face, Width = Card, Height = Card, Margin = new Thickness(i == 0 ? 0 : 10, 0, 0, 0), Background = Brushes.Transparent };
             AutomationProperties.SetName(card, T(WidgetText.Name(kind)));
             var grip = new ScaleTransform();
-            (card.RenderTransform, card.RenderTransformOrigin) = (grip, new Point(0.5, 0.5));
+            (card.RenderTransform, card.RenderTransformOrigin) = (grip, Native.Origin(0.5, 0.5));
             card.MouseLeftButtonDown += (_, _) => Motion.Press(grip, 0.97, 0.97);
             card.MouseLeave += (_, _) => { if (grip.ScaleX != 1) Motion.Release(grip); };
             card.MouseLeftButtonUp += (_, e) =>
@@ -99,7 +99,7 @@ public sealed class TodayPage : PageView
         // Keduanya terlihat tanpa digulir selama isinya tidak banyak.
         plans = [.. plans.OrderBy(p => p.Order).Take(news.Count switch { 0 => 5, 1 => 4, _ => 3 })];
 
-        string key = $"{now:yyyyMMdd}|{Theme.IsLight}|{string.Join('|', plans.Select(p => $"{p.Day:dd}{p.Time}{p.Title}"))}|{string.Join('|', news.Select(n => $"{n.At:HHmm}{n.Title}{n.Detail}"))}";
+        string key = $"{now:yyyyMMdd}|{Ui.Theme.IsLight}|{string.Join('|', plans.Select(p => $"{p.Day:dd}{p.Time}{p.Title}"))}|{string.Join('|', news.Select(n => $"{n.At:HHmm}{n.Title}{n.Detail}"))}";
         if (key == _built) return;
         _built = key;
         _list.Children.Clear();

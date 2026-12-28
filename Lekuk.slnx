@@ -6,8 +6,10 @@
     <Project Path="src/Lekuk.Linux/Lekuk.Linux.csproj" />
     <Project Path="src/Lekuk.Sensor/Lekuk.Sensor.csproj" />
     <Project Path="src/Lekuk.Windows/Lekuk.Windows.csproj" />
+    <Project Path="src/Lekuk.Xaml/Lekuk.Xaml.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Lekuk.Linux.Gambar/Lekuk.Linux.Gambar.csproj" />
     <Project Path="tests/Lekuk.Linux.Tests/Lekuk.Linux.Tests.csproj" />
     <Project Path="tests/Lekuk.Tests/Lekuk.Tests.csproj" />
   </Folder>

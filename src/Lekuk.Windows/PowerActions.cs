@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 public static class PowerActions
 {

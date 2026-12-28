@@ -3,7 +3,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using Lekuk.App.Ui;
 using Lekuk.Core.Daily;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Pages;
 
@@ -28,7 +28,7 @@ public partial class NotificationsPage : PageView
             _denied = !await App.Notices.EnableAsync();
             Invalidate();
         };
-        MouseEnter += (_, _) => _seen = true;
+        this.MouseEnter += (_, _) => _seen = true;
         App.Alerts.TodayChanged += Invalidate;
         App.Notices.Changed += Invalidate;
         App.Settings.Changed += Invalidate;
@@ -38,7 +38,7 @@ public partial class NotificationsPage : PageView
 
     public override void Refresh() { if (_stale) Build(); }
 
-    protected override void OnShown() => _seen = IsMouseOver;
+    protected override void OnShown() => _seen = this.IsMouseOver;
     public override void OnSelected() => _seen = true;
     // Yang terlewat tetap ditandai selama halamannya terbuka, dan juga bila halaman ini hanya tampil sendiri sebentar.
     protected override void OnHidden() { if (_seen) App.Alerts.SeeAll(); }

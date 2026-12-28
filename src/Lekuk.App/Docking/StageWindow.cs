@@ -8,7 +8,7 @@ using System.Windows.Media.Effects;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -45,8 +45,8 @@ public sealed class StageWindow : Window
         (_app, _dock, _host, _monitor) = (app, dock, host, monitor);
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = ("Stage Manager", WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, false, true, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
         // Celah antar kartu ikut menangkap mouse supaya jajarannya tidak menutup saat mouse melintas.
         _scroll.Content = _cards;
         var glide = new SideScroll(_scroll, vertical: true, step: CardHeight + Gap);
@@ -60,9 +60,9 @@ public sealed class StageWindow : Window
             glide.Wheel(-e.Delta);
             e.Handled = true;
         };
-        MouseEnter += (_, _) => { _leave.Stop(); surface.Background = _edge.Background; _inside = true; Slide(false); RenewVisible(); };
-        MouseLeave += (_, _) => _leave.Start();
-        _leave.Tick += (_, _) => { _leave.Stop(); if (!IsMouseOver) { surface.Background = null; _inside = false; _visible.Clear(); CheckSpace(); } };
+        this.MouseEnter += (_, _) => { _leave.Stop(); surface.Background = _edge.Background; _inside = true; Slide(false); RenewVisible(); };
+        this.MouseLeave += (_, _) => _leave.Start();
+        _leave.Tick += (_, _) => { _leave.Stop(); if (!this.IsMouseOver) { surface.Background = null; _inside = false; _visible.Clear(); CheckSpace(); } };
     }
 
     public string Device => _monitor.Device;
@@ -162,19 +162,16 @@ public sealed class StageWindow : Window
 
     private static void Enter(FrameworkElement card)
     {
-        var fold = new ScaleTransform(1, 1);
-        card.LayoutTransform = fold;
-        fold.Play(ScaleTransform.ScaleYProperty, 1, 240, new System.Windows.Media.Animation.CubicEase(), from: 0, done: () => { if (card.LayoutTransform == fold) card.LayoutTransform = Transform.Identity; });
+        Native.Fold(card, 0, 1, 240, new System.Windows.Media.Animation.CubicEase());
         card.Play(OpacityProperty, 1, 240, from: 0);
     }
 
     private void Leave(FrameworkElement card)
     {
-        var fold = new ScaleTransform(1, 1);
-        (card.LayoutTransform, card.IsHitTestVisible) = (fold, false);
+        card.IsHitTestVisible = false;
         _leaving.Add(card);
         card.Play(OpacityProperty, 0, 160);
-        fold.Play(ScaleTransform.ScaleYProperty, 0, 220, new System.Windows.Media.Animation.CubicEase(), done: () => { _cards.Children.Remove(card); _leaving.Remove(card); });
+        Native.Fold(card, 1, 0, 220, new System.Windows.Media.Animation.CubicEase(), () => { _cards.Children.Remove(card); _leaving.Remove(card); });
     }
 
     private void RemoveMissing(HashSet<nint> remaining, bool animate)
@@ -257,10 +254,10 @@ public sealed class StageWindow : Window
         stack.Children.Add(close);
 
         var zoom = new ScaleTransform(0.97, 0.97);
-        stack.RenderTransformOrigin = new Point(0.5, 0.5);
+        stack.RenderTransformOrigin = Native.Origin(0.5, 0.5);
         stack.RenderTransform = zoom;
         var button = new Button { Content = stack, Focusable = false, Margin = new Thickness(OnRight ? 18 : Side, Gap / 2, OnRight ? Side : 18, Gap / 2), ToolTip = window.Title };
-        button.Template = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) };
+        Native.Bare(button);
         AutomationProperties.SetName(button, window.Title);
         button.MouseEnter += (_, _) => { Lean(1.03); close.Visibility = Visibility.Visible; };
         button.MouseLeave += (_, _) => { Lean(0.97); close.Visibility = Visibility.Hidden; };

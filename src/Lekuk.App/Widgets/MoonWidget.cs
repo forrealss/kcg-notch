@@ -36,9 +36,9 @@ public sealed class MoonWidget : WidgetView
         _lit.Text = IsSmall ? lit : moon.DaysToFull == 0 ? T("Purnama malam ini") : $"{lit}\n{T("Purnama {0} hari lagi", moon.DaysToFull)}";
     }
 
-    private sealed class MoonFace : FrameworkElement
+    private sealed class MoonFace : DrawnElement
     {
-        private static readonly Brush Light = Frozen(new RadialGradientBrush([new(Color.FromRgb(0xFF, 0xFC, 0xF0), 0), new(Color.FromRgb(0xE8, 0xE2, 0xCF), 0.7), new(Color.FromRgb(0xC9, 0xC2, 0xAE), 1)]) { GradientOrigin = new Point(0.38, 0.34) }),
+        private static readonly Brush Light = Frozen(Native.Glow([new(Color.FromRgb(0xFF, 0xFC, 0xF0), 0), new(Color.FromRgb(0xE8, 0xE2, 0xCF), 0.7), new(Color.FromRgb(0xC9, 0xC2, 0xAE), 1)], new Point(0.38, 0.34))),
             Dark = Frozen(new SolidColorBrush(Color.FromRgb(0x3A, 0x3D, 0x4A))), Crater = Frozen(new SolidColorBrush(Color.FromArgb(0x24, 0x5A, 0x54, 0x40)));
         private double _age = -1;
 

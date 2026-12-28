@@ -7,7 +7,7 @@ using System.Windows.Threading;
 using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -131,7 +131,7 @@ public partial class IdleBar : UserControl
         bool low = s.Ring == StatusRing.Battery && IsLow(power);
         Show(Ring, ring is not null);
         Show(RingBolt, ring is not null && s.Ring == StatusRing.Battery && power.PluggedIn);
-        Ring.Set(ring ?? 0, low ? Theme.Red : Theme.Accent, Theme.Track);
+        Ring.Set(ring ?? 0, low ? Ui.Theme.Red : Ui.Theme.Accent, Ui.Theme.Track);
         Show(RingText, ring is not null && s.RingPercent);
         RingText.Text = $"{Math.Round((ring ?? 0) * 100)}%";
 
@@ -200,15 +200,17 @@ public partial class IdleBar : UserControl
     private static void Write(TextBlock block, IdleSlot slot, string text, PowerState power)
     {
         bool battery = slot == IdleSlot.Battery && power.Percent is not null, bolt = battery && power.PluggedIn, low = battery && IsLow(power);
-        string content = $"{text}|{bolt}|{low}|{Theme.Accent}";
+        string content = $"{text}|{bolt}|{low}|{Ui.Theme.Accent}";
         if (block.Tag as string == content) return;
         (block.Tag, block.Text) = (content, text);
-        if (low) block.Foreground = Theme.Red; else block.ClearValue(TextBlock.ForegroundProperty);
+        if (low) block.Foreground = Ui.Theme.Red; else block.ClearValue(TextBlock.ForegroundProperty);
         if (!bolt) return;
         var mark = new Run("\uE945 ") { FontSize = 11 };
         mark.SetResourceReference(TextElement.FontFamilyProperty, "Icons");
         mark.SetResourceReference(TextElement.ForegroundProperty, "AccentText");
-        block.Inlines.InsertBefore(block.Inlines.FirstInline, mark);
+        block.Inlines.Clear();
+        block.Inlines.Add(mark);
+        block.Inlines.Add(new Run(text));
     }
 
     private static Activity? FindActivity(AppServices app)
@@ -232,7 +234,7 @@ public partial class IdleBar : UserControl
 
     private static double Need(UIElement part)
     {
-        part.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Native.Measure(part, new Size(double.PositiveInfinity, double.PositiveInfinity));
         return part.DesiredSize.Width;
     }
 

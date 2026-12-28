@@ -38,7 +38,7 @@ public partial class WaterPage : PageView
         bool ring = s.WaterStyle == WaterStyle.Ring;
         RingPart.Show(ring);
         GlassPart.Show(!ring);
-        Ring.Set(App.Water.Progress, Theme.Accent, Theme.Track);
+        Ring.Set(App.Water.Progress, Ui.Theme.Accent, Ui.Theme.Track);
         Total.Text = ClassicTotal.Text = WaterBook.Volume(total);
         Goal.Text = ClassicGoal.Text = T("dari {0}", WaterBook.Volume(s.WaterGoal));
         Remaining.Text = total >= s.WaterGoal ? T("Target hari ini tercapai") : T("Kurang {0} lagi", WaterBook.Volume(s.WaterGoal - total));
@@ -68,7 +68,7 @@ public partial class WaterPage : PageView
 
     private Button Glass(bool full, int ml)
     {
-        var shape = new Path { Data = Geometry.Parse("M1,1 L21,1 L18.6,25 Q18.4,27 16.4,27 L5.6,27 Q3.6,27 3.4,25 Z"), StrokeThickness = 1.6 };
+        var shape = new System.Windows.Shapes.Path { Data = Geometry.Parse("M1,1 L21,1 L18.6,25 Q18.4,27 16.4,27 L5.6,27 Q3.6,27 3.4,25 Z"), StrokeThickness = 1.6 };
         shape.SetResourceReference(Shape.StrokeProperty, full ? "Accent" : "FgFaint");
         if (full) shape.SetResourceReference(Shape.FillProperty, "Accent");
         var button = Make.Clickable(shape, () => { if (full) App.Water.Undo(); else App.Water.Add(ml); });

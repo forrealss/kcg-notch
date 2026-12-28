@@ -1,0 +1,171 @@
+<!-- Gaya yang susunan bagiannya berbeda di Avalonia. Menggantikan gaya berkunci sama dari Lekuk.App/Ui/SettingsKit.xaml saat build. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:Lekuk.App.Ui">
+    <ControlTheme x:Key="Kosong" TargetType="RepeatButton">
+        <Setter Property="Template"><ControlTemplate><Border Background="Transparent" /></ControlTemplate></Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+        <Setter Property="Cursor" Value="Arrow" />
+        <Style Selector="^:vertical">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Track Name="PART_Track" IsDirectionReversed="True" Orientation="{TemplateBinding Orientation}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                           ViewportSize="{TemplateBinding ViewportSize}" Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton><RepeatButton Name="PART_PageUpButton" Theme="{StaticResource Kosong}" Focusable="False" /></Track.DecreaseButton>
+                        <Track.IncreaseButton><RepeatButton Name="PART_PageDownButton" Theme="{StaticResource Kosong}" Focusable="False" /></Track.IncreaseButton>
+                        <Thumb Name="Grip" MinWidth="0" MinHeight="0" Focusable="False">
+                            <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Margin="3" Background="{DynamicResource Muted}" CornerRadius="3" /></Border></ControlTemplate></Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^:horizontal">
+            <Setter Property="Height" Value="10" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Track Name="PART_Track" IsDirectionReversed="False" Orientation="{TemplateBinding Orientation}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                           ViewportSize="{TemplateBinding ViewportSize}" Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton><RepeatButton Name="PART_PageUpButton" Theme="{StaticResource Kosong}" Focusable="False" /></Track.DecreaseButton>
+                        <Track.IncreaseButton><RepeatButton Name="PART_PageDownButton" Theme="{StaticResource Kosong}" Focusable="False" /></Track.IncreaseButton>
+                        <Thumb Name="Grip" MinWidth="0" MinHeight="0" Focusable="False">
+                            <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Margin="3" Background="{DynamicResource Muted}" CornerRadius="3" /></Border></ControlTemplate></Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^ /template/ Thumb#Grip"><Setter Property="Opacity" Value="0.42" /></Style>
+        <Style Selector="^:pointerover /template/ Thumb#Grip"><Setter Property="Opacity" Value="0.86" /></Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type ScrollViewer}" TargetType="ScrollViewer">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                    <ScrollContentPresenter Name="PART_ContentPresenter" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" />
+                    <ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" />
+                    <ScrollBar Name="PART_VerticalScrollBar" Grid.Column="1" Orientation="Vertical" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="FontFamily" Value="{DynamicResource TextFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{DynamicResource MenuFill}" CornerRadius="8" Padding="10,6" BorderThickness="1" BorderBrush="{DynamicResource Rim}">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}">
+                        <ContentPresenter.Styles><Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></ContentPresenter.Styles>
+                    </ContentPresenter>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="EntryField" TargetType="TextBox">
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="MinHeight" Value="33" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource FieldFill}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Face" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="{DynamicResource Rim}" CornerRadius="8">
+                    <ScrollViewer Name="PART_ScrollViewer" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                  VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                        <TextPresenter Name="PART_TextPresenter" Margin="2,0" CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}" CaretBrush="{TemplateBinding CaretBrush}"
+                                       CaretIndex="{TemplateBinding CaretIndex}" LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}"
+                                       PasswordChar="{TemplateBinding PasswordChar}" RevealPassword="{TemplateBinding RevealPassword}"
+                                       SelectionBrush="{TemplateBinding SelectionBrush}" SelectionEnd="{TemplateBinding SelectionEnd}"
+                                       SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}" SelectionStart="{TemplateBinding SelectionStart}"
+                                       Text="{TemplateBinding Text, Mode=TwoWay}" TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}" />
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:focus-within /template/ Border#Face"><Setter Property="BorderBrush" Value="{DynamicResource AccentMark}" /></Style>
+        <Style Selector="^:disabled /template/ Border#Face"><Setter Property="Opacity" Value="0.5" /></Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Row" CornerRadius="6" Background="Transparent" Padding="10,7">
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" MaxWidth="365" HorizontalAlignment="Left">
+                        <ContentPresenter.Styles><Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></ContentPresenter.Styles>
+                    </ContentPresenter>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:selected"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+        <Style Selector="^:selected /template/ Border#Row"><Setter Property="Background" Value="{DynamicResource Selection}" /></Style>
+        <Style Selector="^:pointerover /template/ Border#Row"><Setter Property="Background" Value="{DynamicResource Wash}" /></Style>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="MinHeight" Value="33" />
+        <Setter Property="MaxDropDownHeight" Value="335" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel Name="Face">
+                    <Border Name="Back" Background="{DynamicResource ButtonFill}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" CornerRadius="8" />
+                    <ContentControl Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="12,6,31,6" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <ContentControl.Styles><Style Selector="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></ContentControl.Styles>
+                    </ContentControl>
+                    <Path Name="Arrow" Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource Muted}" StrokeThickness="1.5" StrokeJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False" />
+                    <Popup Name="PART_Popup" Placement="Bottom" IsLightDismissEnabled="True" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" VerticalOffset="4"
+                           PlacementTarget="{TemplateBinding}" MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}">
+                        <Border Background="{DynamicResource MenuFill}" Padding="4" CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource Rim}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" /></ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#Back"><Setter Property="BorderBrush" Value="{DynamicResource Muted}" /></Style>
+        <Style Selector="^:dropdownopen /template/ Border#Back"><Setter Property="BorderBrush" Value="{DynamicResource AccentMark}" /></Style>
+        <Style Selector="^:disabled /template/ Panel#Face"><Setter Property="Opacity" Value="0.45" /></Style>
+    </ControlTheme>
+    <ControlTheme x:Key="IsiSlider" TargetType="RepeatButton">
+        <Setter Property="Template"><ControlTemplate><Border Background="Transparent"><Border Background="{DynamicResource Accent}" Height="5" CornerRadius="2.5" Margin="4,0,-12,0" /></Border></ControlTemplate></Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Background="Transparent" Name="Face">
+                    <Border Height="5" Background="{DynamicResource SwitchOff}" CornerRadius="2.5" Margin="4,0" />
+                    <Track Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="{TemplateBinding IsDirectionReversed}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}">
+                        <Track.DecreaseButton><RepeatButton Name="PART_DecreaseButton" Theme="{StaticResource IsiSlider}" Focusable="False" /></Track.DecreaseButton>
+                        <Track.IncreaseButton><RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource Kosong}" Focusable="False" /></Track.IncreaseButton>
+                        <Thumb Name="Grip" Width="24" Height="30" MinWidth="0" MinHeight="0" Focusable="False">
+                            <Thumb.Template>
+                                <ControlTemplate TargetType="Thumb">
+                                    <Grid Background="Transparent">
+                                        <Ellipse Name="Knob" Width="18" Height="18" Fill="White" Stroke="#18000000" StrokeThickness="1" RenderTransformOrigin="50%,50%">
+                                            <Ellipse.Effect><DropShadowDirectionEffect BlurRadius="5" Direction="270" ShadowDepth="1.4" Opacity="0.28" /></Ellipse.Effect>
+                                        </Ellipse>
+                                    </Grid>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:disabled /template/ Grid#Face"><Setter Property="Opacity" Value="0.42" /></Style>
+    </ControlTheme>
+    <!-- Kolom kata sandi di sini adalah kolom ketik yang hurufnya disamarkan, jadi gayanya sudah ikut. -->
+    <ControlTheme x:Key="PasswordBox" TargetType="TextBox" BasedOn="{StaticResource EntryField}" />
+</ResourceDictionary>

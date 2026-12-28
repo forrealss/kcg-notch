@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace Lekuk.App.Ui;
 
 /// <summary>Bentuk notch. Progress (0 tertutup, 1 terbuka) menggerakkan bentuk di antara dua ukuran.</summary>
-public sealed class NotchShape : FrameworkElement
+public sealed class NotchShape : DrawnElement
 {
     public static readonly DependencyProperty ProgressProperty = Animated(nameof(Progress), 0);
     public static readonly DependencyProperty ClosedWidthProperty = Animated(nameof(ClosedWidth), 204);
@@ -13,7 +13,7 @@ public sealed class NotchShape : FrameworkElement
     public static readonly DependencyProperty OpenHeightProperty = Animated(nameof(OpenHeight), 208);
 
     // Tanpa garis tepi; hanya kaca yang diberi kilap, selain itu warnanya rata.
-    private static readonly Brush GlassSheen = new LinearGradientBrush([new(Color.FromArgb(38, 255, 255, 255), 0), new(Color.FromArgb(10, 255, 255, 255), 0.4), new(Color.FromArgb(20, 255, 255, 255), 1)], new Point(0.2, 0), new Point(0.8, 1));
+    private static readonly Brush GlassSheen = Native.Line([new(Color.FromArgb(38, 255, 255, 255), 0), new(Color.FromArgb(10, 255, 255, 255), 0.4), new(Color.FromArgb(20, 255, 255, 255), 1)], new Point(0.2, 0), new Point(0.8, 1));
     private bool _floating;
     private Brush _fill = Brushes.Black;
     private Brush? _grain;
@@ -24,22 +24,24 @@ public sealed class NotchShape : FrameworkElement
     private readonly LinearGradientBrush _glow;
     private Color? _glowing;
 
-    public NotchShape() => _glow = new([_glowTop, _glowBottom], new Point(0.3, 0), new Point(0.7, 1));
+    public NotchShape() => _glow = Native.Line([_glowTop, _glowBottom], new Point(0.3, 0), new Point(0.7, 1));
 
     /// <summary>Mewarnai latarnya, atau null untuk kembali ke warna tema.</summary>
     public void Glow(Color? color)
     {
         if (color == _glowing) return;
         // Memudar dari warna yang sama, supaya tidak lewat abu-abu.
-        if (_glowing is null && color is { } first) Paint(first with { A = 0 }, 0);
-        Paint(color ?? _glowing!.Value with { A = 0 }, 420);
+        if (_glowing is null && color is { } first) Paint(Fade(first, 0), 0);
+        Paint(color ?? Fade(_glowing!.Value, 0), 420);
         _glowing = color;
     }
+
+    private static Color Fade(Color color, double share) => Color.FromArgb((byte)(color.A * share), color.R, color.G, color.B);
 
     private void Paint(Color color, double milliseconds)
     {
         foreach (var (stop, share) in new[] { (_glowTop, 0.3), (_glowBottom, 1.0) })
-            stop.Play(GradientStop.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(color with { A = (byte)(color.A * share) }, Motion.Time(milliseconds)));
+            stop.Play(GradientStop.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(Fade(color, share), Motion.Time(milliseconds)));
     }
 
     public double Progress { get => (double)GetValue(ProgressProperty); set => SetValue(ProgressProperty, value); }

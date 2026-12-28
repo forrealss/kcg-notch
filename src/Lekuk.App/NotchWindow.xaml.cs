@@ -11,7 +11,7 @@ using System.Windows.Threading;
 using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;
@@ -76,7 +76,7 @@ public partial class NotchWindow : Window
         _back = new(app, Shape);
         _back.Ready += UpdateGlow;
         _app.Glass.Changed += () => { if (_app.Settings.Current.Backdrop == NotchBackdrop.Glass) { _back.Forget(); UpdateBack(); } };
-        (OpenContent.RenderTransform, OpenContent.RenderTransformOrigin) = (_grow, new Point(0.5, 0));
+        (OpenContent.RenderTransform, OpenContent.RenderTransformOrigin) = (_grow, Native.Origin(0.5, 0));
         // Hanya isinya yang mengikuti arah baca; bentuk dan geraknya selalu simetris.
         foreach (var part in new FrameworkElement[] { Normal, AlertCard, OpenHud, ClosedHud }) part.Reads();
         OpenContent.Clip = _clip;
@@ -92,7 +92,7 @@ public partial class NotchWindow : Window
             ArmDelay();
             UpdatePin();
         };
-        Root.RenderTransformOrigin = new Point(0.5, 0);
+        Root.RenderTransformOrigin = Native.Origin(0.5, 0);
         Root.RenderTransform = new TransformGroup { Children = { _grip, _reveal } };
         _app.KeepTopBar = () => IsVisible && (Controller.IsOpen || Root.IsMouseOver || _grab is not null || _hudShown || Idle.IsGreeting || _alert is not null);
         _app.HideIdleNotch = HideIdle;
@@ -103,7 +103,7 @@ public partial class NotchWindow : Window
         TopRow.MouseLeave += (_, _) => ShowNav();
         TopRow.IsKeyboardFocusWithinChanged += (_, _) => ShowNav();
         Root.PreviewMouseLeftButtonDown += (_, e) => { if (FindTextBox(e.OriginalSource) is not null) BeginTyping(); };
-        PreviewKeyDown += OnKey;
+        this.PreviewKeyDown += OnKey;
         Deactivated += (_, _) => EndTyping(false);
         NavScroll.ScrollChanged += (_, _) => FadeNavEdges();
         _navSlide = new SideScroll(NavScroll);
@@ -208,7 +208,7 @@ public partial class NotchWindow : Window
         if (spot is null) return;
         await Task.Delay(460);
         if (!Controller.IsOpen || !spot.IsVisible) return;
-        var at = spot.TranslatePoint(default, Normal);
+        var at = Native.CornerIn(spot, Normal);
         (Spotlight.Width, Spotlight.Height, Spotlight.Margin) = (spot.ActualWidth + 8, spot.ActualHeight + 8, new Thickness(at.X - 4, at.Y - 4, 0, 0));
         Spotlight.Show(true);
         if (Motion.IsOn) Spotlight.Play(OpacityProperty, new DoubleAnimation(1, 0.35, TimeSpan.FromMilliseconds(620)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(3), FillBehavior = FillBehavior.Stop });
@@ -225,7 +225,7 @@ public partial class NotchWindow : Window
     internal (double Center, double Bottom, double Dpi) Below()
     {
         double height = Controller.IsOpen ? OpenContent.Height * _panelScale : Shape.ClosedHeight;
-        var point = Root.PointToScreen(new Point(CanvasWidth / 2, _top + height));
+        var point = Native.ToScreen(Root, new Point(CanvasWidth / 2, _top + height));
         return (point.X, point.Y, DisplayInfo.ScaleOf(_monitor));
     }
 
@@ -262,9 +262,9 @@ public partial class NotchWindow : Window
         ClosedHud.Height = BarTall;
         TopRow.Cursor = s.NotchLocked ? null : Cursors.SizeWE;
         Shape.Margin = ClosedPart.Margin = OpenContent.Margin = new Thickness(0, _top, 0, 0);
-        Root.LayoutTransform = new ScaleTransform(_scale, _scale);
+        Native.Zoom(Root, _scale);
         _panelScale = s.CompactNotch ? 0.88 : 1;
-        OpenContent.LayoutTransform = new ScaleTransform(_panelScale, _panelScale);
+        Native.Zoom(OpenContent, _panelScale);
         if (_tucked) { _tucked = false; HideIdle(true); }
         Root.Width = CanvasWidth;
         Width = CanvasWidth * _scale;
@@ -359,7 +359,7 @@ public partial class NotchWindow : Window
         var s = _app.Settings.Current;
         bool shown = Controller.IsOpen ? _page == NotchPage.Music && !HasCard && !_showAll && _app.Media.Current is not null : Idle.Sings;
         if (!s.LyricsGlow || !shown || _app.Media.CoverTone is not { } cover) { Shape.Glow(null); return; }
-        var glow = Theme.Tone.Tinted(cover).Bottom;
+        var glow = Ui.Theme.Tone.Tinted(cover).Bottom;
         Shape.Glow(Color.FromArgb((byte)Math.Round(255 * _back.Tint * (s.Backdrop == NotchBackdrop.Glass ? 0.85 : 1)), glow.R, glow.G, glow.B));
     }
 
@@ -759,19 +759,19 @@ public partial class NotchWindow : Window
             var info = PageCatalog.Get(id);
             string title = T(info.Title);
             var icon = new TextBlock { Text = info.Icon };
-            icon.SetResourceReference(StyleProperty, "Icon");
+            icon.SetResourceReference(FrameworkElement.StyleProperty, "Icon");
             var label = new TextBlock { Text = title, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
             var content = new StackPanel { Orientation = Orientation.Horizontal, Height = 20 };
             content.Children.Add(icon);
             content.Children.Add(label);
             var tab = new RadioButton { Content = content, Tag = id, Padding = new Thickness(9, 5, 9, 5), ToolTip = title };
-            tab.SetResourceReference(StyleProperty, "IslandTab");
+            tab.SetResourceReference(FrameworkElement.StyleProperty, "IslandTab");
             AutomationProperties.SetName(tab, title);
             tab.Checked += (_, _) =>
             {
                 label.Visibility = Visibility.Visible;
                 var lift = new ScaleTransform();
-                content.RenderTransformOrigin = new Point(0.5, 0.5);
+                content.RenderTransformOrigin = Native.Origin(0.5, 0.5);
                 content.RenderTransform = lift;
                 lift.Play(ScaleTransform.ScaleXProperty, 1, 275, Motion.Spring, from: 0.9);
                 lift.Play(ScaleTransform.ScaleYProperty, 1, 275, Motion.Spring, from: 0.9);
@@ -790,7 +790,7 @@ public partial class NotchWindow : Window
         bool left = NavScroll.HorizontalOffset > 1, right = NavScroll.HorizontalOffset < NavScroll.ScrollableWidth - 1;
         if (!left && !right) { NavScroll.OpacityMask = null; return; }
         double edge = Math.Min(0.4, 34 / Math.Max(1, NavScroll.ActualWidth));
-        NavScroll.OpacityMask = new LinearGradientBrush(
+        NavScroll.OpacityMask = Native.Line(
             [new(left ? Colors.Transparent : Colors.Black, 0), new(Colors.Black, edge), new(Colors.Black, 1 - edge), new(right ? Colors.Transparent : Colors.Black, 1)], 0);
     }
 

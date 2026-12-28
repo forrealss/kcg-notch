@@ -4,18 +4,18 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Ui;
 
 /// <summary>Sepasang mata yang mengikuti mouse, berkedip, dan terpejam saat pengguna mengetik kata sandi.</summary>
 /// <remarks>Letak mouse dibaca cepat hanya selama mouse bergerak; setelah diam, cukup beberapa kali sedetik dan tidak ada yang digambar.</remarks>
-public sealed class IdleEyes : FrameworkElement
+public sealed class IdleEyes : DrawnElement
 {
     private static readonly DependencyProperty LidProperty = Animated("Lid", 1), ShutProperty = Animated("Shut", 0);
     private static readonly TimeSpan Quick = TimeSpan.FromMilliseconds(30), Slow = TimeSpan.FromMilliseconds(140);
     private static readonly Brush White = Frozen(new SolidColorBrush(Colors.White));
-    private static readonly Brush Halo = Frozen(new RadialGradientBrush([new(Color.FromArgb(150, 120, 190, 255), 0), new(Color.FromArgb(84, 80, 160, 255), 0.45), new(Color.FromArgb(0, 60, 140, 255), 1)]));
+    private static readonly Brush Halo = Frozen(Native.Glow([new(Color.FromArgb(150, 120, 190, 255), 0), new(Color.FromArgb(84, 80, 160, 255), 0.45), new(Color.FromArgb(0, 60, 140, 255), 1)]));
 
     private readonly DispatcherTimer _look = new(DispatcherPriority.Input) { Interval = Slow };
     private readonly Random _random = new();
@@ -31,7 +31,7 @@ public sealed class IdleEyes : FrameworkElement
         this.Drawn();
         (Width, Height) = (66, 28);
         _look.Tick += (_, _) => Look();
-        IsVisibleChanged += (_, _) => Run();
+        this.IsVisibleChanged += (_, _) => Run();
     }
 
     public bool IsOn { get => _on; set { if (_on == value) return; _on = value; Run(); } }
@@ -105,7 +105,7 @@ public sealed class IdleEyes : FrameworkElement
     // Makin jauh mouse-nya makin penuh lirikannya, tetapi tidak pernah tersentak ke ujung.
     private (double X, double Y) Toward((int X, int Y) mouse)
     {
-        var here = PointToScreen(new Point(ActualWidth / 2, ActualHeight / 2));
+        var here = Native.ToScreen(this, new Point(ActualWidth / 2, ActualHeight / 2));
         double dx = mouse.X - here.X, dy = mouse.Y - here.Y;
         return (dx / (Math.Abs(dx) + 190), dy / (Math.Abs(dy) + 170));
     }
@@ -114,7 +114,7 @@ public sealed class IdleEyes : FrameworkElement
     {
         double lid = (double)GetValue(LidProperty), shut = (double)GetValue(ShutProperty);
         bool glow = _style == EyeStyle.Glow;
-        var ink = glow && !Theme.IsLight ? White : (Brush)FindResource("Fg");
+        var ink = glow && !Ui.Theme.IsLight ? White : (Brush)FindResource("Fg");
         var (x, y) = (_sight.X * (1 - shut), _sight.Y * (1 - shut));
         double open = Math.Max(0, lid * (1 - shut * 1.15));
         var middle = new Point(ActualWidth / 2, ActualHeight / 2);
@@ -123,7 +123,7 @@ public sealed class IdleEyes : FrameworkElement
             // Mata yang lebih dekat ke arah pandang sedikit membesar, jadi wajahnya terasa menoleh.
             double near = 1 + side * x * 0.1;
             var at = glow ? new Point(middle.X + side * 12 + x * 9, middle.Y + y * 3.6) : new Point(middle.X + side * 9, middle.Y);
-            if (glow && !Theme.IsLight) dc.DrawEllipse(Halo, null, at, 13.5 * near, 14 * (0.45 + 0.55 * open));
+            if (glow && !Ui.Theme.IsLight) dc.DrawEllipse(Halo, null, at, 13.5 * near, 14 * (0.45 + 0.55 * open));
             if (shut > 0.6)
             {
                 Closed(dc, ink, at, glow ? 5.6 : 5.4, Math.Clamp((shut - 0.6) / 0.4, 0, 1));

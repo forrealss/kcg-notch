@@ -104,6 +104,23 @@ public static class Images
         return pixels;
     }
 
+    /// <summary>Piksel warnanya saja; saluran transparannya diabaikan.</summary>
+    public static byte[] Solid(BitmapSource image)
+    {
+        var pixels = new byte[image.PixelWidth * image.PixelHeight * 4];
+        new FormatConvertedBitmap(image, PixelFormats.Bgr32, null, 0).CopyPixels(pixels, image.PixelWidth * 4, 0);
+        return pixels;
+    }
+
+    public static BitmapSource Scale(BitmapSource image, double x, double y) => new TransformedBitmap(image, new ScaleTransform(x, y));
+
+    public static BitmapSource Crop(BitmapSource image, int x, int y, int width, int height)
+    {
+        var part = new CroppedBitmap(image, new Int32Rect(x, y, width, height));
+        part.Freeze();
+        return part;
+    }
+
     public static BitmapSource FromPixels(byte[] pixels, int width, int height)
     {
         var image = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);

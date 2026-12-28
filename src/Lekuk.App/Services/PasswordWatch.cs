@@ -1,6 +1,6 @@
 using System.Windows.Automation;
 using System.Windows.Threading;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -27,7 +27,7 @@ public sealed class PasswordWatch : IDisposable
     /// <summary>Hanya berjalan selama matanya dipakai.</summary>
     public void Follow()
     {
-        bool run = _settings.Current is { IdleEyes: true, EyesShy: true, NotchMinimal: false };
+        bool run = Ui.Native.SeesPasswords && _settings.Current is { IdleEyes: true, EyesShy: true, NotchMinimal: false };
         if (run == _running) return;
         _running = run;
         _timer.Change(run ? 0 : Timeout.Infinite, run ? 350 : Timeout.Infinite);

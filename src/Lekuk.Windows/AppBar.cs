@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Menyisakan tempat di tepi layar, sehingga jendela maksimal berhenti di sana. Caranya sama dengan taskbar.</summary>
 public sealed class AppBar(nint hwnd)

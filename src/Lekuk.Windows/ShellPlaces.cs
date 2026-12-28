@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Tempat Sampah, folder Unduhan, dan tombol tampilkan desktop.</summary>
 public static class ShellPlaces

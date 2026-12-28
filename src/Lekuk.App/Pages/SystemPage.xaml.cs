@@ -19,11 +19,11 @@ public partial class SystemPage : PageView
         public Dial()
         {
             VerticalAlignment = VerticalAlignment.Center;
-            _value.SetResourceReference(StyleProperty, "Title");
+            _value.SetResourceReference(FrameworkElement.StyleProperty, "Title");
             _value.FontSize = 18;
-            _name.SetResourceReference(StyleProperty, "Strong");
+            _name.SetResourceReference(FrameworkElement.StyleProperty, "Strong");
             _name.FontSize = 13;
-            _detail.SetResourceReference(StyleProperty, "Dim");
+            _detail.SetResourceReference(FrameworkElement.StyleProperty, "Dim");
             _detail.FontSize = 12;
             Children.Add(new Grid { Width = 74, Height = 74, Children = { _ring, _value } });
             Children.Add(_name);
@@ -32,10 +32,10 @@ public partial class SystemPage : PageView
 
         public void Set(int? percent, string name, string detail, bool alarm = false)
         {
-            _ring.Set((percent ?? 0) / 100.0, alarm ? Theme.Red : Theme.Accent, Theme.Track);
+            _ring.Set((percent ?? 0) / 100.0, alarm ? Ui.Theme.Red : Ui.Theme.Accent, Ui.Theme.Track);
             _value.Text = percent is int p ? $"{p}%" : "–";
             (_name.Text, _detail.Text) = (name, detail);
-            if (alarm) _detail.Foreground = Theme.Red; else _detail.SetResourceReference(TextBlock.ForegroundProperty, "FgDim");
+            if (alarm) _detail.Foreground = Ui.Theme.Red; else _detail.SetResourceReference(TextBlock.ForegroundProperty, "FgDim");
         }
     }
 

@@ -24,6 +24,9 @@ if [ -e "$tujuan" ] && [ ! -f "$tujuan/hanzdeck" ]; then
     exit 1
 fi
 
+# HanzDeck yang sedang berjalan ditutup dulu. Pembaruan dari dalam aplikasi menutup dan membukanya sendiri.
+if [ -z "${HANZDECK_PEMBARUAN:-}" ] && [ -n "${DISPLAY:-}" ]; then "$asal/hanzdeck/hanzdeck" --tutup || true; fi
+
 mkdir -p "$HOME/.local/lib" "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/256x256/apps"
 # Disalin lengkap dulu, baru menggantikan yang lama, supaya pemasangan yang terputus tidak merusaknya.
 rm -rf "$tujuan.baru"
@@ -37,7 +40,8 @@ cp "$asal/hanzdeck.png" "$data/icons/hicolor/256x256/apps/hanzdeck.png"
 sed "s|@BERKAS@|$tujuan/hanzdeck|" "$asal/hanzdeck.desktop" > "$data/applications/hanzdeck.desktop"
 if [ "${1:-}" = "--mulai-otomatis" ]; then
     mkdir -p "$atur/autostart"
-    cp "$data/applications/hanzdeck.desktop" "$atur/autostart/hanzdeck.desktop"
+    # --mulai: dibuka desktop, jadi tidak menampilkan jendela perkenalan.
+    sed "s|@BERKAS@\"|$tujuan/hanzdeck\" --mulai|" "$asal/hanzdeck.desktop" | sed '/^Actions=/d; /^\[Desktop Action/,$d' > "$atur/autostart/hanzdeck.desktop"
 fi
 
 echo "HanzDeck terpasang. Buka dari menu aplikasi, atau jalankan: $HOME/.local/bin/hanzdeck"

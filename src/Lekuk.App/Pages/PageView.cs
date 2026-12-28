@@ -49,7 +49,7 @@ public abstract class PageView(AppServices app) : UserControl
     /// <summary>Tinggi seluruh isi sebuah bagian, juga yang sedang digulir atau belum tampil.</summary>
     protected static double Tall(UIElement part)
     {
-        part.Measure(new Size(NotchRules.PanelWidth - 48, double.PositiveInfinity));
+        Ui.Native.Measure(part, new Size(NotchRules.PanelWidth - 48, double.PositiveInfinity));
         // Pengukuran ini bukan ukuran yang diberikan induknya, jadi induknya harus mengukur ulang.
         (VisualTreeHelper.GetParent(part) as UIElement)?.InvalidateMeasure();
         return part.DesiredSize.Height;

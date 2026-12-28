@@ -11,13 +11,13 @@ public sealed class UndoBar : Border
 
     public UndoBar()
     {
-        Visibility = Visibility.Collapsed;
+        this.Visibility = Visibility.Collapsed;
         VerticalAlignment = VerticalAlignment.Bottom;
         HorizontalAlignment = HorizontalAlignment.Center;
         CornerRadius = new CornerRadius(12);
         Padding = new Thickness(14, 4, 4, 4);
-        SetResourceReference(BackgroundProperty, "Panel");
-        SetResourceReference(BorderBrushProperty, "Track");
+        this.SetResourceReference(BackgroundProperty, "Panel");
+        this.SetResourceReference(BorderBrushProperty, "Track");
         BorderThickness = new Thickness(1);
         _hide.Tick += (_, _) => Hide();
     }
@@ -33,7 +33,7 @@ public sealed class UndoBar : Border
         button.Margin = new Thickness(12, 0, 0, 0);
         row.Children.Add(button);
         Child = row;
-        Visibility = Visibility.Visible;
+        this.Visibility = Visibility.Visible;
         _hide.Stop();
         _hide.Start();
     }
@@ -41,6 +41,6 @@ public sealed class UndoBar : Border
     private void Hide()
     {
         _hide.Stop();
-        Visibility = Visibility.Collapsed;
+        this.Visibility = Visibility.Collapsed;
     }
 }

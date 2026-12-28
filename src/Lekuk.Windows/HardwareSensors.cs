@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Lekuk.Core;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Suhu, kipas, dan pemakaian GPU dari sumber yang juga dipakai Task Manager. Tidak perlu driver tambahan atau izin administrator.</summary>
 /// <remarks>Dipakai dari satu thread latar saja. Yang tidak disediakan perangkatnya bernilai null, bukan nol.</remarks>

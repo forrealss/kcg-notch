@@ -25,17 +25,17 @@ grep -qx "Exec=\"$HOME/.local/lib/hanzdeck/hanzdeck\"" "$HOME/.local/share/appli
 openbox & wm=$!
 sleep 1
 hsetroot -solid '#4682B4'
-"$HOME/.local/bin/hanzdeck" & app=$!
-sleep 4
+"$HOME/.local/bin/hanzdeck" --mulai & app=$!
+sleep 9
 # Pemutar dibuka sesudah notch, supaya terbukti perubahannya diikuti.
 mpv --no-terminal --ao=null --vo=null --force-media-title="Lagu Uji HanzDeck" av://lavfi:sine=frequency=440:duration=300 & lagu=$!
 tunggu status Playing || gagal "mpv tidak memutar"
 sleep 2
 import -window root -crop 1000x320+460+0 +repage "$gambar/musik-tertutup.png"
-xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 1.5
+xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 2.5
 import -window root -crop 1000x320+460+0 +repage "$gambar/musik-terbuka.png"
 
-xdotool mousemove 811 155; sleep 0.3; xdotool click 1
+xdotool mousemove 1102 144; sleep 0.5; xdotool click 1
 tunggu status Paused || gagal "tombol jeda tidak sampai ke pemutar"
 sleep 1
 xdotool click 1

@@ -8,7 +8,7 @@ using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Control;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -28,10 +28,10 @@ public sealed class StatusStrip : StackPanel
     {
         (_app, _host, _owner, _above) = (app, host, owner, above);
         Orientation = Orientation.Horizontal;
-        PreviewMouseLeftButtonDown += (_, e) => (_press, _pulled) = (e.GetPosition(_owner), PanelOf(e.OriginalSource));
-        PreviewMouseMove += OnPull;
-        PreviewMouseLeftButtonUp += (_, e) => e.Handled = EndPull(e.GetPosition(_owner).Y);
-        LostMouseCapture += (_, e) => { if (e.OriginalSource == this) EndPull(0); };
+        this.PreviewMouseLeftButtonDown += (_, e) => (_press, _pulled) = (e.GetPosition(_owner), PanelOf(e.OriginalSource));
+        this.PreviewMouseMove += OnPull;
+        this.PreviewMouseLeftButtonUp += (_, e) => e.Handled = EndPull(e.GetPosition(_owner).Y);
+        this.LostMouseCapture += (_, e) => { if (e.OriginalSource == this) EndPull(0); };
     }
 
     /// <summary>Panel Pusat Kontrol di pojok layar; null bila barisnya tidak di bar atas, jadi dibuka di notch.</summary>
@@ -72,7 +72,7 @@ public sealed class StatusStrip : StackPanel
             case BarItem.Assistant: Icon(item, () => "\uE8F2", area => OpenPanel(NotchPage.Chat, area)); break;
             case BarItem.Notifications: Icon(item, () => "\uEA8F", area => OpenPanel(NotchPage.Notifications, area)); break;
             case BarItem.Control: Icon(item, () => "\uE9E9", area => OpenControl(area)); break;
-            case BarItem.Tray: Icon(item, () => _above ? "\uE70E" : "\uE70D", area => _host.OpenTray(OnScreen(area), _above)); break;
+            case BarItem.Tray: if (!Native.Skips(BarText.Name(item))) Icon(item, () => _above ? "\uE70E" : "\uE70D", area => _host.OpenTray(OnScreen(area), _above)); break;
             case BarItem.Wifi:
                 Icon(item, () => _app.System.FreshNetwork switch
                 {
@@ -115,7 +115,7 @@ public sealed class StatusStrip : StackPanel
     {
         Button button = null!;
         button = new Button { Content = content, Height = _height - 4, Padding = new Thickness(7, 0, 7, 0), MinWidth = 30, Focusable = false, VerticalAlignment = VerticalAlignment.Center, Tag = item };
-        button.SetResourceReference(StyleProperty, "BarButton");
+        button.SetResourceReference(FrameworkElement.StyleProperty, "BarButton");
         bool panel = item is BarItem.Control or BarItem.Wifi or BarItem.Bluetooth or BarItem.Search;
         button.Click += (_, e) => { e.Handled = true; if (!panel && item is not (BarItem.Assistant or BarItem.Notifications or BarItem.Clock or BarItem.Weather)) Shade?.Close(null); click(AreaOf(button)); };
         if (panel) button.MouseWheel += (_, e) =>
@@ -184,7 +184,7 @@ public sealed class StatusStrip : StackPanel
         var moved = e.GetPosition(_owner) - from;
         if (!_pulling && (moved.Y < 8 || moved.Y < Math.Abs(moved.X) || window.IsOpen)) return;
         // Tombol yang tertekan kehilangan mouse, jadi tarikan tidak ikut dihitung sebagai klik.
-        if (!_pulling) { _pulling = true; at.Close(window); window.Anchor(from.X); CaptureMouse(); }
+        if (!_pulling) { _pulling = true; at.Close(window); window.Anchor(from.X); this.CaptureMouse(); }
         window.Pull(at.Monitor(), at.Top(), Math.Max(0, moved.Y));
         e.Handled = true;
     }
@@ -196,16 +196,16 @@ public sealed class StatusStrip : StackPanel
         bool pulled = _pulling;
         (_press, _pulling) = (null, false);
         if (!pulled) return false;
-        ReleaseMouseCapture();
+        this.ReleaseMouseCapture();
         _pulled?.Invoke().LetGo(down);
         return true;
     }
 
-    private Rect AreaOf(FrameworkElement element) => element.TransformToAncestor(_owner).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+    private Rect AreaOf(FrameworkElement element) => Native.AreaIn(element, _owner);
 
     private ScreenRect OnScreen(Rect area)
     {
-        Point start = _owner.PointToScreen(area.TopLeft), end = _owner.PointToScreen(area.BottomRight);
+        Point start = Native.ToScreen(_owner, area.TopLeft), end = Native.ToScreen(_owner, area.BottomRight);
         return new((int)start.X, (int)start.Y, (int)(end.X - start.X), (int)(end.Y - start.Y));
     }
 
@@ -273,7 +273,7 @@ public sealed class StatusStrip : StackPanel
             string? now = text();
             Make.Show(button, now is not null);
             Text(label, now ?? "");
-            if (alarm?.Invoke() == true) label.Foreground = Theme.Red; else label.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            if (alarm?.Invoke() == true) label.Foreground = Ui.Theme.Red; else label.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
             if (tip?.Invoke() is { Length: > 0 } hint && !Equals(button.ToolTip, hint)) button.ToolTip = hint;
         });
     }
@@ -311,7 +311,7 @@ public sealed class StatusStrip : StackPanel
             var menu = Panel(320);
             menu.Title(T("Volume"));
             var slider = new Slider { Minimum = 0, Maximum = 100, Value = (_app.System.Audio.Volume ?? 0) * 100, Margin = new Thickness(8, 2, 8, 8) };
-            slider.SetResourceReference(StyleProperty, "NotchSlider");
+            slider.SetResourceReference(FrameworkElement.StyleProperty, "NotchSlider");
             AutomationProperties.SetName(slider, T("Volume"));
             slider.ValueChanged += (_, e) => { _app.System.SetVolume((float)e.NewValue / 100); Refresh(); };
             menu.Items.Add(slider);
@@ -377,9 +377,9 @@ public sealed class StatusStrip : StackPanel
         if (power.Percent is not { } percent) return;
         var menu = Panel(286);
         menu.Title(T("Baterai {0}%", percent));
-        var meter = new Border { Height = 7, Margin = new Thickness(8, 1, 8, 10), CornerRadius = new CornerRadius(4), Background = Theme.Track };
+        var meter = new Border { Height = 7, Margin = new Thickness(8, 1, 8, 10), CornerRadius = new CornerRadius(4), Background = Ui.Theme.Track };
         var fill = new Border { HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(4),
-            Background = percent <= 20 && !power.PluggedIn ? Theme.Red : Theme.Accent };
+            Background = percent <= 20 && !power.PluggedIn ? Ui.Theme.Red : Ui.Theme.Accent };
         meter.Child = fill;
         meter.SizeChanged += (_, _) => fill.Width = meter.ActualWidth * percent / 100.0;
         AutomationProperties.SetName(meter, T("Baterai"));
@@ -406,7 +406,7 @@ public sealed class StatusStrip : StackPanel
             if (power.Percent is not { } percent) return;
             int step = (int)Math.Round(percent / 10.0);
             Text(glyph, power.PluggedIn ? step switch { 9 => "\uE83E", 10 => "\uEA93", _ => ((char)(0xE85A + step)).ToString() } : step == 10 ? "\uE83F" : ((char)(0xE850 + step)).ToString());
-            if (percent <= 20 && !power.PluggedIn) glyph.Foreground = Theme.Red; else glyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+            if (percent <= 20 && !power.PluggedIn) glyph.Foreground = Ui.Theme.Red; else glyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
             Make.Show(label, _app.Settings.Current.BarBatteryPercent);
             Text(label, percent + "%");
             string tip = T("Baterai {0}%", percent) + (power.PluggedIn ? "  ·  " + T("Terhubung listrik") : "");
@@ -504,7 +504,7 @@ public sealed class StatusStrip : StackPanel
         var label = Label();
         label.Text = entry.Text;
         var button = new Button { Content = label, Height = _height - 4, Padding = new Thickness(7, 0, 7, 0), Focusable = false, VerticalAlignment = VerticalAlignment.Center };
-        button.SetResourceReference(StyleProperty, "BarButton");
+        button.SetResourceReference(FrameworkElement.StyleProperty, "BarButton");
         AutomationProperties.SetName(button, entry.Text);
         button.Click += (_, e) =>
         {

@@ -2,7 +2,7 @@ using System.IO;
 using System.Windows.Input;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 

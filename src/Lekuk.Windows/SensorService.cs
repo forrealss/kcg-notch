@@ -6,9 +6,7 @@ using System.Text;
 using Lekuk.Core;
 using Microsoft.Win32;
 
-namespace Lekuk.Windows;
-
-public enum SensorSetup { Done, Failed, NoFans, Refused }
+namespace Lekuk.Platform;
 
 /// <summary>Pembaca putaran kipas (Lekuk.Sensor), layanan kecil terpisah karena firmware laptop hanya terbuka untuk administrator.</summary>
 public static class SensorService

@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -133,7 +133,7 @@ public sealed class CaptureService(SettingsService settings, AlertService alerts
                 // Tulisan kecil jauh lebih mudah dikenali setelah diperbesar.
                 BitmapSource part = Crop(image, area);
                 double most = ScreenText.LongestSide / (double)Math.Max(area.Width, area.Height), scale = Math.Min(most, area.Height < 60 ? 3 : area.Height < 1000 ? 2 : 1);
-                if (scale != 1) part = new TransformedBitmap(part, new ScaleTransform(scale, scale));
+                if (scale != 1) part = Images.Scale(part, scale, scale);
                 return (Images.Pixels(part), part.PixelWidth, part.PixelHeight);
             });
             text = (await ScreenText.ReadAsync(pixels, width, height)).Trim();

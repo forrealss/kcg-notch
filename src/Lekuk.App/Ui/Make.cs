@@ -114,7 +114,7 @@ public static class Make
         content.Children.Add(label);
         var button = Clickable(content, () => Shell.Open(item.Target));
         (button.Width, button.Height, button.Padding) = (78, 68, new Thickness(0));
-        if (item.Glyph is null) button.ToolTip = item.Target.Replace(Windows.InstalledApps.Folder, "");
+        if (item.Glyph is null) button.ToolTip = item.Target.Replace(Platform.InstalledApps.Folder, "");
         AutomationProperties.SetName(button, name);
         return button;
     }
@@ -144,5 +144,5 @@ public static class Make
 
     public static void Tint(this TextBlock text, string resource) => text.SetResourceReference(TextBlock.ForegroundProperty, resource);
 
-    public static Brush Resource(string key) => (Brush)Application.Current.Resources[key];
+    public static Brush Resource(string key) => (Brush)Application.Current.FindResource(key);
 }

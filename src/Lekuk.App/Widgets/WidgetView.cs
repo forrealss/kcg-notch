@@ -67,7 +67,7 @@ public abstract class WidgetView : Grid
         return view;
     }
 
-    protected Brush Paint(string key) => (Brush)FindResource(key);
+    protected Brush Paint(string key) => (Brush)this.FindResource(key);
 
     protected static TextBlock Dim(string text = "", double size = 13) => Make.Text(text, "Dim", size);
 

@@ -18,12 +18,6 @@ using Lekuk.Core.Widgets;
 
 namespace Lekuk.App;
 
-/// <summary>Menu yang isinya bisa disegarkan tanpa muncul di layar.</summary>
-internal sealed class ProbeMenu : System.Windows.Forms.ContextMenuStrip
-{
-    public void Probe() => OnOpening(new System.ComponentModel.CancelEventArgs());
-}
-
 /// <summary>Pengukuran nyata dan gambar tampilan dengan data contoh.</summary>
 public static class Diagnostics
 {
@@ -128,18 +122,18 @@ public static class Diagnostics
         {
             var timer = Find<Pages.TimerPage>(NotchPage.Timer);
             app.Timers.Change((s, t) => { if (kind == "stopwatch") { s.Stopwatch.Before = TimeSpan.FromSeconds(95.4); s.Stopwatch.Laps = [TimeSpan.FromSeconds(31.2), TimeSpan.FromSeconds(64.8)]; } });
-            ((System.Windows.Controls.RadioButton)timer.FindName(tab)).IsChecked = true;
+            ((RadioButton)Probe.Named(timer, tab)).IsChecked = true;
             await Page(NotchPage.Timer, kind);
         }
         app.Settings.Update(s => (s.PomodoroStyle, s.ShelfStyle, s.AlertVolume) = (PomodoroStyle.Wheel, ShelfStyle.Classic, 0));
-        ((System.Windows.Controls.RadioButton)Find<Pages.TimerPage>(NotchPage.Timer).FindName("PomodoroTab")).IsChecked = true;
+        ((RadioButton)Probe.Named(Find<Pages.TimerPage>(NotchPage.Timer), "PomodoroTab")).IsChecked = true;
         await Page(NotchPage.Timer, "roda");
         await Page(NotchPage.Shelf, "klasik");
-        foreach (string part in new[] { "Adding", "Missing" }) ((UIElement)Find<Pages.ShelfPage>(NotchPage.Shelf).FindName(part)).Visibility = Visibility.Visible;
-        ((System.Windows.Controls.TextBlock)Find<Pages.ShelfPage>(NotchPage.Shelf).FindName("Missing")).Text = T("Alamat ini tidak ditemukan.");
+        foreach (string part in new[] { "Adding", "Missing" }) Probe.Named(Find<Pages.ShelfPage>(NotchPage.Shelf), part).Visibility = Visibility.Visible;
+        ((TextBlock)Probe.Named(Find<Pages.ShelfPage>(NotchPage.Shelf), "Missing")).Text = T("Alamat ini tidak ditemukan.");
         await Page(NotchPage.Shelf, "alamat");
 
-        typeof(System.Windows.Controls.Primitives.ButtonBase).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window.MoreButton, null);
+        Probe.Click(window.MoreButton);
         await Task.Delay(420);
         Save(window, "hal-99-semua");
         window.SelectPage(NotchPage.Home);
@@ -152,7 +146,7 @@ public static class Diagnostics
             double w = alert.ActualWidth, h = alert.ActualHeight;
             foreach (var at in new Point[] { new(7, h / 2), new(40, h / 2), new(w / 2, 4), new(92, h / 2), new(105, h - 6) })
             {
-                var hit = alert.InputHitTest(at) as DependencyObject;
+                var hit = Probe.Hit(alert, at);
                 while (hit is not null and not Button) hit = VisualTreeHelper.GetParent(hit);
                 if (hit != alert.Whole) throw new InvalidOperationException($"Kartu tidak bisa diklik di {at}.");
             }
@@ -270,14 +264,14 @@ public static class Diagnostics
             var lyrics = new FloatingLyrics(app) { IsOffscreen = true, Pointed = kind.EndsWith("ditunjuk") };
             lyrics.Update();
             await Task.Delay(1000);
-            Save(lyrics, "lirik-melayang-" + kind, new LinearGradientBrush(Color.FromRgb(0xF2, 0xB2, 0x6B), Color.FromRgb(0x3B, 0x5B, 0x92), 35));
+            Save(lyrics, "lirik-melayang-" + kind, Native.Line(Color.FromRgb(0xF2, 0xB2, 0x6B), Color.FromRgb(0x3B, 0x5B, 0x92), 35));
             if (kind == "teks")
             {
                 // Tepat di tengah geseran ke baris berikutnya.
                 app.Media.Set(app.Media.Current! with { Position = TimeSpan.FromSeconds(85.9), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
                 lyrics.Update();
                 await Task.Delay(330);
-                Save(lyrics, "lirik-melayang-geser", new LinearGradientBrush(Color.FromRgb(0xF2, 0xB2, 0x6B), Color.FromRgb(0x3B, 0x5B, 0x92), 35));
+                Save(lyrics, "lirik-melayang-geser", Native.Line(Color.FromRgb(0xF2, 0xB2, 0x6B), Color.FromRgb(0x3B, 0x5B, 0x92), 35));
             }
             lyrics.Close();
         }
@@ -324,10 +318,10 @@ public static class Diagnostics
             {
                 app.Settings.Update(s => s.Theme = theme);
                 await Task.Delay(300);
-                if (await Task.Run(() => Windows.WindowPicture.Read(hwnd, 2000)) is not { } shot) continue;
+                if (await Task.Run(() => Platform.WindowPicture.Read(hwnd, 2000)) is not { } shot) continue;
                 var frame = Images.FromPixels(shot.Data, shot.Width, shot.Height);
                 var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(new CroppedBitmap(frame, new Int32Rect(0, 0, shot.Width, Math.Min(shot.Height, 142)))));
+                encoder.Frames.Add(BitmapFrame.Create(Images.Crop(frame, 0, 0, shot.Width, Math.Min(shot.Height, 142))));
                 using var file = File.Create(Path.Combine(folder, $"judul-pengaturan-{theme}.png"));
                 encoder.Save(file);
             }
@@ -513,20 +507,14 @@ public static class Diagnostics
             app.Media.ShowLyrics(SampleData.Song, LyricsState.Found);
             var floating = new FloatingLyrics(app) { IsOffscreen = true };
             floating.Update();
-            bool Through() => Windows.OverlayWindow.IsClickThrough(new System.Windows.Interop.WindowInteropHelper(floating).Handle);
-            using (var menu = new ProbeMenu())
-            {
-                var item = TrayIcon.AddLyricsLock(menu, app.Settings);
-                menu.Probe();
-                string locked = $"{item.Text} {Through()}";
-                item.PerformClick();
-                await Task.Delay(300);
-                menu.Probe();
-                string freed = $"{item.Text} {Through()}";
-                app.Settings.Update(s => s.FloatingLyrics = false);
-                menu.Probe();
-                Check("kunci lirik melayang dibuka dari menu ikon", (locked, freed, item.Available) == (T("Buka kunci lirik melayang") + " True", T("Kunci lirik melayang") + " False", false), $"{locked} | {freed} | {item.Available}");
-            }
+            bool Through() => Platform.OverlayWindow.IsClickThrough(new System.Windows.Interop.WindowInteropHelper(floating).Handle);
+            var (label, press, shown) = Probe.LyricsLock(app.Settings);
+            string locked = $"{label()} {Through()}";
+            press();
+            await Task.Delay(300);
+            string freed = $"{label()} {Through()}";
+            app.Settings.Update(s => s.FloatingLyrics = false);
+            Check("kunci lirik melayang dibuka dari menu ikon", (locked, freed, shown()) == (T("Buka kunci lirik melayang") + " True", T("Kunci lirik melayang") + " False", false), $"{locked} | {freed} | {shown()}");
             floating.Close();
             app.Media.Set(earlier, SampleData.Cover());
             app.Media.ShowLyrics(SampleData.Lyrics, LyricsState.Found);
@@ -538,9 +526,9 @@ public static class Diagnostics
                 dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, 420, 70));
                 dc.DrawText(new FormattedText("Rapat dimulai pukul 10.30\nBawa laporan 2026", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 15, Brushes.Black, 1), new Point(12, 12));
             }
-            var paper = new RenderTargetBitmap(840, 140, 192, 192, PixelFormats.Pbgra32);
+            var paper = Probe.Paper(420, 70, 2);
             paper.Render(page);
-            string words = Windows.ScreenText.IsMissing ? "tidak terpasang" : (await Windows.ScreenText.ReadAsync(Images.Pixels(paper), 840, 140)).ReplaceLineEndings("|");
+            string words = Platform.ScreenText.IsMissing ? "tidak terpasang" : (await Platform.ScreenText.ReadAsync(Images.Pixels(paper), 840, 140)).ReplaceLineEndings("|");
             Check("teks di gambar terbaca", words is "Rapat dimulai pukul 10.30|Bawa laporan 2026" or "tidak terpasang", words);
 
             bool Typing() { app.Passwords.Set(true); window.TickNow(); return window.Idle.Eyes is { IsVisible: true, IsShut: true } && window.Idle.Center.Visibility != Visibility.Visible; }
@@ -640,14 +628,13 @@ public static class Diagnostics
             {
                 var items = Descendants(settings.RowsPanel).ToList();
                 var box = items.OfType<ComboBox>().First();
-                var opener = (ToggleButton)box.Template.FindName("Opener", box);
+                var opener = Probe.Opener(box);
                 Check($"bidang klik pilihan, {app.Settings.Current.Theme}", opener.ActualWidth >= box.ActualWidth - 1 && opener.ActualHeight >= 30,
                     $"{opener.ActualWidth:F0} × {opener.ActualHeight:F0}");
                 var slider = items.OfType<Slider>().First(t => t.Minimum == 40 && t.Maximum == 100);
                 slider.Value = 100;
                 settings.UpdateLayout();
-                var track = (Track)slider.Template.FindName("PART_Track", slider);
-                Check($"isian penggeser, {app.Settings.Current.Theme}", track.DecreaseRepeatButton.ActualWidth > slider.ActualWidth * 0.8);
+                Check($"isian penggeser, {app.Settings.Current.Theme}", Probe.Filled(slider).ActualWidth > slider.ActualWidth * 0.8);
                 var offset = items.OfType<Slider>().Single(t => t.Minimum < 0 && t.Maximum == -t.Minimum || t.Minimum == 0 && t.Maximum == 0);
                 app.Settings.Update(s => s.NotchOffset = 20);
                 Check("geser notch memperbarui nilai posisi", offset.Value == Math.Min(20, offset.Maximum));
@@ -668,7 +655,7 @@ public static class Diagnostics
             Directory.CreateDirectory(notes);
             int restarts = 0;
             new ErrorLog(notes).Watch(Application.Current, () => restarts++);
-            _ = Application.Current.Dispatcher.BeginInvoke((Action)(() => throw new InvalidOperationException("galat contoh")));
+            Probe.Crash("galat contoh");
             await Task.Delay(300);
             Check("galat dicatat dan aplikasi tetap berjalan", ErrorLog.FileIn(notes) is { } log && File.ReadAllText(log).Contains("galat contoh") && restarts == 0);
             return lines;
@@ -796,7 +783,7 @@ public static class Diagnostics
             all.AddRange(all.Where(w => WidgetGrid.TakesColor(w.Kind) && w.Size != WidgetSize.Large).Select((w, i) => w with { Color = AppSettings.CardColors[1 + i % 6] }).ToList());
             for (int part = 0; part * 11 < all.Count; part++)
             {
-                var panel = new System.Windows.Controls.WrapPanel { Width = 1440, Margin = new Thickness(12), VerticalAlignment = VerticalAlignment.Top };
+                var panel = new WrapPanel { Width = 1440, Margin = new Thickness(12), VerticalAlignment = VerticalAlignment.Top };
                 foreach (var widget in all.Skip(part * 11).Take(11))
                 {
                     var (width, height) = WidgetGrid.Size(widget.Size);
@@ -804,8 +791,8 @@ public static class Diagnostics
                     card.Show(widget);
                     panel.Children.Add(card);
                 }
-                var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, Width = 1464, SizeToContent = SizeToContent.Height, Content = panel, ResizeMode = ResizeMode.NoResize, Background = new LinearGradientBrush(Color.FromRgb(0x6B, 0x84, 0xA3), Color.FromRgb(0x47, 0x5A, 0x78), 60) };
-                sheet.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "TextFont");
+                var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, Width = 1464, SizeToContent = SizeToContent.Height, Content = panel, ResizeMode = ResizeMode.NoResize, Background = Native.Line(Color.FromRgb(0x6B, 0x84, 0xA3), Color.FromRgb(0x47, 0x5A, 0x78), 60) };
+                sheet.SetResourceReference(Control.FontFamilyProperty, "TextFont");
                 sheet.Show();
                 await Task.Delay(900);
                 foreach (var card in panel.Children.OfType<Widgets.WidgetCard>()) card.View!.Refresh();
@@ -818,7 +805,7 @@ public static class Diagnostics
         async Task OverlayAsync(BitmapSource image)
         {
             // Hanya gambar contoh; layar pengguna tidak ditangkap.
-            Windows.ScreenRect? chosen = null;
+            Platform.ScreenRect? chosen = null;
             var overlay = new CaptureOverlay(image, new(-4000, 0, 1000, 625), [new(-3900, 100, 400, 300)], r => chosen = r) { ShowActivated = false };
             overlay.Show();
             await Task.Delay(300);
@@ -855,17 +842,15 @@ public static class Diagnostics
         {
             if (target is not SettingsWindow && !Wanted(name)) return;
             var dpi = VisualTreeHelper.GetDpi(target);
-            int width = (int)(target.ActualWidth * dpi.DpiScaleX), height = (int)(target.ActualHeight * dpi.DpiScaleY);
             // Latar pengganti: tampilan aslinya tembus pandang.
             var back = new DrawingVisual();
             using (var dc = back.RenderOpen())
             {
-                var color = target is SettingsWindow or IntroWindow ? (Windows.WindowsTheme.AppsUseLight() ? Color.FromRgb(0xF3, 0xF3, 0xF3) : Color.FromRgb(0x20, 0x20, 0x20)) : Color.FromRgb(0x5A, 0x82, 0xAA);
+                var color = target is SettingsWindow or IntroWindow ? (Platform.WindowsTheme.AppsUseLight() ? Color.FromRgb(0xF3, 0xF3, 0xF3) : Color.FromRgb(0x20, 0x20, 0x20)) : Color.FromRgb(0x5A, 0x82, 0xAA);
                 dc.DrawRectangle(behind ?? new SolidColorBrush(color), null, new Rect(0, 0, target.ActualWidth, target.ActualHeight));
             }
-            var image = new RenderTargetBitmap(width, height, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-            image.Render(back);
-            image.Render(target);
+            var image = Probe.Paper(target.ActualWidth, target.ActualHeight, dpi.DpiScaleX);
+            Probe.Stack(image, back, target);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(image));
             using var stream = File.Create(Path.Combine(folder, name + ".png"));
@@ -1044,17 +1029,17 @@ internal static class SampleData
         """;
 
     /// <summary>Gambar buatan pengganti kamera: benda jingga di atas meja.</summary>
-    public static Lekuk.Windows.CameraFrame Camera()
+    public static Lekuk.Platform.CameraFrame Camera()
     {
         const int width = 640, height = 426;
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0xCF, 0xD6, 0xDC), Color.FromRgb(0x8C, 0x96, 0xA0), 90), null, new Rect(0, 0, width, height));
+            dc.DrawRectangle(Native.Line(Color.FromRgb(0xCF, 0xD6, 0xDC), Color.FromRgb(0x8C, 0x96, 0xA0), 90), null, new Rect(0, 0, width, height));
             dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x7A, 0x5A, 0x40)), null, new Rect(0, 300, width, 126));
-            dc.DrawEllipse(new RadialGradientBrush(Color.FromRgb(0xFF, 0x9A, 0x2E), Color.FromRgb(0xD9, 0x68, 0x0C)), null, new Point(320, 220), 120, 116);
+            dc.DrawEllipse(Native.Glow([new(Color.FromRgb(0xFF, 0x9A, 0x2E), 0), new(Color.FromRgb(0xD9, 0x68, 0x0C), 1)]), null, new Point(320, 220), 120, 116);
         }
-        var image = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        var image = Probe.Paper(width, height, 1);
         image.Render(visual);
         return new(width, height, Images.Pixels(image));
     }
@@ -1067,12 +1052,12 @@ internal static class SampleData
         using (var dc = visual.RenderOpen())
         {
             var (top, low, sun, hill) = bright ? (Color.FromRgb(0x9F, 0xD8, 0xFF), Color.FromRgb(0xFF, 0xF1, 0xD6), Colors.White, Color.FromRgb(0x5F, 0xA8, 0x6E)) : (Color.FromRgb(0x2A, 0x1B, 0x5E), Color.FromRgb(0xE0, 0x5A, 0x8C), Color.FromRgb(0xFF, 0xB3, 0x5C), Color.FromRgb(0x1D, 0x24, 0x4A));
-            dc.DrawRectangle(new LinearGradientBrush(top, low, 90), null, new Rect(0, 0, width, height));
+            dc.DrawRectangle(Native.Line(top, low, 90), null, new Rect(0, 0, width, height));
             dc.DrawEllipse(new SolidColorBrush(sun), null, new Point(930, 210), 130, 130);
             dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x35, 0x9D, 0xE8)), null, new Point(470, 120), 150, 90);
             dc.DrawEllipse(new SolidColorBrush(hill), null, new Point(500, 1000), 900, 380);
         }
-        var image = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        var image = Probe.Paper(width, height, 1);
         image.Render(visual);
         image.Freeze();
         return image;
@@ -1172,10 +1157,10 @@ internal static class SampleData
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0xE8, 0x6A, 0x4A), Color.FromRgb(0x2D, 0x3A, 0x8C), 60), null, new Rect(0, 0, 300, 300));
+            dc.DrawRectangle(Native.Line(Color.FromRgb(0xE8, 0x6A, 0x4A), Color.FromRgb(0x2D, 0x3A, 0x8C), 60), null, new Rect(0, 0, 300, 300));
             dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0xF7, 0xD9, 0x8B)), null, new Point(190, 120), 62, 62);
         }
-        var image = new RenderTargetBitmap(300, 300, 96, 96, PixelFormats.Pbgra32);
+        var image = Probe.Paper(300, 300, 1);
         image.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(image));

@@ -1,6 +1,6 @@
 using System.Data.OleDb;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Mencari nama berkas lewat indeks Windows Search. Tidak ada isi berkas yang dibaca.</summary>
 public static class FileSearch

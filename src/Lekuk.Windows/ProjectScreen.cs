@@ -1,8 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-public enum ProjectMode { ThisOnly = 1, Duplicate = 2, Extend = 4, SecondOnly = 8 }
+namespace Lekuk.Platform;
 
 /// <summary>Pilihan tampilan yang sama dengan Win+P.</summary>
 public static class ProjectScreen

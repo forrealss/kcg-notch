@@ -6,7 +6,7 @@ using System.Windows.Media.Animation;
 namespace Lekuk.App.Ui;
 
 /// <summary>Kaset yang gulungannya berputar selama lagu berjalan.</summary>
-public sealed class CassetteView : FrameworkElement
+public sealed class CassetteView : DrawnElement
 {
     private static readonly DependencyProperty AngleProperty = DependencyProperty.Register(
         "Angle", typeof(double), typeof(CassetteView), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -31,13 +31,13 @@ public sealed class CassetteView : FrameworkElement
         double from = (double)GetValue(AngleProperty) % 360;
         if (!on || !SystemParameters.ClientAreaAnimation)
         {
-            BeginAnimation(AngleProperty, null);
+            this.BeginAnimation(AngleProperty, null);
             SetValue(AngleProperty, from);
             return;
         }
         var turn = new DoubleAnimation(from, from + 360, TimeSpan.FromSeconds(4)) { RepeatBehavior = RepeatBehavior.Forever };
         Timeline.SetDesiredFrameRate(turn, 30);
-        BeginAnimation(AngleProperty, turn);
+        this.BeginAnimation(AngleProperty, turn);
     }
 
     protected override void OnRender(DrawingContext dc)
@@ -46,7 +46,7 @@ public sealed class CassetteView : FrameworkElement
         dc.DrawRoundedRectangle(Shell, null, new Rect(0, 0, w, h), 9 * k, 9 * k);
         var paper = new Rect(9 * k, 8 * k, w - 18 * k, h - 26 * k);
         dc.DrawRoundedRectangle(Paper, null, paper, 4 * k, 4 * k);
-        dc.DrawRectangle(Theme.Accent, null, new Rect(paper.X, paper.Bottom - 12 * k, paper.Width, 6 * k));
+        dc.DrawRectangle(Ui.Theme.Accent, null, new Rect(paper.X, paper.Bottom - 12 * k, paper.Width, 6 * k));
 
         var text = new FormattedText(_label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 9.5 * k, Ink,

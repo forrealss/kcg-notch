@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Panel ikon tersembunyi milik Windows.</summary>
 public static class TrayPanel

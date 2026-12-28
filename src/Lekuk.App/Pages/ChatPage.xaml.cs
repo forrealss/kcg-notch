@@ -187,7 +187,7 @@ public partial class ChatPage : PageView
         var panel = new StackPanel { Margin = new Thickness(0, entry.Answer.Length > 0 ? 10 : 0, 0, 0) };
         var line = new DockPanel();
         var icon = Make.Glyph("\uE7BA", 14);
-        (icon.Foreground, icon.Margin, icon.VerticalAlignment) = (Theme.Orange, new Thickness(0, 3, 9, 0), VerticalAlignment.Top);
+        (icon.Foreground, icon.Margin, icon.VerticalAlignment) = (Ui.Theme.Orange, new Thickness(0, 3, 9, 0), VerticalAlignment.Top);
         line.Children.Add(icon);
         line.Children.Add(new TextBlock { Text = ChatText.Explain(entry.Error, provider.Name, entry.Model), FontSize = 14, LineHeight = 20, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(line);

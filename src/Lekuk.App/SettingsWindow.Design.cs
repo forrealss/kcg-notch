@@ -6,7 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -45,7 +45,7 @@ public partial class SettingsWindow
     // Permukaan pengaturan mengikuti terang/gelap Lekuk, tetapi selalu cukup pekat untuk dibaca.
     private void ApplyPalette()
     {
-        bool light = Theme.IsLight, contrast = SystemParameters.HighContrast;
+        bool light = Ui.Theme.IsLight, contrast = SystemParameters.HighContrast;
         string accent = _settings.Current.Accent;
         if (_palette == (light, accent, contrast)) return;
         _palette = (light, accent, contrast);
@@ -54,7 +54,7 @@ public partial class SettingsWindow
         Color Pick(string dark, string pale) => (Color)ColorConverter.ConvertFromString(light ? pale : dark);
         void Put(string key, Brush brush, Brush accessible)
         {
-            if (brush.CanFreeze) brush.Freeze();
+            brush.Freeze();
             Resources[key] = contrast ? accessible : brush;
         }
         void Solid(string key, string dark, string pale, Brush accessible) =>
@@ -79,22 +79,16 @@ public partial class SettingsWindow
         Solid("Wash", "#15FFFFFF", "#10091C38", SystemColors.ControlBrush);
         Color Tint(byte a) => Color.FromArgb(a, color.R, color.G, color.B);
         Put("SelectionEdge", new SolidColorBrush(Tint(light ? (byte)140 : (byte)84)), SystemColors.HighlightBrush);
-        Put("Selection", new LinearGradientBrush(Tint(65), Tint(27), 25), paper);
-        Put("Reflection", new RadialGradientBrush(Tint(light ? (byte)29 : (byte)30), Tint(0))
-        {
-            Center = new(0.84, -0.08), GradientOrigin = new(0.84, -0.08), RadiusX = 0.68, RadiusY = 0.5,
-        }, Brushes.Transparent);
+        Put("Selection", Native.Line(Tint(65), Tint(27), 25), paper);
+        Put("Reflection", Native.Glow(Tint(light ? (byte)29 : (byte)30), Tint(0), new Point(0.84, -0.08), 0.68, 0.5), Brushes.Transparent);
         Resources["ControlStrongStrokeColorDefaultBrush"] = Resources["Muted"];
         Resources["TextFillColorPrimaryBrush"] = Resources["Ink"];
         Resources["AccentFillColorDefaultBrush"] = Resources["AccentMark"];
-        Put("Rim", new LinearGradientBrush(Pick("#35FFFFFF", "#23162440"), Pick("#12FFFFFF", "#27162440"), 90), edge);
-        Put("Sheet", new LinearGradientBrush(Pick("#14FFFFFF", "#FCFFFFFF"), Pick("#0DFFFFFF", "#CFFFFFFF"), 80), paper);
-        Put("ButtonFill", new LinearGradientBrush(Pick("#20FFFFFF", "#FFFFFFFF"), Pick("#15FFFFFF", "#EBF2F4F9"), 90), SystemColors.ControlBrush);
-        Put("Desk", new LinearGradientBrush(Pick("#1D222B", "#E9EFF7"), Pick("#131418", "#F5F6F9"), 65), paper);
-        var sidebar = new LinearGradientBrush { StartPoint = new(0.1, 0), EndPoint = new(0.55, 1) };
-        sidebar.GradientStops.Add(new(Tint(light ? (byte)31 : (byte)38), 0));
-        sidebar.GradientStops.Add(new(Pick("#192E3543", "#75FFFFFF"), 0.45));
-        sidebar.GradientStops.Add(new(Pick("#463F4659", "#B7E5EAF3"), 1));
+        Put("Rim", Native.Line(Pick("#35FFFFFF", "#23162440"), Pick("#12FFFFFF", "#27162440"), 90), edge);
+        Put("Sheet", Native.Line(Pick("#14FFFFFF", "#FCFFFFFF"), Pick("#0DFFFFFF", "#CFFFFFFF"), 80), paper);
+        Put("ButtonFill", Native.Line(Pick("#20FFFFFF", "#FFFFFFFF"), Pick("#15FFFFFF", "#EBF2F4F9"), 90), SystemColors.ControlBrush);
+        Put("Desk", Native.Line(Pick("#1D222B", "#E9EFF7"), Pick("#131418", "#F5F6F9"), 65), paper);
+        var sidebar = Native.Line([new(Tint(light ? (byte)31 : (byte)38), 0), new(Pick("#192E3543", "#75FFFFFF"), 0.45), new(Pick("#463F4659", "#B7E5EAF3"), 1)], new Point(0.1, 0), new Point(0.55, 1));
         Put("Sidebar", sidebar, paper);
         if (contrast) Resources["Accent"] = SystemColors.HighlightBrush;
         else Resources.Remove("Accent");
@@ -119,7 +113,7 @@ public partial class SettingsWindow
     {
         var c = Rgb.Parse(color);
         var top = c.Mix(new(255, 255, 255), 0.23);
-        var brush = new LinearGradientBrush(Color.FromRgb(top.R, top.G, top.B), Color.FromRgb(c.R, c.G, c.B), 80);
+        var brush = Native.Line(Color.FromRgb(top.R, top.G, top.B), Color.FromRgb(c.R, c.G, c.B), 80);
         brush.Freeze();
         return new Border
         {
@@ -127,7 +121,7 @@ public partial class SettingsWindow
             Margin = new(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock
             {
-                Text = glyph, FontFamily = (FontFamily)Application.Current.Resources["Icons"],
+                Text = glyph, FontFamily = (FontFamily)Application.Current.FindResource("Icons"),
                 Foreground = Brushes.White, FontSize = size * 0.61, FontWeight = FontWeights.Normal,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             },
@@ -156,6 +150,7 @@ public partial class SettingsWindow
 
     private void Header(string text)
     {
+        if (Native.Skips(text)) return;
         string title = T(text);
         if (_into is not null) { _into.Children.Add(new TextBlock { Tag = title }); return; }
         bool first = _group is null;
@@ -178,6 +173,7 @@ public partial class SettingsWindow
 
     private void Note(string text)
     {
+        if (Native.Skips(text)) return;
         var hint = new TextBlock
         {
             Text = T(text), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 620,
@@ -187,7 +183,7 @@ public partial class SettingsWindow
         Rows.Children.Add(hint);
     }
 
-    private FrameworkElement Row(string label, UIElement editor, DependencyObject named, string? note = null, UIElement? leading = null)
+    private FrameworkElement Row(string label, UIElement editor, FrameworkElement named, string? note = null, UIElement? leading = null)
     {
         label = T(label);
         if (named != Rows) AutomationProperties.SetName(named, label);
@@ -216,11 +212,11 @@ public partial class SettingsWindow
         var scale = new ScaleTransform();
         slider.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, e) =>
         {
-            if (e.OriginalSource is not Thumb thumb || thumb.Template.FindName("Knob", thumb) is not UIElement knob) return;
+            if (e.OriginalSource is not Thumb thumb || Native.Part(thumb, "Knob") is not { } knob) return;
             knob.RenderTransform = scale;
             Motion.Press(scale, 1.24, 1.14);
-        }), true);
-        slider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => Motion.Release(scale)), true);
+        }), handledEventsToo: true);
+        slider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => Motion.Release(scale)), handledEventsToo: true);
     }
 
     private void AccentRow(string current)
@@ -231,7 +227,7 @@ public partial class SettingsWindow
         {
             var button = new RadioButton
             {
-                IsChecked = current == color, Style = (Style)FindResource("AccentChoice"),
+                IsChecked = current == color, Style = (Style)this.FindResource("AccentChoice"),
                 Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),
                 Margin = new(6, 0, 0, 0), ToolTip = T(name),
             };

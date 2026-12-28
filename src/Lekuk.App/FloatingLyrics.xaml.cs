@@ -9,7 +9,7 @@ using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Desk;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -50,9 +50,9 @@ public partial class FloatingLyrics : Window
         _app.Settings.Changed += Update;
         _app.ThemeChanged += Update;
         _app.FullscreenChanged += Update;
-        MouseEnter += (_, _) => ShowHeader();
-        MouseLeave += (_, _) => { ShowHeader(); Update(); };
-        MouseLeftButtonDown += (_, _) =>
+        this.MouseEnter += (_, _) => ShowHeader();
+        this.MouseLeave += (_, _) => { ShowHeader(); Update(); };
+        this.MouseLeftButtonDown += (_, _) =>
         {
             DragMove();
             _app.Settings.Update(s => (s.FloatingLyricsX, s.FloatingLyricsY) = (Left, Top));
@@ -83,7 +83,7 @@ public partial class FloatingLyrics : Window
         var media = _app.Media.Current;
         if (media is { IsPlaying: true } or null) _pausedAt = DateTime.MinValue;
         else if (_pausedAt == DateTime.MinValue) _pausedAt = DateTime.Now;
-        bool lingers = media is { IsPlaying: false } && IsVisible && (IsMouseOver || DateTime.Now - _pausedAt < Linger);
+        bool lingers = media is { IsPlaying: false } && IsVisible && (this.IsMouseOver || DateTime.Now - _pausedAt < Linger);
         if (!s.FloatingLyrics || _app.IsFullscreen || _app.Media.Lyrics is not { IsSynced: true } lyrics || media is null || !media.IsPlaying && !lingers)
         {
             Reveal(false);
@@ -115,18 +115,18 @@ public partial class FloatingLyrics : Window
     /// <summary>Ukuran, latar, dan warna hurufnya menurut pengaturan.</summary>
     private void Dress(AppSettings s)
     {
-        string look = $"{s.LyricsBack}|{s.LyricsInk}|{s.LyricsHeader}|{s.FloatingLyricsLocked}|{s.LyricsSize}|{s.LyricsLines}|{s.LyricsWidth}|{s.LyricsCentered}|{s.LyricsBlur}|{s.LyricsBackOpacity}|{s.Accent}|{Theme.IsLight}|{Theme.Tone.Top}|{_app.Media.CoverTone}|{_app.Media.Cover?.GetHashCode()}";
+        string look = $"{s.LyricsBack}|{s.LyricsInk}|{s.LyricsHeader}|{s.FloatingLyricsLocked}|{s.LyricsSize}|{s.LyricsLines}|{s.LyricsWidth}|{s.LyricsCentered}|{s.LyricsBlur}|{s.LyricsBackOpacity}|{s.Accent}|{Ui.Theme.IsLight}|{Ui.Theme.Tone.Top}|{_app.Media.CoverTone}|{_app.Media.Cover?.GetHashCode()}";
         if (look == _dressed) return;
         bool first = _dressed.Length == 0;
         _dressed = look;
 
-        bool solid = s.LyricsBack == LyricsBack.Solid, light = solid && Theme.IsLight;
-        var ground = solid ? Theme.Tone.Top : new Rgb(0x12, 0x13, 0x18);
+        bool solid = s.LyricsBack == LyricsBack.Solid, light = solid && Ui.Theme.IsLight;
+        var ground = solid ? Ui.Theme.Tone.Top : new Rgb(0x12, 0x13, 0x18);
         var ink = s.LyricsInk switch
         {
             LyricsInk.Accent => Clear(Rgb.Parse(s.Accent), ground, light),
             LyricsInk.Cover when _app.Media.CoverTone is { } cover => Clear(cover, ground, light),
-            _ => light ? Theme.Tone.Text : new Rgb(255, 255, 255),
+            _ => light ? Ui.Theme.Tone.Text : new Rgb(255, 255, 255),
         };
         int before = (s.LyricsLines - 1) / 2;
         Words.Dress(s.LyricsSize, before, s.LyricsLines - 1 - before, s.LyricsCentered, s.LyricsBlur, s.LyricsBack == LyricsBack.None, Color.FromRgb(ink.R, ink.G, ink.B));
@@ -136,10 +136,10 @@ public partial class FloatingLyrics : Window
         if (IsVisible && !first) Place(Left, Top);
         // Baris di tepi memudar, bukan terpotong.
         double tall = Words.Span, soft = Math.Min(26, s.LyricsSize * 0.8);
-        Words.OpacityMask = s.LyricsLines == 1 ? null : new LinearGradientBrush([new(Colors.Transparent, 0), new(Colors.Black, soft / tall), new(Colors.Black, 1 - soft / tall), new(Colors.Transparent, 1)], 90);
+        Words.OpacityMask = s.LyricsLines == 1 ? null : Native.Line([new(Colors.Transparent, 0), new(Colors.Black, soft / tall), new(Colors.Black, 1 - soft / tall), new(Colors.Transparent, 1)], 90);
 
         double strength = s.LyricsBackOpacity / 100.0;
-        Tint.BorderBrush = s.LyricsBack == LyricsBack.None ? null : light ? (Brush)FindResource("Track") : DarkRim;
+        Tint.BorderBrush = s.LyricsBack == LyricsBack.None ? null : light ? (Brush)this.FindResource("Track") : DarkRim;
         Plate.Show(s.LyricsBack == LyricsBack.Glass);
         Plate.Opacity = Math.Min(1, 0.25 + strength * 0.75);
         Tint.Background = s.LyricsBack switch
@@ -151,7 +151,7 @@ public partial class FloatingLyrics : Window
         if (s.LyricsBack == LyricsBack.Glass) _ = GlassAsync();
         Background = s.FloatingLyricsLocked ? Brushes.Transparent : Catch;
         Header.Background = s.LyricsBack == LyricsBack.None ? Pill : Brushes.Transparent;
-        Resources["Fg"] = light ? new SolidColorBrush(Color.FromRgb(Theme.Tone.Text.R, Theme.Tone.Text.G, Theme.Tone.Text.B)) : White;
+        Resources["Fg"] = light ? new SolidColorBrush(Color.FromRgb(Ui.Theme.Tone.Text.R, Ui.Theme.Tone.Text.G, Ui.Theme.Tone.Text.B)) : White;
         ShowHeader();
     }
 
@@ -185,7 +185,7 @@ public partial class FloatingLyrics : Window
     private void ShowHeader()
     {
         var s = _app.Settings.Current;
-        bool show = s.LyricsHeader == LyricsHeader.Always || s.LyricsHeader == LyricsHeader.Hover && !s.FloatingLyricsLocked && (IsMouseOver || Pointed);
+        bool show = s.LyricsHeader == LyricsHeader.Always || s.LyricsHeader == LyricsHeader.Hover && !s.FloatingLyricsLocked && (this.IsMouseOver || Pointed);
         Header.IsHitTestVisible = show;
         Controls.Show(!s.FloatingLyricsLocked);
         if (show == _headed) return;

@@ -1,10 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <param name="Target">Bisa langsung dijalankan lewat shell, juga untuk aplikasi Microsoft Store.</param>
-/// <param name="Path">Berkas program tujuan pintasannya; kosong untuk aplikasi Microsoft Store.</param>
-public sealed record InstalledApp(string Name, string Target, string Path = "");
+namespace Lekuk.Platform;
 
 /// <summary>Aplikasi yang sama dengan isi "Semua aplikasi" di Menu Mulai.</summary>
 public static class InstalledApps

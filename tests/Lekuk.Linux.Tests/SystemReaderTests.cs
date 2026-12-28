@@ -1,4 +1,4 @@
-using Lekuk.Linux;
+using Lekuk.Platform;
 
 namespace Lekuk.Linux.Tests;
 

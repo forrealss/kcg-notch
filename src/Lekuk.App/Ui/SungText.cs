@@ -10,7 +10,7 @@ namespace Lekuk.App.Ui;
 
 /// <summary>Baris lirik yang menyala bertahap selagi dinyanyikan, seperti karaoke.</summary>
 /// <remarks>Hurufnya digambar sekali; yang bergerak hanya kuasnya, jadi tidak ada tata letak yang dihitung ulang di tiap frame.</remarks>
-public sealed class SungText : FrameworkElement
+public sealed class SungText : DrawnElement
 {
     private const double Soft = 26, Unsung = 0.36;
 
@@ -151,7 +151,7 @@ public sealed class SungText : FrameworkElement
     {
         var bright = (Foreground as SolidColorBrush)?.Color ?? Colors.White;
         var dim = Color.FromArgb((byte)(bright.A * Unsung), bright.R, bright.G, bright.B);
-        return new(_reversed ? dim : bright, _reversed ? bright : dim, new Point(0, 0), new Point(Soft, 0)) { MappingMode = BrushMappingMode.Absolute, Transform = edge };
+        return Native.Line([new(_reversed ? dim : bright, 0), new(_reversed ? bright : dim, 1)], new Point(0, 0), new Point(Soft, 0), true, edge);
     }
 
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

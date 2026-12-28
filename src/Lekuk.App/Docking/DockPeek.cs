@@ -7,7 +7,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -87,7 +87,7 @@ public sealed class DockPeek : IDisposable
             Title = T("Dock"), WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, ShowActivated = false,
             UseLayoutRounding = true, WindowStartupLocation = WindowStartupLocation.Manual, Topmost = true, Content = _panel, Left = -20000, Top = 0,
         };
-        _view.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+        _view.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
         _view.SetResourceReference(Control.FontFamilyProperty, "TextFont");
         _hwnd = new WindowInteropHelper(_view).EnsureHandle();
         OverlayWindow.MakeOverlay(_hwnd);
@@ -215,7 +215,7 @@ public sealed class DockPeek : IDisposable
     private void Locate()
     {
         if (_shown is not { } at || _view is null) return;
-        _panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Native.Measure(_panel, new Size(double.PositiveInfinity, double.PositiveInfinity));
         var size = _panel.DesiredSize;
         (_view.Width, _view.Height) = (Math.Ceiling(size.Width), Math.Ceiling(size.Height));
         var (left, top) = at.Dock.Above(at.Tile, _view.Width, _view.Height, Side);

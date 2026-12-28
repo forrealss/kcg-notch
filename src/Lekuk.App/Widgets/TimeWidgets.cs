@@ -46,7 +46,7 @@ public sealed class OverviewWidget : WidgetView
         _date.Text = now.ToString(IsSmall ? "ddd, d MMM" : "dddd, d MMMM", Culture);
         _percent.Text = power.Percent is int p ? $"{p}%" : "–";
         _power.Text = power.Percent is null ? T("Tanpa baterai") : IsSmall ? T(power.PluggedIn ? "{0}% mengisi daya" : "Baterai {0}%", power.Percent) : power.PluggedIn ? T("mengisi") : T("baterai");
-        _ring.Set((power.Percent ?? 0) / 100.0, power is { Percent: <= 20, PluggedIn: false } ? Theme.Red : Paint("Accent"), Paint("Track"));
+        _ring.Set((power.Percent ?? 0) / 100.0, power is { Percent: <= 20, PluggedIn: false } ? Ui.Theme.Red : Paint("Accent"), Paint("Track"));
     }
 }
 

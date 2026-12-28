@@ -1,12 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <summary>Batas monitor dalam piksel fisik.</summary>
-public readonly record struct MonitorBounds(int Left, int Top, int Width, int Height, string Device);
-
-/// <summary>Bagian monitor di luar taskbar, dalam piksel fisik.</summary>
-public readonly record struct WorkArea(string Device, int Left, int Top, int Width, int Height, double Scale, bool IsPrimary);
+namespace Lekuk.Platform;
 
 public static class DisplayInfo
 {

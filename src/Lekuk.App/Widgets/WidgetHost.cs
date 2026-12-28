@@ -1,7 +1,7 @@
 using System.Windows.Threading;
 using Lekuk.Core;
 using Lekuk.Core.Widgets;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App.Widgets;

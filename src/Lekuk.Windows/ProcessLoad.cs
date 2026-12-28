@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Lekuk.Core;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Beban tiap proses dan tiap inti prosesor. Dibaca sekaligus dari Windows, jadi tidak perlu membuka proses satu per satu atau izin administrator.</summary>
 /// <remarks>Dipakai dari satu thread latar saja, dan hanya selama ada panel yang memperlihatkannya.</remarks>

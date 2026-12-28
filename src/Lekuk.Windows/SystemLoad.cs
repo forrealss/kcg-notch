@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Lekuk.Core;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 public sealed class SystemLoad
 {

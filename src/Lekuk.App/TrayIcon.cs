@@ -84,7 +84,7 @@ public sealed class TrayIcon : IDisposable
     // Taskbar terang butuh ikon gelap, dan sebaliknya.
     private void Paint()
     {
-        bool light = Lekuk.Windows.WindowsTheme.TaskbarIsLight();
+        bool light = Lekuk.Platform.WindowsTheme.TaskbarIsLight();
         if (light == _light) return;
         _light = light;
         var before = _image;
@@ -115,4 +115,10 @@ public sealed class TrayIcon : IDisposable
         _icon.Dispose();
         _image?.Dispose();
     }
+}
+
+/// <summary>Menu yang isinya bisa disegarkan tanpa muncul di layar, untuk pemeriksa tampilan.</summary>
+internal sealed class ProbeMenu : System.Windows.Forms.ContextMenuStrip
+{
+    public void Probe() => OnOpening(new System.ComponentModel.CancelEventArgs());
 }

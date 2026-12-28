@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Taskbar Windows: dibaca, disembunyikan, dan ditampilkan lagi.</summary>
 public static class Taskbar

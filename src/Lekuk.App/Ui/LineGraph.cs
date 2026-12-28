@@ -6,7 +6,7 @@ using Lekuk.Core;
 namespace Lekuk.App.Ui;
 
 /// <summary>Grafik satu menit terakhir dengan satu skala. Deret pertama memakai warna aksen, sisanya warna teks redup.</summary>
-public sealed class LineGraph : FrameworkElement
+public sealed class LineGraph : DrawnElement
 {
     private const double Dot = 3.5, Edge = 5;
     private readonly LoadHistory[] _series;
@@ -20,8 +20,8 @@ public sealed class LineGraph : FrameworkElement
     {
         (_low, _high, _series, Height) = (low, high, series, 62);
         this.Drawn();
-        MouseMove += (_, e) => Point((int)Math.Round((e.GetPosition(this).X - Edge) / Step));
-        MouseLeave += (_, _) => Point(null);
+        this.MouseMove += (_, e) => Point((int)Math.Round((e.GetPosition(this).X - Edge) / Step));
+        this.MouseLeave += (_, _) => Point(null);
     }
 
     /// <summary>Detik yang ditunjuk mouse, sebagai indeks riwayat; null bila mouse tidak di atasnya.</summary>
@@ -102,7 +102,7 @@ public sealed class LineGraph : FrameworkElement
 }
 
 /// <summary>Satu batang tegak untuk tiap inti prosesor.</summary>
-public sealed class CoreBars : FrameworkElement
+public sealed class CoreBars : DrawnElement
 {
     private const double Gap = 3;
     private double[] _loads = [];

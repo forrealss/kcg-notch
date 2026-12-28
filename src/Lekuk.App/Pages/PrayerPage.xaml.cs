@@ -68,11 +68,11 @@ public partial class PrayerPage : PageView
                 RingText.Text = remaining;
                 RingLeft.Text = left.TotalHours >= 1 ? $"{(int)left.TotalHours}:{left.Minutes:00}" : $"{left.Minutes:00}:{left.Seconds:00}";
                 var before = App.Prayer.Previous(now)?.At ?? next.At.AddHours(-6);
-                Ring.Set((now - before) / (next.At - before), Theme.Accent, Theme.Track);
+                Ring.Set((now - before) / (next.At - before), Ui.Theme.Accent, Ui.Theme.Track);
             }
         }
 
-        string key = $"{next?.Key}|{next?.At}|{now.Day}|{s.Accent}|{Theme.IsLight}";
+        string key = $"{next?.Key}|{next?.At}|{now.Day}|{s.Accent}|{Ui.Theme.IsLight}";
         if (key == _built) return;
         _built = key;
         Times.Children.Clear();

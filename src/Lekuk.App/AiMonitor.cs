@@ -50,7 +50,7 @@ public sealed class AiMonitor : IDisposable
 
     /// <returns>Lokasi cadangan, atau null bila sebelumnya belum ada file.</returns>
     public string? Connect() => Rewrite(json => ClaudeHooks.Install(json,
-        Path.Combine(Environment.SystemDirectory, "curl.exe"), _headerFile));
+        Ui.Native.Curl, _headerFile));
 
     public string? Disconnect() => Rewrite(ClaudeHooks.Remove);
 

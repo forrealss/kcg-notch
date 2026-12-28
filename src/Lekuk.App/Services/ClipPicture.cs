@@ -20,8 +20,7 @@ public static class ClipPicture
         int width = image.PixelWidth, height = image.PixelHeight;
         if (width <= 0 || height <= 0 || (long)width * height > MostPixels) return null;
         // Banyak aplikasi mengisi saluran transparannya dengan nol, sehingga gambarnya tampak kosong; di sini selalu dianggap penuh.
-        var pixels = new byte[width * height * 4];
-        new FormatConvertedBitmap(image, PixelFormats.Bgr32, null, 0).CopyPixels(pixels, width * 4, 0);
+        var pixels = Images.Solid(image);
         return await Painter.Run(() =>
         {
             for (int i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
@@ -29,7 +28,7 @@ public static class ClipPicture
             var full = Images.FromPixels(pixels, width, height);
             byte[] png = Encode(full);
             double scale = Math.Min(1, SmallWidth / (double)width);
-            return new ClipImage(png, scale < 1 ? Encode(new TransformedBitmap(full, new ScaleTransform(scale, Math.Max(scale, 1.0 / height)))) : png, width, height, hash);
+            return new ClipImage(png, scale < 1 ? Encode(Images.Scale(full, scale, Math.Max(scale, 1.0 / height))) : png, width, height, hash);
         });
     }
 

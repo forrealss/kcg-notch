@@ -6,7 +6,7 @@ using Windows.Storage.Streams;
 using Manager = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager;
 using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Mengikuti pemutar musik apa pun yang terdaftar di kontrol media Windows.</summary>
 public sealed class MediaWatcher : IMediaPlayer
