@@ -180,11 +180,12 @@ public sealed class App : Application
     {
         Core.Control.Hotkey.SearchKeys = "Ctrl+Alt+F";
         var services = new AppServices(folder);
-        if (services.Settings.IsNew) services.Settings.Update(s => {
-            HomeCountry.Apply(s, WindowsUser.Country());
-            s.ControlModules = [.. s.ControlModules.Where(m => m != Core.Control.ControlModule.Cast)];
-            s.BarRight = [.. s.BarRight.Where(i => i != Core.Docking.BarItem.Tray)];
-        });
+        if (services.Settings.IsNew) services.Settings.Update(s => HomeCountry.Apply(s, WindowsUser.Country()));
+        // Tidak ada di Linux, jadi dibuang juga dari pengaturan versi lama atau yang diimpor dari Windows.
+        const Core.Control.ControlModule cast = Core.Control.ControlModule.Cast;
+        const Core.Docking.BarItem tray = Core.Docking.BarItem.Tray;
+        if (services.Settings.Current is var now && (now.ControlModules.Contains(cast) || now.BarLeft.Contains(tray) || now.BarRight.Contains(tray)))
+            services.Settings.Update(s => (s.ControlModules, s.BarLeft, s.BarRight) = ([.. s.ControlModules.Where(m => m != cast)], [.. s.BarLeft.Where(i => i != tray)], [.. s.BarRight.Where(i => i != tray)]));
         L.Use(services.Settings.Current.Language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
         ApplyClock();
         services.Settings.Changed += ApplyClock; // bahasa baru berlaku setelah HanzDeck dimulai ulang, format jam langsung

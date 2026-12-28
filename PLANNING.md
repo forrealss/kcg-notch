@@ -57,7 +57,8 @@ Satu repo, satu nomor versi, dan satu kode tampilan. WPF tidak berjalan di Linux
 - Yang tidak bisa sama ditaruh di `Khusus`, dengan nama kelas yang sama seperti versi Windows-nya. Tulisan yang berbeda ada di `Khusus/Kata.json`, dan pengaturan yang tidak berlaku di `Khusus/Words.cs`.
 - Huruf dan ikon Segoe tidak boleh dibagikan, jadi Linux memakai huruf bebas berukuran sama. Ikon baru harus ditambahkan di `Huruf/buat.py`; tesnya gagal bila lupa.
 - Linux memakai X11. Di Wayland ia berjalan lewat XWayland, karena layer-shell belum ada di rilis Avalonia (PR #22945).
-- Jendelanya bertipe *dock* supaya tidak merebut fokus, dan area kliknya dibatasi ke bentuk notch lewat XFixes.
+- Jendela transparan bertipe *dock* supaya tidak merebut fokus. Di X11 seluruh kotaknya menangkap klik, jadi `Khusus/ClickArea.cs` menghitung bagian yang tergambar dan meneruskannya lewat XFixes.
+- Panel GNOME selalu di atas jendela biasa, jadi notch dan bar menempel di bawah panel itu (`DisplayInfo.TopOf`).
 - Data di `~/.local/share/hanzdeck`, hanya bisa dibaca pemiliknya. Pemasangan per pengguna, tanpa root.
 - Sampul lagu hanya dari berkas biasa, HTTPS, atau data gambar, paling besar 20 MB, karena alamatnya bisa berasal dari halaman web.
 - API key dan alamat kalender disimpan lewat Secret Service (GNOME Keyring atau KWallet), tidak pernah ke berkas biasa.
