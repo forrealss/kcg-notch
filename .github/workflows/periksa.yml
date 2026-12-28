@@ -46,7 +46,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb xauth openbox picom imagemagick x11-xserver-utils dbus dbus-x11 x11-utils xdotool libx11-6 libxfixes3 libxcursor1 libxi6 libxrandr2 libice6 libsm6 libfontconfig1 fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends xvfb xauth openbox picom imagemagick hsetroot dbus dbus-x11 x11-utils xdotool libx11-6 libxfixes3 libxcursor1 libxi6 libxrandr2 libice6 libsm6 libfontconfig1 fonts-dejavu-core
           mkdir paket && tar -xzf artifacts/linux/*.tar.gz -C paket --strip-components=1
           dbus-run-session -- xvfb-run -a -s "-screen 0 1920x1080x24" sh installer/linux/uji.sh "$PWD/paket/hanzdeck" "$PWD/gambar"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

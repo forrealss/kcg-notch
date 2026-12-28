@@ -8,10 +8,11 @@ namespace Lekuk.Linux;
 /// </summary>
 public sealed class ClickArea : IDisposable
 {
-    private const int ShapeInput = 2;
+    private const int ShapeBounding = 0, ShapeInput = 2;
     private readonly nuint _window;
     private nint _display;
-    private (int, int, int, int) _applied;
+    private (int, int, int, int, bool) _applied;
+    private bool _cut;
 
     private ClickArea(nint display, nuint window) => (_display, _window) = (display, window);
 
@@ -31,13 +32,16 @@ public sealed class ClickArea : IDisposable
     }
 
     /// <summary>Dalam piksel, dihitung dari sudut kiri atas jendela.</summary>
-    public void Set(int x, int y, int width, int height)
+    /// <param name="cut">Jendelanya ikut dipotong. Tanpa compositor tidak ada tembus pandang, jadi area kosongnya akan tampil sebagai kotak hitam.</param>
+    public void Set(int x, int y, int width, int height, bool cut = false)
     {
-        if (_display == 0 || _applied == (x, y, width, height)) return;
-        _applied = (x, y, width, height);
+        if (_display == 0 || _applied == (x, y, width, height, cut)) return;
+        _applied = (x, y, width, height, cut);
         var area = new XRectangle { X = (short)x, Y = (short)y, Width = (ushort)width, Height = (ushort)height };
         nuint region = XFixesCreateRegion(_display, in area, 1);
         XFixesSetWindowShapeRegion(_display, _window, ShapeInput, 0, 0, region);
+        if (cut || _cut) XFixesSetWindowShapeRegion(_display, _window, ShapeBounding, 0, 0, cut ? region : 0); // 0 mengembalikan bentuk utuhnya
+        _cut = cut;
         XFixesDestroyRegion(_display, region);
         _ = XFlush(_display);
     }

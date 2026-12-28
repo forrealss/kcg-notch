@@ -127,6 +127,13 @@ public sealed class NotchWindow : Window
         if (_settings.KeepOpen) { Controller.TogglePin(); UpdatePin(); }
     }
 
+    // Compositor bisa dinyalakan atau dimatikan selagi notch berjalan.
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ActualTransparencyLevelProperty && _area is not null) Shaped();
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         Screens.Changed -= OnScreensChanged;
@@ -261,6 +268,6 @@ public sealed class NotchWindow : Window
         _open.Opacity = Math.Clamp((p - 0.35) / 0.5, 0, 1);
         _clip.Rect = new Rect((NotchRules.PanelWidth - size.Width) / 2, 0, size.Width, size.Height);
         double pixels = _scale * RenderScaling, wide = size.Width + 2 * _shape.Shoulder;
-        _area?.Set((int)((CanvasWidth - wide) / 2 * pixels), 0, (int)Math.Ceiling(wide * pixels), (int)Math.Ceiling((_top + size.Height) * pixels));
+        _area?.Set((int)((CanvasWidth - wide) / 2 * pixels), 0, (int)Math.Ceiling(wide * pixels), (int)Math.Ceiling((_top + size.Height) * pixels), ActualTransparencyLevel != WindowTransparencyLevel.Transparent);
     }
 }

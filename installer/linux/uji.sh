@@ -1,6 +1,6 @@
 #!/bin/sh
 # Menjalankan paket yang sudah jadi di layar X11 tiruan, lalu memeriksa jendelanya.
-# Butuh: xvfb, openbox, picom, dbus, x11-utils, x11-xserver-utils, xdotool, imagemagick.
+# Butuh: xvfb, openbox, picom, dbus, x11-utils, hsetroot, xdotool, imagemagick.
 # Pakai: dbus-run-session -- xvfb-run -s "-screen 0 1920x1080x24" installer/linux/uji.sh <folder program> [folder gambar]
 set -eu
 program=$1/hanzdeck
@@ -9,10 +9,10 @@ mkdir -p "$gambar"
 LEKUK_DATA=$(mktemp -d)
 export LEKUK_DATA
 openbox & wm=$!
-picom --backend xrender & lapis=$! # tanpa ini jendela tembus pandang tampil hitam
-xsetroot -solid steelblue
+sleep 1
+hsetroot -solid '#4682B4'
 "$program" & app=$!
-trap 'kill $app $lapis $wm 2>/dev/null || true; rm -rf "$LEKUK_DATA"' EXIT
+trap 'kill $app ${lapis:-} $wm 2>/dev/null || true; rm -rf "$LEKUK_DATA"' EXIT
 
 jendela=
 for _ in $(seq 40); do
@@ -45,21 +45,29 @@ foto() { import -window root -crop 1000x320+460+0 +repage "$gambar/$1.png"; }
 gagal=0
 salah() { echo "GAGAL: $1" >&2; gagal=1; }
 
-foto tertutup
-[ "$(warna 700 100)" = "#4682B4" ] || salah "area di sekitar notch tidak tembus pandang: $(warna 700 100)"
-# Di sebelah notch tertutup, klik harus sampai ke jendela di bawahnya.
-xdotool mousemove 600 15; sleep 0.5
-if di_notch; then salah "area kosong masih menangkap mouse"; fi
-# Menunjuk notch membukanya, jadi tempat yang tadi kosong sekarang miliknya.
-xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 1.5
-di_notch || salah "notch tertutup tidak menangkap mouse"
-foto terbuka
-[ "$(warna 700 200)" = "#000000" ] || salah "notch tidak terbuka saat ditunjuk: $(warna 700 200)"
-xdotool mousemove 700 100; sleep 0.5
-di_notch || salah "notch yang terbuka tidak menangkap mouse"
-xdotool mousemove 960 700; sleep 1.5
-foto ditinggalkan
-[ "$(warna 700 200)" = "#4682B4" ] || salah "notch tidak menutup setelah ditinggalkan: $(warna 700 200)"
+# $1 menamai keadaannya, di gambar dan di pesan.
+periksa() {
+    xdotool mousemove 960 700; sleep 1
+    foto "$1-tertutup"
+    [ "$(warna 700 100)" = "#4682B4" ] || salah "$1: area di sekitar notch menutupi layar: $(warna 700 100)"
+    # Di sebelah notch tertutup, klik harus sampai ke jendela di bawahnya.
+    xdotool mousemove 600 15; sleep 0.5
+    if di_notch; then salah "$1: area kosong masih menangkap mouse"; fi
+    # Menunjuk notch membukanya, jadi tempat yang tadi kosong sekarang miliknya.
+    xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 1.5
+    di_notch || salah "$1: notch tertutup tidak menangkap mouse"
+    foto "$1-terbuka"
+    [ "$(warna 700 200)" = "#000000" ] || salah "$1: notch tidak terbuka saat ditunjuk: $(warna 700 200)"
+    xdotool mousemove 700 100; sleep 0.5
+    di_notch || salah "$1: notch yang terbuka tidak menangkap mouse"
+    xdotool mousemove 960 700; sleep 1.5
+    [ "$(warna 700 200)" = "#4682B4" ] || salah "$1: notch tidak menutup setelah ditinggalkan: $(warna 700 200)"
+}
+
+periksa tanpa-compositor
+picom --backend xrender & lapis=$!
+sleep 2
+periksa dengan-compositor
 
 LEKUK_DATA=$LEKUK_DATA timeout 10 "$program" # yang kedua harus langsung selesai
 kill -0 $app
