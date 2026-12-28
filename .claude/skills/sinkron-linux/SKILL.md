@@ -39,4 +39,5 @@ Status **Sama** hanya untuk fitur yang sudah dicoba di desktop Linux sungguhan. 
 
 1. Kerjakan langkah di atas sampai tidak ada perubahan yang belum tercatat.
 2. Ubah baris `Terakhir diperiksa untuk versi X.Y.Z` menjadi versi yang akan dirilis. `installer/rilis.ps1` menolak merilis bila angkanya berbeda. Jangan mengganti angkanya tanpa benar-benar memeriksa.
-3. Rilis Linux selalu dibuat sebagai prerelease dengan tag `linux-vX.Y.Z-beta.N`. Jangan pernah menjadikannya "Latest", karena versi Windows mencari pembaruan di sana.
+3. Rilis Linux dibuat GitHub sendiri begitu tag `linux-vX.Y.Z-beta.N` di-push, setelah semua pemeriksaan lulus (`.github/workflows/rilis-linux.yml`). Perbarui dulu `installer/linux/catatan-rilis.md`. Push tag hanya bila pengguna meminta rilis.
+4. Rilis Linux selalu prerelease. Jangan pernah menjadikannya "Latest", karena versi Windows mencari pembaruan di sana.
