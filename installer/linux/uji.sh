@@ -14,13 +14,19 @@ hsetroot -solid '#4682B4'
 "$program" & app=$!
 trap 'kill $app ${lapis:-} $wm 2>/dev/null || true; rm -rf "$LEKUK_DATA"' EXIT
 
-jendela=
-for _ in $(seq 40); do
-    kill -0 $app 2>/dev/null || { echo "HanzDeck berhenti sendiri." >&2; cat "$LEKUK_DATA/galat.txt" 2>/dev/null >&2 || true; exit 1; }
-    jendela=$(xdotool search --onlyvisible --name '^HanzDeck$' 2>/dev/null | head -n 1) && [ -n "$jendela" ] && break
-    sleep 0.5
-done
-[ -n "$jendela" ] || { echo "Jendela tidak muncul." >&2; exit 1; }
+cari() {
+    jendela=
+    for _ in $(seq 40); do
+        kill -0 $app 2>/dev/null || { echo "HanzDeck berhenti sendiri." >&2; cat "$LEKUK_DATA/galat.txt" 2>/dev/null >&2 || true; exit 1; }
+        jendela=$(xdotool search --onlyvisible --name '^HanzDeck$' 2>/dev/null | head -n 1) && [ -n "$jendela" ] && break
+        sleep 0.5
+    done
+    [ -n "$jendela" ] || { echo "Jendela tidak muncul." >&2; exit 1; }
+    sleep 1
+    # Pengelola jendela bisa membungkus jendelanya dengan bingkai sendiri; klik ke bingkai itu juga terhitung.
+    bingkai=$(xwininfo -id "$jendela" -tree | sed -n 's/.*Parent window id: \(0x[0-9a-f]*\).*/\1/p')
+}
+cari
 sleep 2
 
 info=$(xprop -id "$jendela" _NET_WM_WINDOW_TYPE _NET_WM_STATE WM_CLASS)
@@ -31,8 +37,6 @@ echo "$info" | grep -q _NET_WM_WINDOW_TYPE_DOCK
 echo "$info" | grep -q _NET_WM_STATE_ABOVE
 echo "$letak" | grep -Eq 'Absolute upper-left Y: +0$'
 
-# Pengelola jendela bisa membungkus jendelanya dengan bingkai sendiri; klik ke bingkai itu juga terhitung.
-bingkai=$(xwininfo -id "$jendela" -tree | sed -n 's/.*Parent window id: \(0x[0-9a-f]*\).*/\1/p')
 akar=$(xwininfo -root | sed -n 's/.*Window id: \(0x[0-9a-f]*\).*/\1/p')
 di_notch() {
     eval "$(xdotool getmouselocation --shell)"
@@ -57,6 +61,7 @@ periksa() {
     xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 1.5
     di_notch || salah "$1: notch tertutup tidak menangkap mouse"
     foto "$1-terbuka"
+    sudut=$(warna 558 243)
     [ "$(warna 700 200)" = "#000000" ] || salah "$1: notch tidak terbuka saat ditunjuk: $(warna 700 200)"
     xdotool mousemove 700 100; sleep 0.5
     di_notch || salah "$1: notch yang terbuka tidak menangkap mouse"
@@ -67,7 +72,15 @@ periksa() {
 periksa tanpa-compositor
 picom --backend xrender & lapis=$!
 sleep 2
+periksa compositor-menyusul
+[ "$sudut" = "#4682B4" ] || echo "CATATAN: sudutnya siku bila compositor dinyalakan belakangan: $sudut"
+
+# Yang biasa terjadi: compositor sudah ada sebelum HanzDeck dibuka.
+kill $app; wait $app 2>/dev/null || true
+"$program" & app=$!
+cari
 periksa dengan-compositor
+[ "$sudut" = "#4682B4" ] || salah "sudut notch tidak membulat: $sudut"
 
 LEKUK_DATA=$LEKUK_DATA timeout 10 "$program" # yang kedua harus langsung selesai
 kill -0 $app
