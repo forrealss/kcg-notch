@@ -46,10 +46,11 @@
   </ItemGroup>
   <Target Name="TranslateXaml" DependsOnTargets="ResolveProjectReferences" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun;GenerateAvaloniaResources;CoreCompile">
     <PropertyGroup>
-      <XamlOut>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)xaml\</XamlOut>
+      <!-- Garis miring biasa, karena alamatnya dipakai apa adanya oleh perintah di bawah, juga di Linux. -->
+      <XamlOut>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)xaml/</XamlOut>
       <XamlNames>@(SharedXaml->'%(RecursiveDir)%(Filename)%(Extension)')</XamlNames>
     </PropertyGroup>
-    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)..\Lekuk.Xaml\bin\$(Configuration)\net10.0\Lekuk.Xaml.dll&quot; &quot;$(MSBuildThisFileDirectory)..\Lekuk.App&quot; &quot;$(XamlOut.TrimEnd('\'))&quot; &quot;$(MSBuildThisFileDirectory)Gaya&quot; &quot;$(XamlNames)&quot;" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Lekuk.Xaml/bin/$(Configuration)/net10.0/Lekuk.Xaml.dll&quot; &quot;$(MSBuildThisFileDirectory)../Lekuk.App&quot; &quot;$(XamlOut)&quot; &quot;$(MSBuildThisFileDirectory)Gaya&quot; &quot;$(XamlNames)&quot;" />
     <ItemGroup>
       <AvaloniaXaml Include="@(SharedXaml->'$(XamlOut)%(RecursiveDir)%(Filename).axaml')" Link="%(RecursiveDir)%(Filename).axaml" />
       <Compile Include="$(XamlOut)Anggota.g.cs" />

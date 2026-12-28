@@ -158,6 +158,7 @@ public sealed class App : Application
         var services = new AppServices(folder);
         if (services.Settings.IsNew) services.Settings.Update(s => {
             HomeCountry.Apply(s, WindowsUser.Country());
+            s.ControlModules = [.. s.ControlModules.Where(m => m != Core.Control.ControlModule.Cast)];
             s.BarRight = [.. s.BarRight.Where(i => i != Core.Docking.BarItem.Tray)];
         });
         L.Use(services.Settings.Current.Language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);

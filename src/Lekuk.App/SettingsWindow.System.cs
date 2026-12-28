@@ -40,7 +40,7 @@ public partial class SettingsWindow
         VisibleList(x => x.ControlModules, ModuleName, (x, v) => x.ControlModules = v, 0);
         Action("Susunan bawaan", "Pulihkan", () =>
         {
-            _settings.Update(x => (x.ControlModules, x.ControlSize, x.ControlOpacity) = (Enum.GetValues<ControlModule>(), ControlSize.Medium, 100));
+            _settings.Update(x => (x.ControlModules, x.ControlSize, x.ControlOpacity) = ([.. Enum.GetValues<ControlModule>().Where(m => !Ui.Native.Skips(ModuleName(m)))], ControlSize.Medium, 100));
             Build();
         });
     }
@@ -60,7 +60,7 @@ public partial class SettingsWindow
         var shown = get(_settings.Current);
         int list = WatchList(get), row = 0;
         var sorter = Sorter(get, set, shown);
-        foreach (var id in shown.Concat(Enum.GetValues<TItem>().Except(shown)))
+        foreach (var id in shown.Concat(Enum.GetValues<TItem>().Except(shown).Where(i => !Ui.Native.Skips(name(i)))))
         {
             int index = Array.IndexOf(shown, id);
             var box = new SettingsSwitch { IsChecked = index >= 0, MinWidth = 0, Margin = new Thickness(12, 0, 0, 0), IsEnabled = index < 0 || shown.Length > least };

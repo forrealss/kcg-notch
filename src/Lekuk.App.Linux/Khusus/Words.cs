@@ -18,7 +18,7 @@ internal static class Words
         "Samakan dengan Menu Mulai Windows",
         "Pratinjau berkas", "Tekan Spasi di File Explorer atau desktop", "Tekan Spasi pada berkas yang dipilih untuk melihat isinya, dan tekan lagi untuk menutup. Panah berpindah ke berkas lain.",
         "Terpejam saat kata sandi diketik", "HanzDeck hanya menanyakan ke Windows apakah kolom yang dipakai kolom sandi. Isinya tidak pernah dibaca.",
-        "Pasang di semua layar");
+        "Pasang di semua layar", "Cast");
 
     internal static void Start() => L.Adapt = Adapt;
 
