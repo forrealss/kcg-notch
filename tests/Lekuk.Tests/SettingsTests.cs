@@ -59,7 +59,14 @@ public sealed class SettingsTests : IDisposable
     public async Task A_file_held_briefly_by_another_program_is_still_read_and_saved()
     {
         Assert.True(Store.TrySave(new() { ClosedHeight = 40 }));
-        async Task Hold(int ms) { using var held = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.None); await Task.Delay(ms); }
+        // Thread tersendiri: di komputer yang sibuk, kelanjutan sebuah Task bisa terlambat sampai kesabarannya habis.
+        Task Hold(int ms)
+        {
+            var held = new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+            var done = new TaskCompletionSource();
+            new Thread(() => { Thread.Sleep(ms); held.Dispose(); done.SetResult(); }) { IsBackground = true }.Start();
+            return done.Task;
+        }
         var reading = Hold(120);
         Assert.Equal(40, Store.Load().ClosedHeight);
         await reading;

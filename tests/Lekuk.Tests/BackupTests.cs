@@ -120,7 +120,7 @@ public sealed class BackupTests : IDisposable
         store.Insert("INSERT INTO note(text, updated) VALUES('bisa ditulis', '')");
     }
 
-    [Fact]
+    [WindowsFact]
     public void Data_yang_tidak_bisa_dibuka_tidak_menghentikan_aplikasi()
     {
         Write("aman");

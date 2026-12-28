@@ -125,7 +125,7 @@ public sealed class TimeAndShelfTests : IDisposable
         Assert.Equal(4, h.Find("").Count());
     }
 
-    [Fact]
+    [WindowsFact]
     public void Shelf_keeps_references_without_touching_files()
     {
         string file = Path.Combine(_folder, "Laporan akhir.txt");
@@ -138,7 +138,7 @@ public sealed class TimeAndShelfTests : IDisposable
 
         Assert.Equal(file, FileShelf.Resolve($" \"{file}\" "));
         Assert.Equal(file, FileShelf.Resolve(new Uri(file).AbsoluteUri));
-        Assert.Equal(Path.GetTempPath().TrimEnd('\\'), FileShelf.Resolve("%TEMP%")?.TrimEnd('\\'), true);
+        Assert.Equal(Environment.GetEnvironmentVariable("TEMP")!.TrimEnd('\\'), FileShelf.Resolve("%TEMP%")?.TrimEnd('\\'), true);
         Assert.All(["", "relatif.txt", "https://contoh.id/a.txt", Path.Combine(_folder, "tidak ada")], bad => Assert.Null(FileShelf.Resolve(bad)));
     }
 

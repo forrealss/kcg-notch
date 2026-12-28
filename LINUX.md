@@ -27,7 +27,7 @@ Status yang dipakai:
 | `NotchPage.Notes` | Belum |  |
 | `NotchPage.Calendar` | Belum |  |
 | `NotchPage.Water` | Belum |  |
-| `NotchPage.Shelf` | Belum |  |
+| `NotchPage.Shelf` | Belum | Di Linux huruf besar dan kecil membedakan nama berkas; `FileShelf` di Core masih menyamakannya. |
 | `NotchPage.Prayer` | Belum |  |
 | `NotchPage.Weather` | Belum |  |
 | `NotchPage.Reminders` | Belum |  |

@@ -47,7 +47,9 @@ public static class HomeCountry
         s.WeekStart = country != "ID" && Culture(country)?.DateTimeFormat.FirstDayOfWeek == DayOfWeek.Sunday ? DayOfWeek.Sunday : DayOfWeek.Monday;
     }
 
-    private static CultureInfo? Culture(string country) => CultureInfo.GetCultures(CultureTypes.SpecificCultures).FirstOrDefault(c => c.Name.EndsWith("-" + country, StringComparison.Ordinal));
+    // Bahasa utamanya lebih dulu. Yang pertama di daftar sistem berbeda di tiap komputer, dan bahasa kecil sering tidak punya simbol mata uang: "IDR", bukan "Rp".
+    private static CultureInfo? Culture(string country) => L.All.FirstOrDefault(l => l.Culture.EndsWith("-" + country, StringComparison.Ordinal)) is { } main ? CultureInfo.GetCultureInfo(main.Culture)
+        : CultureInfo.GetCultures(CultureTypes.SpecificCultures).FirstOrDefault(c => c.Name.EndsWith("-" + country, StringComparison.Ordinal));
 
     private static RegionInfo? Region(string country)
     {

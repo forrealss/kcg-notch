@@ -22,7 +22,7 @@ public static class NotchRules
 
     public static readonly string[] Browsers = ["chrome", "msedge", "firefox", "opera", "opera_gx", "brave", "vivaldi", "arc", "zen", "librewolf", "waterfox", "chromium", "thorium", "floorp", "iexplore", "duckduckgo"];
 
-    public static bool IsBrowser(string path) => Browsers.Contains(Path.GetFileNameWithoutExtension(path).ToLowerInvariant());
+    public static bool IsBrowser(string path) => Browsers.Contains(Path.GetFileNameWithoutExtension(path[(path.LastIndexOfAny(['\\', '/']) + 1)..]).ToLowerInvariant());
 
     public static ClosedLook Look(AppSettings s, NotchScene scene)
     {

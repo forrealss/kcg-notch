@@ -37,9 +37,13 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet test tests/Lekuk.Tests -c Release --nologo
+      # Langkah lain tetap jalan bila tesnya gagal, supaya semua masalah terlihat sekaligus.
       - run: dotnet test tests/Lekuk.Linux.Tests -c Release --nologo
+        if: ${{ !cancelled() }}
       - run: sh installer/linux/buat.sh
+        if: ${{ !cancelled() }}
       - name: Jalankan di layar tiruan
+        if: ${{ !cancelled() }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb xauth openbox dbus dbus-x11 x11-utils xdotool libx11-6 libxfixes3 libxcursor1 libxi6 libxrandr2 libice6 libsm6 libfontconfig1 fonts-dejavu-core
