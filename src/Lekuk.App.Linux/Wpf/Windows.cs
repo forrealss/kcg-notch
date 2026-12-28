@@ -352,7 +352,8 @@ namespace Microsoft.Win32
         }
         public static event SessionSwitchEventHandler? SessionSwitch { add { } remove { } }
         public static event PowerModeChangedEventHandler? PowerModeChanged { add { } remove { } }
-        public static event EventHandler? DisplaySettingsChanged { add { } remove { } }
+        public static event EventHandler? DisplaySettingsChanged;
+        internal static void DisplayChanged() => DisplaySettingsChanged?.Invoke(typeof(SystemEvents), EventArgs.Empty);
     }
 
     public abstract class FileDialog

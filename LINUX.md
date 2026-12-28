@@ -84,7 +84,7 @@ Status yang dipakai:
 
 | Fitur | Linux | Catatan |
 | --- | --- | --- |
-| Bentuk, tema, dan animasi notch | Sebagian | Tanpa compositor sudutnya siku. Lulus di Ubuntu dengan layar tiruan. Belum dicoba di desktop asli. |
+| Bentuk, tema, dan animasi notch | Sebagian | Bila desktopnya punya panel di tepi atas, seperti GNOME, notch menempel tepat di bawah panel itu. Tanpa compositor sudutnya siku. Lulus di Ubuntu dengan layar tiruan. Belum dicoba di desktop asli. |
 | Buka dengan ditunjuk atau diklik, dan sematan | Sebagian | Lulus di Ubuntu dengan layar tiruan. Belum dicoba di desktop asli. |
 | Slot di notch tertutup dan cincin status | Sebagian | Belum dicoba di desktop asli. |
 | Notch tipis, minimal, dan sembunyi saat layar penuh | Sebagian | Di Wayland, layar penuh aplikasi Wayland tidak terbaca. Belum dicoba di desktop asli. |

@@ -87,6 +87,20 @@ if kill -0 $app 2>/dev/null; then salah "HanzDeck tidak menutup"; fi
 rm -f "$LEKUK_DATA/pengaturan.json"
 AVALONIA_GLOBAL_SCALE_FACTOR=1.5 "$program" --mulai & app=$!
 sleep 9; hidup "skala 150%"
+# Panel desktop di tepi atas, seperti di GNOME: notch turun ke bawahnya, lalu naik lagi saat panelnya hilang.
+letak_notch() {
+    for satu in $(xdotool search --onlyvisible --name '^HanzDeck$'); do
+        if xprop -id "$satu" _NET_WM_WINDOW_TYPE | grep -q _DOCK; then xwininfo -id "$satu" | sed -n 's/.*Absolute upper-left Y: *//p'; fi
+    done
+}
+terminal=$(xdotool search --name '^Terminal Uji$' | head -n 1)
+xprop -id "$terminal" -f _NET_WM_STRUT_PARTIAL 32c -set _NET_WM_STRUT_PARTIAL '0, 0, 30, 0, 0, 0, 0, 0, 0, 1919, 0, 0'
+sleep 2
+[ "$(letak_notch)" = 30 ] || salah "notch tidak turun ke bawah panel desktop: $(letak_notch)"
+foto lengkap-panel
+xprop -id "$terminal" -remove _NET_WM_STRUT_PARTIAL
+sleep 2
+[ "$(letak_notch)" = 0 ] || salah "notch tidak naik lagi setelah panelnya hilang: $(letak_notch)"
 xdotool mousemove 960 900; sleep 1.5
 foto lengkap-skala-tertutup
 xdotool mousemove 960 12; sleep 0.2; xdotool mousemove 962 14; sleep 2

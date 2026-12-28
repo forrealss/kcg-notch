@@ -8,7 +8,7 @@ namespace Lekuk.Platform;
 /// </summary>
 public static class Messages
 {
-    private const int PropertyNotify = 28, KeyPress = 2, GenericEvent = 35, RawKeyPress = 13, RawKeyRelease = 14;
+    private const int PropertyNotify = 28, ConfigureNotify = 22, KeyPress = 2, GenericEvent = 35, RawKeyPress = 13, RawKeyRelease = 14;
     private static readonly Dictionary<(int Code, uint Mask), (nint Window, int Id)> Keys = [];
     private static nint _display;
     private static nuint _root;
@@ -21,6 +21,9 @@ public static class Messages
 
     /// <summary>Jendela aktif berganti.</summary>
     internal static event Action<nint>? ActiveChanged;
+
+    /// <summary>Resolusi, susunan monitor, atau ruang yang dipesan panel desktop berubah. Dipanggil dari thread latar.</summary>
+    public static event Action? LayoutChanged;
 
     /// <summary>Nomor buatan untuk penerima pesan yang tidak punya jendela di layar.</summary>
     public static nint NewReceiver() => (nint)Interlocked.Decrement(ref _next);
@@ -38,7 +41,7 @@ public static class Messages
             _display = X11.Open();
             if (_display == 0) return false;
             _root = X11.XDefaultRootWindow(_display);
-            _ = X11.XSelectInput(_display, _root, 1 << 22); // perubahan properti
+            _ = X11.XSelectInput(_display, _root, 1 << 22 | 1 << 17); // perubahan properti dan ukuran layar
             try
             {
                 if (X11.XFixesQueryExtension(_display, out int first, out _) != 0) _clipboardEvent = first;
@@ -53,7 +56,8 @@ public static class Messages
 
     private static unsafe void Loop()
     {
-        nuint active = X11.Atom("_NET_ACTIVE_WINDOW"), list = X11.Atom("_NET_CLIENT_LIST"), desktop = X11.Atom("_NET_CURRENT_DESKTOP");
+        nuint active = X11.Atom("_NET_ACTIVE_WINDOW"), list = X11.Atom("_NET_CLIENT_LIST"), desktop = X11.Atom("_NET_CURRENT_DESKTOP"), area = X11.Atom("_NET_WORKAREA");
+        nint[] space = X11.Longs(X11.Root, "_NET_WORKAREA");
         long* e = stackalloc long[32];
         nint last = 0;
         while (true)
@@ -72,8 +76,17 @@ public static class Messages
                     ActiveChanged?.Invoke(now);
                     if (_shellWindow != 0) Post(_shellWindow, ShellEvents.Message, ShellEvents.Activated, now);
                 }
+                else if (atom == area)
+                {
+                    // Sebagian pengelola jendela menulis ulang nilai yang sama.
+                    nint[] now = X11.Longs(X11.Root, "_NET_WORKAREA");
+                    if (now.AsSpan().SequenceEqual(space)) continue;
+                    space = now;
+                    LayoutChanged?.Invoke();
+                }
                 else if ((atom == list || atom == desktop) && _shellWindow != 0) Post(_shellWindow, ShellEvents.Message, ShellEvents.Created);
             }
+            else if (type == ConfigureNotify) LayoutChanged?.Invoke();
             else if (type == KeyPress)
             {
                 // XKeyEvent: … state dan keycode ada di dua int setelah koordinat.

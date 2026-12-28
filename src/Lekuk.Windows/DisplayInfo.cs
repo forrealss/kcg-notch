@@ -41,6 +41,9 @@ public static class DisplayInfo
     public static double ScaleOf(MonitorBounds monitor) =>
         GetDpiForMonitor(MonitorFromPoint(new POINT { X = monitor.Left + 1, Y = monitor.Top + 1 }, 2), 0, out uint dpi, out _) == 0 ? dpi / 96.0 : 1;
 
+    /// <summary>Tepi teratas yang boleh dipakai notch dan bar. Di Windows selalu tepi monitornya.</summary>
+    public static int TopOf(MonitorBounds monitor) => monitor.Top;
+
     public static int RefreshRate(string device)
     {
         var mode = new DEVMODE { dmSize = (ushort)Marshal.SizeOf<DEVMODE>() };

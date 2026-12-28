@@ -370,10 +370,15 @@ public static class DisplayInfo
     public static IReadOnlyList<WorkArea> WorkAreas()
     {
         var whole = X11.Longs(X11.Root, "_NET_WORKAREA") is { Length: >= 4 } w ? w : null;
+        // GNOME juga menyebutkannya per monitor.
+        nint[] each = X11.Longs(X11.Root, "_GTK_WORKAREAS_D" + X11.Longs(X11.Root, "_NET_CURRENT_DESKTOP").FirstOrDefault());
         return [.. Read().Select(m =>
         {
             var p = m.Place;
             int left = p.Left, top = p.Top, right = p.Left + p.Width, bottom = p.Top + p.Height;
+            for (int i = 0; i + 3 < each.Length; i += 4)
+                if (each[i] >= p.Left && each[i + 1] >= p.Top && each[i] + each[i + 2] <= right && each[i + 1] + each[i + 3] <= bottom)
+                    return new WorkArea(p.Device, (int)each[i], (int)each[i + 1], (int)each[i + 2], (int)each[i + 3], ScaleOf(p), m.Primary);
             // Satu area untuk semua monitor; hanya tepi yang bersinggungan yang berlaku untuk monitor ini.
             if (whole is not null) (left, top, right, bottom) = (Math.Max(left, (int)whole[0]), Math.Max(top, (int)whole[1]), Math.Min(right, (int)(whole[0] + whole[2])), Math.Min(bottom, (int)(whole[1] + whole[3])));
             if (right - left < p.Width / 2 || bottom - top < p.Height / 2) (left, top, right, bottom) = (p.Left, p.Top, p.Left + p.Width, p.Top + p.Height);
@@ -382,6 +387,31 @@ public static class DisplayInfo
     }
 
     public static double ScaleOf(MonitorBounds monitor) => Scale(monitor);
+
+    private static readonly Dictionary<string, int> Panels = [];
+    private static readonly Dictionary<string, long> Held = [];
+
+    /// <summary>Bar milik HanzDeck sendiri ikut mengurangi ruang yang dilaporkan desktop, jadi selama itu tinggi panelnya memakai yang terakhir diketahui.</summary>
+    internal static void Hold(string device, bool on) { lock (Panels) Held[device] = on ? long.MaxValue : Environment.TickCount64 + 1500; }
+
+    /// <summary>
+    /// Tepi teratas yang boleh dipakai notch dan bar: tepat di bawah panel desktop bila ada di atas, seperti di GNOME.
+    /// Panel GNOME selalu digambar di atas jendela biasa, jadi notch di tepi layar akan tertutup.
+    /// </summary>
+    public static int TopOf(MonitorBounds monitor)
+    {
+        lock (Panels)
+        {
+            if (Held.GetValueOrDefault(monitor.Device) <= Environment.TickCount64)
+            {
+                int panel = WorkAreas().FirstOrDefault(w => w.Device == monitor.Device) is { Width: > 0 } area ? area.Top - monitor.Top : 0;
+                Panels[monitor.Device] = panel > 0 && panel <= monitor.Height / 8 ? panel : 0;
+            }
+            return monitor.Top + Panels.GetValueOrDefault(monitor.Device);
+        }
+    }
+
+    public static void Forget() => _read = null;
 
     public static int RefreshRate(string device)
     {
@@ -425,22 +455,26 @@ public sealed class AppBar(nint hwnd)
     public static readonly int Message = 0xC002;
     public static readonly int ExplorerStarted = 0xC003;
     private bool _held;
+    private string? _device;
 
     public ScreenRect Reserve(bool top, MonitorBounds monitor, int thickness, bool again = false)
     {
         _held = true;
+        int shift = top ? DisplayInfo.TopOf(monitor) - monitor.Top : 0;
+        if (top) DisplayInfo.Hold(_device = monitor.Device, true);
         int height = X11.Attributes(X11.Root, out var root) ? root.Height : monitor.Top + monitor.Height;
         // Ukurannya dihitung dari tepi seluruh layar, bukan dari monitornya.
-        int from = top ? monitor.Top + thickness : height - (monitor.Top + monitor.Height) + thickness;
+        int from = top ? monitor.Top + shift + thickness : height - (monitor.Top + monitor.Height) + thickness;
         int start = monitor.Left, end = monitor.Left + monitor.Width - 1;
         OverlayWindow.Reserve(hwnd, 0, 0, top ? from : 0, top ? 0 : from, 0, 0, 0, 0, top ? start : 0, top ? end : 0, top ? 0 : start, top ? 0 : end);
-        return new(monitor.Left, top ? monitor.Top : monitor.Top + monitor.Height - thickness, monitor.Width, thickness);
+        return new(monitor.Left, top ? monitor.Top + shift : monitor.Top + monitor.Height - thickness, monitor.Width, thickness);
     }
 
     public void Forget() => _held = false;
     public void Release()
     {
         if (_held) OverlayWindow.Reserve(hwnd, new nint[12]);
+        if (_held && _device is not null) DisplayInfo.Hold(_device, false);
         _held = false;
     }
 }

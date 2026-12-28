@@ -34,6 +34,8 @@ Semuanya opsional. Tanpa program ini, HanzDeck tetap jalan dan hanya fitur itu y
 
 ## Yang memang berbeda dari Windows
 
+- Di GNOME dan desktop lain yang panelnya di atas, notch menempel tepat di bawah panel itu, bukan di tepi layar
+- Pencarian dibuka dengan Ctrl+Alt+F, karena Alt+Spasi sudah dipakai desktopnya
 - Panel atau taskbar bawaan desktop tidak bisa disembunyikan, dan menu aplikasi lain tidak tampil di bar atas
 - Di Wayland, pintasan global, daftar jendela, dan Dock hanya melihat aplikasi X11. Paling lengkap di sesi X11
 - Ikon tray di GNOME butuh ekstensi AppIndicator, yang sudah ada di Ubuntu
@@ -42,7 +44,7 @@ Daftar lengkapnya di [LINUX.md](https://github.com/hanzhighmekaniq/Lekuk/blob/@T
 
 ## Tolong dicoba
 
-1. Notch menempel di tepi atas, tetap di depan jendela lain, dan tidak merebut fokus saat mengetik
+1. Notch menempel di tepi atas atau tepat di bawah panel desktop, tetap di depan jendela lain, dan tidak merebut fokus saat mengetik
 2. Area kosong di kiri dan kanan notch tetap bisa diklik
 3. Lagu di pemutar yang biasa dipakai: judul, sampul, jeda, lirik
 4. Volume, kecerahan, Wi-Fi, dan Bluetooth di Pusat Kontrol

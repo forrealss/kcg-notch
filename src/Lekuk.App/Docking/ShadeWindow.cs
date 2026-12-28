@@ -175,7 +175,7 @@ public sealed class ShadeWindow : Window
         {
             double screen = _monitor.Width / dpi;
             double left = Math.Clamp((_anchor ?? screen) - Width / 2, 0, Math.Max(0, screen - Width));
-            OverlayWindow.Move(_hwnd, _monitor.Left + (int)Math.Round(left * dpi), _monitor.Top + (int)Math.Round(_top * dpi));
+            OverlayWindow.Move(_hwnd, _monitor.Left + (int)Math.Round(left * dpi), DisplayInfo.TopOf(_monitor) + (int)Math.Round(_top * dpi));
         }
     }
 

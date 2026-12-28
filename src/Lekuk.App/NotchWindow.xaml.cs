@@ -305,7 +305,7 @@ public partial class NotchWindow : Window
         // Skala layarnya, bukan skala jendela: saat pindah layar, jendelanya baru menyesuaikan sesudah dipindahkan.
         double dpi = IsOffscreen ? 1 : DisplayInfo.ScaleOf(_monitor), offset = NotchRules.Offset(_offset, _monitor.Width / dpi, _scale);
         int x = IsOffscreen ? -20000 : _monitor.Left + (int)Math.Round((_monitor.Width - Width * dpi) / 2 + offset * dpi);
-        OverlayWindow.MoveTopmost(_hwnd, x, _monitor.Top);
+        OverlayWindow.MoveTopmost(_hwnd, x, DisplayInfo.TopOf(_monitor));
         if (_app.Settings.Current.Backdrop == NotchBackdrop.Glass) UpdateBack();
     }
 

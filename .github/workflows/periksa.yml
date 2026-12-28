@@ -107,7 +107,7 @@ jobs:
           for nama in Firefox Spotify Steam Editor Calculator Files Terminal Gimp Mail Maps; do
             printf '[Desktop Entry]\nType=Application\nName=%s\nExec=contoh-%s\nIcon=hanzdeck\n' "$nama" "$nama" > "aplikasi/applications/$nama.desktop"
           done
-          export XDG_DATA_HOME="$PWD/aplikasi"
+          export XDG_DATA_HOME="$PWD/aplikasi" XDG_DATA_DIRS="$PWD/tidak-ada" # tanpa aplikasi bawaan runner
           hasil=0
           for bagian in periksa dock-periksa hal-0,hal-1 atur dock-panel,dock-kaca,dock-menu,dock-mulai widget,pesan,kenalan; do
             folder=gambar/$(echo "$bagian" | tr , +); mkdir -p "$folder"

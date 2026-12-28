@@ -94,7 +94,12 @@ public sealed class App : Application
         Dictionary<(int, int), double> known = [];
         void Read() => known = screens.All.DistinctBy(s => s.Bounds.Position).ToDictionary(s => (s.Bounds.X, s.Bounds.Y), s => s.Scaling);
         Read();
-        screens.Changed += (_, _) => Read();
+        // Perubahannya datang beruntun, jadi ditunggu sampai tenang.
+        var calm = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+        calm.Tick += (_, _) => { calm.Stop(); DisplayInfo.Forget(); Read(); Microsoft.Win32.SystemEvents.DisplayChanged(); };
+        void Restart() { calm.Stop(); calm.Start(); }
+        screens.Changed += (_, _) => Restart();
+        Messages.LayoutChanged += () => Dispatcher.UIThread.Post(Restart);
         DisplayInfo.Scale = m => known.TryGetValue((m.Left, m.Top), out double scale) && scale > 0 ? scale : known.Values.FirstOrDefault(1);
     }
 

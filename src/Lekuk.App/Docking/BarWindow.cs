@@ -135,7 +135,7 @@ public sealed class BarWindow : Window
         bool hold = _left.Current?.IsOpen == true || _right.Current?.IsOpen == true ||
             Owns?.HasPanelOn(Device) == true || _app.StartOnTop() == Device || (_shared && _app.KeepTopBar()) || (_hover.Revealed && TrayPanel.IsOpen);
         bool hide = (Settings.BarAutoHide || _maximized) && !_hover.Update(Environment.TickCount64,
-            sameScreen ? (cursor.Y - _monitor.Top) / _dpi : -1, Settings.BarHeight, hold);
+            sameScreen ? Math.Max(0, cursor.Y - DisplayInfo.TopOf(_monitor)) / _dpi : -1, Settings.BarHeight, hold);
         if (_shared) _app.HideIdleNotch(hide && Settings.BarAutoHide);
         double y = hide ? -Settings.BarHeight - 1 : 0;
         if (hide == _hide && y == _destination) return;
@@ -148,7 +148,7 @@ public sealed class BarWindow : Window
     {
         if (_hwnd == 0) return;
         if (Fixed is { } at) { OverlayWindow.Move(_hwnd, at.X, at.Y); return; }
-        int top = _monitor.Top;
+        int top = DisplayInfo.TopOf(_monitor);
         // Bila boleh menghilang, jendela maksimal harus bisa memakai tempatnya.
         if (Settings.BarAutoHide || Settings.BarHideMaximized) _bar!.Release();
         else top = _bar!.Reserve(true, _monitor, (int)Math.Round(Settings.BarHeight * _dpi), again).Top;
