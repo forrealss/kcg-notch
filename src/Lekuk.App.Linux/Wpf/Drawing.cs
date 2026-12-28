@@ -9,22 +9,33 @@ namespace System.Windows.Media
     /// <summary>Menggambar dengan urutan dan nama WPF, termasuk Push dan Pop.</summary>
     public sealed class DrawingContext(Raw.DrawingContext raw) : IDisposable
     {
-        private readonly Stack<IDisposable> _pushed = [];
+        private readonly Stack<(IDisposable Undo, Matrix At, Rect? Clip)> _pushed = [];
+        private Matrix _at = Matrix.Identity;
+        private Rect? _clip;
         public Raw.DrawingContext Raw => raw;
         internal IDisposable? Owner { get; init; }
+        /// <summary>Mencatat letak semua yang digambar, bila diminta.</summary>
+        internal List<(IBrush? Fill, IBrush? Line, Rect Area)>? Painted { get; init; }
+        private void Mark(IBrush? fill, IPen? pen, Rect area)
+        {
+            if (Painted is null) return;
+            area = area.Inflate((pen?.Thickness ?? 0) / 2).TransformToAABB(_at);
+            Painted.Add((fill, pen?.Brush, _clip is { } clip ? area.Intersect(clip) : area));
+        }
+        private void Push(IDisposable undo) => _pushed.Push((undo, _at, _clip));
 
-        public void DrawRectangle(IBrush? fill, IPen? pen, Rect area) => raw.DrawRectangle(fill, pen, area);
-        public void DrawRoundedRectangle(IBrush? fill, IPen? pen, Rect area, double rx, double ry) => raw.DrawRectangle(fill, pen, area, Math.Max(0, Math.Min(rx, area.Width / 2)), Math.Max(0, Math.Min(ry, area.Height / 2)));
-        public void DrawEllipse(IBrush? fill, IPen? pen, Point center, double rx, double ry) { if (rx > 0 && ry > 0) raw.DrawEllipse(fill, pen, center, rx, ry); }
-        public void DrawLine(IPen pen, Point from, Point to) => raw.DrawLine(pen, from, to);
-        public void DrawGeometry(IBrush? fill, IPen? pen, Geometry shape) => raw.DrawGeometry(fill, pen, shape);
-        public void DrawText(Raw.FormattedText text, Point at) => raw.DrawText(text, at);
-        public void DrawImage(IImage? image, Rect area) { if (image is not null) raw.DrawImage(image, new Rect(image.Size), area); }
-        public void PushOpacity(double opacity) => _pushed.Push(raw.PushOpacity(opacity));
-        public void PushClip(Geometry shape) => _pushed.Push(raw.PushGeometryClip(shape));
-        public void PushTransform(Transform transform) => _pushed.Push(raw.PushTransform(transform.Value));
-        public void PushOpacityMask(IBrush mask, Rect area) => _pushed.Push(raw.PushOpacityMask(mask, area));
-        public void Pop() => _pushed.Pop().Dispose();
+        public void DrawRectangle(IBrush? fill, IPen? pen, Rect area) { Mark(fill, pen, area); raw.DrawRectangle(fill, pen, area); }
+        public void DrawRoundedRectangle(IBrush? fill, IPen? pen, Rect area, double rx, double ry) { Mark(fill, pen, area); raw.DrawRectangle(fill, pen, area, Math.Max(0, Math.Min(rx, area.Width / 2)), Math.Max(0, Math.Min(ry, area.Height / 2))); }
+        public void DrawEllipse(IBrush? fill, IPen? pen, Point center, double rx, double ry) { if (rx <= 0 || ry <= 0) return; Mark(fill, pen, new(center.X - rx, center.Y - ry, rx * 2, ry * 2)); raw.DrawEllipse(fill, pen, center, rx, ry); }
+        public void DrawLine(IPen pen, Point from, Point to) { Mark(null, pen, new Rect(from, to).Normalize()); raw.DrawLine(pen, from, to); }
+        public void DrawGeometry(IBrush? fill, IPen? pen, Geometry shape) { if (Painted is not null) Mark(fill, pen, shape.Bounds); raw.DrawGeometry(fill, pen, shape); }
+        public void DrawText(Raw.FormattedText text, Point at) { Mark(Avalonia.Media.Brushes.White, null, new(at.X, at.Y, text.Width, text.Height)); raw.DrawText(text, at); }
+        public void DrawImage(IImage? image, Rect area) { if (image is null) return; Mark(Avalonia.Media.Brushes.White, null, area); raw.DrawImage(image, new Rect(image.Size), area); }
+        public void PushOpacity(double opacity) => Push(raw.PushOpacity(opacity));
+        public void PushClip(Geometry shape) { Push(raw.PushGeometryClip(shape)); var area = shape.Bounds.TransformToAABB(_at); _clip = _clip is { } clip ? clip.Intersect(area) : area; }
+        public void PushTransform(Transform transform) { Push(raw.PushTransform(transform.Value)); _at = transform.Value * _at; }
+        public void PushOpacityMask(IBrush mask, Rect area) => Push(raw.PushOpacityMask(mask, area));
+        public void Pop() { (var undo, _at, _clip) = _pushed.Pop(); undo.Dispose(); }
         public void Dispose() { while (_pushed.Count > 0) Pop(); Owner?.Dispose(); }
     }
 

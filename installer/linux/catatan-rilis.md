@@ -1,4 +1,4 @@
-**Versi percobaan untuk Linux.** Sekarang isinya sama dengan versi Windows: semua halaman, Pengaturan, Pusat Kontrol, widget, Dock, bar atas, dan pembaruan otomatis. Baru diuji otomatis di Ubuntu dengan layar tiruan, belum di desktop asli, jadi masukan sangat membantu.
+**Versi percobaan untuk Linux.** Sekarang tampilan dan fiturnya mengikuti versi Windows: semua halaman, Pengaturan, Pusat Kontrol, widget, Dock, bar atas, dan pembaruan otomatis. Beberapa hal tetap berbeda karena diatur desktop Linux, dan ditulis di bawah. Baru diuji otomatis di Ubuntu dengan layar tiruan, belum di desktop asli, jadi masukan sangat membantu.
 
 Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/hanzhighmekaniq/Lekuk/releases/latest).
 

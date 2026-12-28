@@ -26,6 +26,7 @@ public static class BrowserProfiles
         ("brave-browser", Environment.SpecialFolder.ApplicationData, "BraveSoftware/Brave-Browser/Local State"),
         ("vivaldi", Environment.SpecialFolder.ApplicationData, "vivaldi/Local State"),
         ("chromium", Environment.SpecialFolder.ApplicationData, "chromium/Local State"),
+        ("firefox", Environment.SpecialFolder.UserProfile, "snap/firefox/common/.mozilla/firefox/profiles.ini"), // bawaan Ubuntu
         ("firefox", Environment.SpecialFolder.UserProfile, ".mozilla/firefox/profiles.ini"),
         ("librewolf", Environment.SpecialFolder.UserProfile, ".librewolf/profiles.ini"),
     ];

@@ -219,6 +219,7 @@ internal static class X11
     [DllImport("libXtst.so.6")] internal static extern int XTestFakeKeyEvent(nint display, uint code, int press, nuint delay);
     [DllImport("libXi.so.6")] internal static extern unsafe int XISelectEvents(nint display, nuint window, void* masks, int count);
     [DllImport("libXi.so.6")] internal static extern int XIQueryVersion(nint display, ref int major, ref int minor);
+    [StructLayout(LayoutKind.Sequential)] internal struct Rectangle { internal short X, Y; internal ushort Width, Height; }
     [DllImport("libXfixes.so.3")] internal static extern int XFixesQueryExtension(nint display, out int events, out int errors);
     [DllImport("libXfixes.so.3")] internal static extern void XFixesSelectSelectionInput(nint display, nuint window, nuint selection, nuint mask);
     [DllImport("libXfixes.so.3")] internal static extern unsafe nuint XFixesCreateRegion(nint display, void* rectangles, int count);

@@ -52,7 +52,7 @@ namespace System.Windows
 
         public WindowStyle WindowStyle { set => WindowDecorations = value == WindowStyle.None ? WindowDecorations.None : WindowDecorations.Full; }
         public ResizeMode ResizeMode { set => (CanResize, CanMaximize) = (value == ResizeMode.CanResize, value == ResizeMode.CanResize); }
-        public bool AllowsTransparency { set { if (value) (TransparencyLevelHint, TransparencyBackgroundFallback) = ([WindowTransparencyLevel.Transparent], Avalonia.Media.Brushes.Transparent); } }
+        public bool AllowsTransparency { set { if (!value) return; (TransparencyLevelHint, TransparencyBackgroundFallback) = ([WindowTransparencyLevel.Transparent], Avalonia.Media.Brushes.Transparent); Lekuk.App.ClickArea.Watch(this); } }
         public Visibility Visibility { get => IsVisible ? Visibility.Visible : Visibility.Collapsed; set { if (value == Visibility.Visible) { if (!IsVisible) Show(); } else if (IsVisible) Hide(); } }
         public new Avalonia.Controls.WindowBase? Owner { get => _owner ?? base.Owner as Avalonia.Controls.WindowBase; set => _owner = value; }
         private Avalonia.Controls.WindowBase? _owner;

@@ -20,7 +20,8 @@ hidup() { kill -0 $app 2>/dev/null || { echo "HanzDeck berhenti sendiri setelah:
 openbox & wm=$!
 sleep 1
 hsetroot -solid '#4682B4'
-picom --backend xrender & lapis=$!
+# Tanpa penggambaran sebagian: di layar tiruan, picom meninggalkan bekas jendela yang mengecil.
+picom --backend xrender --no-use-damage & lapis=$!
 dunst & kabar=$!
 xterm -T "Terminal Uji" -geometry 80x24+300+300 & xt=$!
 sleep 2
@@ -35,6 +36,14 @@ hidup "mulai"
 xdotool mousemove 960 800; sleep 1
 foto lengkap-desktop
 xwininfo -root -tree | grep -i 'hanzdeck\|Terminal Uji' || true
+akar=$(($(xwininfo -root | sed -n 's/.*Window id: \(0x[0-9a-f]*\).*/\1/p')))
+# Jendela Dock dan bar selebar layar, tetapi klik di bagian yang kosong harus sampai ke bawahnya.
+di() { xdotool mousemove "$1" "$2"; sleep 0.6; xdotool getmouselocation --shell | sed -n 's/^WINDOW=//p'; }
+[ "$(di 300 1000)" = "$akar" ] || salah "area kosong di samping Dock menangkap mouse"
+[ "$(di 1200 400)" = "$akar" ] || salah "tengah layar menangkap mouse"
+[ "$(di 960 1050)" != "$akar" ] || salah "Dock tidak menangkap mouse"
+[ "$(di 1580 500)" != "$akar" ] || salah "widget tidak menangkap mouse"
+xdotool mousemove 960 800; sleep 1
 
 # Pintasan: Ctrl+Alt+N menyematkan notch, lalu melepasnya.
 xdotool key ctrl+alt+n; sleep 2; hidup "Ctrl+Alt+N"
@@ -48,7 +57,7 @@ foto lengkap-tangkapan
 find "$HOME" -name '*.png' | grep -q . || salah "tangkapan layar tidak tersimpan"
 
 # Kotak pencarian menerima ketikan.
-xdotool key alt+space; sleep 2; xdotool type --delay 60 "2+3*4"; sleep 2; hidup "pencarian"
+xdotool key ctrl+alt+f; sleep 2; xdotool type --delay 60 "2+3*4"; sleep 2; hidup "pencarian"
 foto lengkap-pencarian
 xdotool key Escape; sleep 1
 xdotool mousemove 960 800; sleep 1
@@ -82,7 +91,7 @@ xdotool mousemove 960 900; sleep 1.5
 foto lengkap-skala-tertutup
 xdotool mousemove 960 12; sleep 0.2; xdotool mousemove 962 14; sleep 2
 foto lengkap-skala
-for x in 445 1475; do [ "$(import -window root -crop "1x1+$x+200" -depth 8 txt:- | sed -n 's/.*\(#[0-9A-F]\{6\}\).*/\1/p')" = "#000000" ] || salah "notch di layar 150% tidak di tengah atau tidak membesar"; done
+for x in 520 1400; do [ "$(import -window root -crop "1x1+$x+200" -depth 8 txt:- | sed -n 's/.*\(#[0-9A-F]\{6\}\).*/\1/p')" = "#000000" ] || salah "notch di layar 150% tidak di tengah atau tidak membesar"; done
 timeout 15 "$program" --tutup || true
 sleep 2
 

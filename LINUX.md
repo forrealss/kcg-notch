@@ -69,7 +69,7 @@ Status yang dipakai:
 | `HotkeyAction.Capture` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.CaptureFull` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.CaptureArea` | Sebagian | Belum dicoba di desktop asli. |
-| `HotkeyAction.Search` | Sebagian | Belum dicoba di desktop asli. |
+| `HotkeyAction.Search` | Sebagian | Bawaannya Ctrl+Alt+F, karena Alt+Spasi sudah dipakai GNOME, KDE, dan lainnya. Belum dicoba di desktop asli. |
 | `HotkeyAction.ControlCenter` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.Launcher` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.Shelf` | Sebagian | Belum dicoba di desktop asli. |

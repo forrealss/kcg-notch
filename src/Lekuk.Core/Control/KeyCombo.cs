@@ -57,10 +57,13 @@ public enum HotkeyAction { PinNotch, AskAi, Capture, CaptureFull, CaptureArea, S
 
 public sealed record Hotkey(HotkeyAction Action, string Keys, bool Enabled = true)
 {
+    /// <summary>Pintasan bawaan untuk pencarian. Desktop Linux sudah memakai Alt+Spasi, jadi di sana diganti.</summary>
+    public static string SearchKeys { get; set; } = "Alt+Space";
+
     public static Hotkey[] Defaults =>
     [
         new(HotkeyAction.PinNotch, "Ctrl+Alt+N"), new(HotkeyAction.AskAi, "Ctrl+Alt+Space"), new(HotkeyAction.Capture, "Ctrl+Shift+A"),
-        new(HotkeyAction.CaptureFull, "Ctrl+Shift+3"), new(HotkeyAction.CaptureArea, "Ctrl+Shift+4"), new(HotkeyAction.Search, "Alt+Space"),
+        new(HotkeyAction.CaptureFull, "Ctrl+Shift+3"), new(HotkeyAction.CaptureArea, "Ctrl+Shift+4"), new(HotkeyAction.Search, SearchKeys),
         new(HotkeyAction.ControlCenter, "", false), new(HotkeyAction.Launcher, "", false), new(HotkeyAction.Shelf, "", false),
         new(HotkeyAction.PowerMenu, "", false), new(HotkeyAction.LockScreen, "", false), new(HotkeyAction.Prompter, "", false),
         new(HotkeyAction.ReadText, "Ctrl+Shift+2"), new(HotkeyAction.Translate, "", false), new(HotkeyAction.Today, "", false),

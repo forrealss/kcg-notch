@@ -173,6 +173,7 @@ public sealed class App : Application
 
     public static AppServices CreateServices(string folder)
     {
+        Core.Control.Hotkey.SearchKeys = "Ctrl+Alt+F";
         var services = new AppServices(folder);
         if (services.Settings.IsNew) services.Settings.Update(s => {
             HomeCountry.Apply(s, WindowsUser.Country());

@@ -118,11 +118,13 @@ public sealed class DockMenus(AppServices app, DockHost host)
 
     private BrowserProfile[] Profiles(string program)
     {
-        var known = BrowserProfiles.Known.FirstOrDefault(k => Path.GetFileName(program).Equals(k.Program, StringComparison.OrdinalIgnoreCase));
-        if (known.File is null || !app.Settings.Current.DockProfiles) return [];
+        if (!app.Settings.Current.DockProfiles) return [];
+        string? list = BrowserProfiles.Known.Where(k => Path.GetFileName(program).Equals(k.Program, StringComparison.OrdinalIgnoreCase))
+            .Select(k => Path.Combine(Environment.GetFolderPath(k.Root), k.File)).FirstOrDefault(File.Exists);
+        if (list is null) return [];
         try
         {
-            var profiles = BrowserProfiles.Read(File.ReadAllText(Path.Combine(Environment.GetFolderPath(known.Root), known.File)));
+            var profiles = BrowserProfiles.Read(File.ReadAllText(list));
             return profiles.Length < 2 ? [] : [.. profiles.Take(8)];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }

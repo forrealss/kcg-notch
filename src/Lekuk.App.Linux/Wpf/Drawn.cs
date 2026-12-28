@@ -12,7 +12,15 @@ public abstract class DrawnElement : Avalonia.Controls.Control
     public Size RenderSize => Bounds.Size;
     public Visibility Visibility { get => IsVisible ? Visibility.Visible : Visibility.Collapsed; set => IsVisible = value == Visibility.Visible; }
 
-    public sealed override void Render(Avalonia.Media.DrawingContext context) { using var dc = new DrawingContext(context); OnRender(dc); }
+    private readonly List<(IBrush? Fill, IBrush? Line, Rect Area)> _painted = [];
+    public sealed override void Render(Avalonia.Media.DrawingContext context) { _painted.Clear(); using var dc = new DrawingContext(context) { Painted = _painted }; OnRender(dc); ClickArea.Later(); }
+    /// <summary>Kotak yang digambari terakhir kali; kosong bila tidak ada.</summary>
+    internal Rect Painted(byte least)
+    {
+        Rect all = default;
+        foreach (var (fill, line, area) in _painted) if (area.Width > 0 && area.Height > 0 && (ClickArea.Seen(fill, least) || ClickArea.Seen(line, least))) all = all.Width > 0 ? all.Union(area) : area;
+        return all;
+    }
     protected virtual void OnRender(DrawingContext dc) { }
     protected virtual void OnRenderSizeChanged(SizeChangedInfo info) { }
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs e) { }

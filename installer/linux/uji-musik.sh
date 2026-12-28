@@ -35,7 +35,7 @@ import -window root -crop 1000x320+460+0 +repage "$gambar/musik-tertutup.png"
 xdotool mousemove 960 15; sleep 0.2; xdotool mousemove 962 16; sleep 2.5
 import -window root -crop 1000x320+460+0 +repage "$gambar/musik-terbuka.png"
 
-xdotool mousemove 1102 144; sleep 0.5; xdotool click 1
+xdotool mousemove 1200 143; sleep 0.5; xdotool click 1
 tunggu status Paused || gagal "tombol jeda tidak sampai ke pemutar"
 sleep 1
 xdotool click 1

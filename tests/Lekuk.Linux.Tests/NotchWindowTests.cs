@@ -62,6 +62,28 @@ public sealed class NotchWindowTests : IDisposable
         Assert.False(window.Controller.IsOpen);
     });
 
+    /// <summary>Di X11 seluruh kotak jendela menangkap klik, jadi bagian kosong di sekitar notch harus dikecualikan.</summary>
+    [Fact]
+    public Task Only_the_painted_part_takes_clicks() => Run(s => s.Trigger = NotchTrigger.Hover, async window =>
+    {
+        Point beside = new(window.Width / 2 - 300, 12), below = new(window.Width / 2, 120);
+        bool Takes(Point p) => ClickArea.Parts(window).Any(r => r.Contains(p));
+        Assert.True(Takes(Middle(window)));
+        Assert.False(Takes(beside));
+        Assert.False(Takes(below));
+
+        window.MouseMove(Middle(window));
+        await Wait(1200);
+        Assert.True(Takes(beside));
+        Assert.True(Takes(below));
+        Assert.False(Takes(new Point(2, 120)));
+
+        window.MouseMove(new Point(2, window.Height - 2));
+        await Wait(1800);
+        Assert.False(Takes(beside));
+        Assert.False(Takes(below));
+    });
+
     [Fact]
     public Task Click_trigger_ignores_a_passing_mouse() => Run(s => s.Trigger = NotchTrigger.Click, async window =>
     {

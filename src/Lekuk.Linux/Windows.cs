@@ -162,19 +162,41 @@ public static class OverlayWindow
 
     public static bool IsActivatable(nint hwnd) { lock (Quiet) return !Quiet.Contains(hwnd); }
 
-    public static unsafe void SetClickThrough(nint hwnd, bool value)
+    public static void SetClickThrough(nint hwnd, bool value)
     {
-        lock (Through) { if (value) Through.Add(hwnd); else Through.Remove(hwnd); }
+        ScreenRect[]? parts;
+        lock (Through) { if (value) Through.Add(hwnd); else Through.Remove(hwnd); parts = value ? [] : Shapes.GetValueOrDefault(hwnd); }
+        Cut(hwnd, ShapeInput, parts);
+    }
+
+    private const int ShapeBounding = 0, ShapeInput = 2;
+    private static readonly Dictionary<nint, ScreenRect[]> Shapes = [];
+
+    /// <summary>Hanya bagian ini yang menerima mouse, dalam piksel dari sudut kiri atas jendela. Sisanya diteruskan ke jendela di bawahnya.</summary>
+    /// <param name="cut">Jendelanya ikut dipotong, untuk layar tanpa compositor.</param>
+    public static void Shape(nint hwnd, ScreenRect[] parts, bool cut)
+    {
+        bool through;
+        lock (Through) (Shapes[hwnd], through) = (parts, Through.Contains(hwnd));
+        Cut(hwnd, ShapeBounding, cut ? parts : null);
+        Cut(hwnd, ShapeInput, through ? [] : parts);
+    }
+
+    /// <param name="parts">Null mengembalikan bentuk utuhnya.</param>
+    private static unsafe void Cut(nint hwnd, int kind, ScreenRect[]? parts)
+    {
         if (hwnd <= 0 || !X11.IsReady) return;
         try
         {
+            var made = (parts ?? []).Select(p => new X11.Rectangle { X = (short)p.Left, Y = (short)p.Top, Width = (ushort)p.Width, Height = (ushort)p.Height }).ToArray();
             lock (X11.Lock)
-            {
-                nuint region = value ? X11.XFixesCreateRegion(X11.Display, null, 0) : 0;
-                X11.XFixesSetWindowShapeRegion(X11.Display, (nuint)hwnd, 2, 0, 0, region);
-                if (region != 0) X11.XFixesDestroyRegion(X11.Display, region);
-                _ = X11.XFlush(X11.Display);
-            }
+                fixed (X11.Rectangle* first = made)
+                {
+                    nuint region = parts is null ? 0 : X11.XFixesCreateRegion(X11.Display, first, made.Length);
+                    X11.XFixesSetWindowShapeRegion(X11.Display, (nuint)hwnd, kind, 0, 0, region);
+                    if (region != 0) X11.XFixesDestroyRegion(X11.Display, region);
+                    _ = X11.XFlush(X11.Display);
+                }
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { }
     }

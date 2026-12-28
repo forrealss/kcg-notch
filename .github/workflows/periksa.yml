@@ -105,7 +105,7 @@ jobs:
           # Dock butuh beberapa aplikasi terpasang.
           mkdir -p aplikasi/applications
           for nama in Firefox Spotify Steam Editor Calculator Files Terminal Gimp Mail Maps; do
-            printf '[Desktop Entry]\nType=Application\nName=%s\nExec=/bin/true %s\nIcon=hanzdeck\n' "$nama" "$nama" > "aplikasi/applications/$nama.desktop"
+            printf '[Desktop Entry]\nType=Application\nName=%s\nExec=contoh-%s\nIcon=hanzdeck\n' "$nama" "$nama" > "aplikasi/applications/$nama.desktop"
           done
           export XDG_DATA_HOME="$PWD/aplikasi"
           hasil=0
