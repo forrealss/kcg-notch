@@ -116,3 +116,4 @@ Yang terbaru di atas. Tulis versi, perubahannya, dan apa yang perlu dibuat di Li
 
 | Versi | Perubahan di Windows | Yang perlu dibuat di Linux |
 | --- | --- | --- |
+| Setelah 1.5.2 | Kompilasi ulang berpemandu (`TieredPGO`) dimatikan supaya animasi pertama lebih ringan. | Ukur dulu animasi pertama di desktop Linux asli. Bila sama beratnya, matikan juga di `Lekuk.App.Linux.csproj`. |

@@ -605,9 +605,12 @@ public partial class SettingsWindow : Window
         Toggle("Buka sebentar saat selesai atau gagal", s.PeekWhenDone, (x, v) => x.PeekWhenDone = v);
     }
 
+    /// <summary>Melebar mengikuti pilihan yang panjang, supaya tidak terpotong di bahasa lain.</summary>
+    private static ComboBox Combo() => new() { MinWidth = 222, MaxWidth = 320 };
+
     private void Choice<TValue>(string label, (string Text, TValue Value)[] options, TValue current, Action<AppSettings, TValue> set)
     {
-        var box = new ComboBox { Width = 222 };
+        var box = Combo();
         foreach (var option in options) box.Items.Add(T(option.Text));
         box.SelectedIndex = Array.FindIndex(options, o => EqualityComparer<TValue>.Default.Equals(o.Value, current));
         box.SelectionChanged += (_, _) =>
@@ -625,7 +628,9 @@ public partial class SettingsWindow : Window
     private FrameworkElement Range(string label, int min, int max, int step, Func<int, string> text, int current, Action<AppSettings, int> set,
         double valueWidth = 64, Func<AppSettings, int>? read = null, int? keyStep = null)
     {
-        var value = new TextBlock { Text = text(current), MinWidth = Math.Max(62, valueWidth), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        // Lebarnya tetap selama digeser, supaya penggesernya tidak ikut bergerak.
+        double widest = new[] { min, max, current }.Max(v => Make.WidthOf(text(v), 13, FontFamily)) + 10;
+        var value = new TextBlock { Text = text(current), MinWidth = new[] { 62, valueWidth, widest }.Max(), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var slider = new Slider
         {
             Minimum = min, Maximum = max, Value = current, Width = 160,

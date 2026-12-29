@@ -26,6 +26,13 @@
     <Style x:Key="Title" TargetType="TextBlock" BasedOn="{StaticResource Strong}">
         <Setter Property="FontSize" Value="17" />
     </Style>
+    <!-- Penjelasan di bawah judul halaman yang masih kosong. -->
+    <Style x:Key="EmptyNote" TargetType="TextBlock" BasedOn="{StaticResource Dim}">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="MaxWidth" Value="480" />
+    </Style>
     <Style x:Key="Digits" TargetType="TextBlock">
         <Setter Property="FontSize" Value="58" />
         <Setter Property="FontWeight" Value="SemiBold" />

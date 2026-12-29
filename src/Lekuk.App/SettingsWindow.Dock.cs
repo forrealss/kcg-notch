@@ -75,7 +75,7 @@ public partial class SettingsWindow
             if (AppPicker.Pick(_app, this) is not { } item) return;
             AddItem(new(DockKind.App, item.Name, item.Target));
         });
-        var special = new ComboBox { Width = 222 };
+        var special = Combo();
         DockKind[] kinds = [.. Enum.GetValues<DockKind>().Where(k => k != DockKind.App && (!DockItem.IsSingle(k) || s.DockItems.All(i => i.Kind != k)))];
         special.Items.Add(T("Pilih"));
         foreach (var kind in kinds) special.Items.Add(T(DockText.Name(kind)));
@@ -155,7 +155,7 @@ public partial class SettingsWindow
         var s = _settings.Current;
         BarItem[] free = [.. Enum.GetValues<BarItem>().Except(s.BarLeft).Except(s.BarRight).Where(i => !Ui.Native.Skips(BarText.Name(i)))];
         if (free.Length == 0) return;
-        var box = new ComboBox { Width = 222 };
+        var box = Combo();
         box.Items.Add(T("Pilih"));
         foreach (var item in free) box.Items.Add(T(BarText.Name(item)));
         box.SelectedIndex = 0;

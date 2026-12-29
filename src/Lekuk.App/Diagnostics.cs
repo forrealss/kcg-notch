@@ -156,7 +156,7 @@ public static class Diagnostics
         }
         if (only.Length == 0 || only.Any(o => "pesan-tutup-tangkap".Contains(o.Split('-')[0])))
         {
-        app.Alerts.Show(new(T("Sesi fokus selesai"), T("Jeda {0} menit.", 5), "\uE916") { Actions = [new(T("Mulai"), () => { }), new(T("Nanti"), () => { })] });
+        app.Alerts.Show(new(T("Sesi fokus selesai"), T("Jeda {0} menit.", 5), "\uE916") { Actions = [new(T("Mulai"), () => { }), new(T("Tambah 5 menit"), () => { })] });
         await Task.Delay(500);
         Save(window, "pesan-kartu");
         window.Controller.ForceClose();
@@ -178,7 +178,7 @@ public static class Diagnostics
         window.Controller.ForceClose();
         await Task.Delay(700);
         app.Settings.Update(s => s.AlertStyle = AlertStyle.Line);
-        app.Alerts.Show(new(T("Timer selesai"), T("{0} sudah berlalu.", "10 menit"), "\uE916"));
+        app.Alerts.Show(new(T("Timer selesai"), T("{0} sudah berlalu.", T("{0} menit", 10)), "\uE916"));
         await Task.Delay(600);
         Save(window, "pesan-baris");
         window.Controller.ForceClose();

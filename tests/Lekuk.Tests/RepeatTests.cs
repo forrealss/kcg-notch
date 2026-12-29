@@ -122,14 +122,25 @@ public sealed class RepeatTests : IDisposable
     [Fact]
     public void Pengingat_dari_versi_1_5_2_tetap_berbunyi_pada_jadwalnya()
     {
-        var old = System.Text.Json.JsonSerializer.Deserialize<ReminderBook>("""
-            {"Items":[
-            {"Id":1,"Text":"Senam","EveryMinutes":0,"At":"06:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":{"Unit":1,"Every":1,"Days":32,"Date":0,"Text":"Setiap Jumat","Code":"Week|1|32|0"}},
-            {"Id":2,"Text":"Listrik","EveryMinutes":0,"At":"10:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":{"Unit":2,"Every":1,"Days":0,"Date":5}},
-            {"Id":3,"Text":"Siram","EveryMinutes":4320,"At":null,"Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":null}]}
-            """)!;
-        Assert.Equal(["25/12 06:00", "05/01 10:00", "27/12 14:05"], old.Items.Select(i => Show(i.Next(), false)));
-        Assert.Equal(["Setiap Jumat, 06.00", "Setiap bulan, tanggal 5, 10.00", "Setiap 3 hari"], old.Items.Select(ReminderBook.Interval));
+        string folder = Directory.CreateTempSubdirectory("lekuk-pengingat-").FullName, path = Path.Combine(folder, "pengingat.json");
+        try
+        {
+            File.WriteAllText(path, """
+                {"Items":[
+                {"Id":1,"Text":"Senam","EveryMinutes":0,"At":"06:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":{"Unit":"Week","Every":1,"Days":32,"Date":0,"Text":"Setiap Jumat","Code":"Week|1|32|0"}},
+                {"Id":2,"Text":"Listrik","EveryMinutes":0,"At":"10:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":{"Unit":"Month","Every":1,"Days":0,"Date":5}},
+                {"Id":3,"Text":"Siram","EveryMinutes":4320,"At":null,"Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":null}]}
+                """);
+            var file = new JsonFile<ReminderBook>(path);
+            var old = file.Load();
+            Assert.Equal(["25/12 06:00", "05/01 10:00", "27/12 14:05"], old.Items.Select(i => Show(i.Next(), false)));
+            Assert.Equal(["Setiap Jumat, 06.00", "Setiap bulan, tanggal 5, 10.00", "Setiap 3 hari"], old.Items.Select(ReminderBook.Interval));
+            // Beberapa jam sehari, yang baru ada sekarang, ikut tersimpan.
+            old.Add(QuickText.Reminder("minum obat setiap senin jam 8 dan 20")!, Now);
+            Assert.True(file.TrySave(old));
+            Assert.Equal("Setiap Senin, 08.00, 20.00", ReminderBook.Interval(file.Load().Items[3]));
+        }
+        finally { Directory.Delete(folder, true); }
     }
 
     // Yang berbunyi terlambat tidak boleh menggeser pengulangan dua pekan atau tiga bulan sekali.

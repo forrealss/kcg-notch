@@ -169,7 +169,7 @@ public sealed class PreviewWindow : Window
 
     private void Place(double width, double height)
     {
-        _size = (Math.Clamp(width, 380, MaxW), Math.Clamp(height, 120, MaxH));
+        _size = (Math.Clamp(width, 480, MaxW), Math.Clamp(height, 120, MaxH));
         (Width, Height) = (_size.Width, _size.Height + Head);
         if (Handle == 0) return;
         if (Fixed is { } at) { OverlayWindow.Move(Handle, at.X, at.Y); return; }
