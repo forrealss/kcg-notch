@@ -14,13 +14,15 @@ public sealed record MoneyMonth(decimal In, decimal Out, IReadOnlyList<(string C
 public sealed class MoneyBook(Store store)
 {
     public long Add(QuickMoney m, DateTime at) =>
-        store.Insert("INSERT INTO money(at, cents, category, note) VALUES($at, $cents, $category, $note)",
-            ("$at", at), ("$cents", (long)Math.Round(m.Amount * 100)), ("$category", m.Category), ("$note", m.Note));
+        store.Insert("INSERT INTO money(at, cents, mills, category, note) VALUES($at, $cents, $mills, $category, $note)",
+            ("$at", at), ("$cents", Thousandths(m.Amount) / 10), ("$mills", Thousandths(m.Amount) % 10), ("$category", m.Category), ("$note", m.Note));
+
+    private static long Thousandths(decimal amount) => (long)Math.Round(amount * 1000);
 
     public void Delete(long id) => store.Run("DELETE FROM money WHERE id=$id", ("$id", id));
 
-    public void Restore(MoneyEntry e) => store.Run("INSERT OR IGNORE INTO money(id, at, cents, category, note) VALUES($id, $at, $cents, $category, $note)",
-        ("$id", e.Id), ("$at", e.At), ("$cents", (long)(e.Amount * 100)), ("$category", e.Category), ("$note", e.Note));
+    public void Restore(MoneyEntry e) => store.Run("INSERT OR IGNORE INTO money(id, at, cents, mills, category, note) VALUES($id, $at, $cents, $mills, $category, $note)",
+        ("$id", e.Id), ("$at", e.At), ("$cents", Thousandths(e.Amount) / 10), ("$mills", Thousandths(e.Amount) % 10), ("$category", e.Category), ("$note", e.Note));
 
     public MoneyMonth Month(DateTime month)
     {
@@ -36,7 +38,7 @@ public sealed class MoneyBook(Store store)
         var text = new StringBuilder(string.Join(',', new[] { T("Tanggal"), T("Kategori"), T("Catatan"), T("Jumlah") }.Select(Cell))).Append("\r\n");
         foreach (var e in Read("ORDER BY at, id"))
             text.Append(e.At.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Append(',').Append(Cell(e.Category)).Append(',').Append(Cell(e.Note))
-                .Append(',').Append(e.Amount.ToString("0.##", CultureInfo.InvariantCulture)).Append("\r\n");
+                .Append(',').Append(e.Amount.ToString("0.###", CultureInfo.InvariantCulture)).Append("\r\n");
         return text.ToString();
 
         static string Cell(string value)
@@ -47,13 +49,19 @@ public sealed class MoneyBook(Store store)
     }
 
     private List<MoneyEntry> Read(string where, params (string, object?)[] values) =>
-        store.Read($"SELECT id, at, cents, category, note FROM money {where}", r => new MoneyEntry(r.GetInt64(0), Store.Time(r, 1), r.GetInt64(2) / 100m, r.GetString(3), r.GetString(4)), values);
+        store.Read($"SELECT id, at, cents * 10 + mills, category, note FROM money {where}", r => new MoneyEntry(r.GetInt64(0), Store.Time(r, 1), r.GetInt64(2) / 1000m, r.GetString(3), r.GetString(4)), values);
+
+    // Dinar di Kuwait, Bahrain, Yordania, Libya, dan Tunisia serta rial di Oman dibagi seribu, bukan seratus.
+    private static readonly HashSet<string> InThousandths = new(StringComparer.OrdinalIgnoreCase) { "KWD", "KD", "BHD", "BD", "JOD", "JD", "LYD", "LD", "TND", "DT", "OMR", "RO", "دك", "دب", "دا", "دأ", "دل", "دت", "رع" };
+
+    /// <summary>Banyaknya angka di belakang koma.</summary>
+    public static int Decimals(string symbol) => InThousandths.Contains(string.Concat(symbol.Where(char.IsLetter))) ? 3 : 2;
 
     /// <summary>"Rp 25.000", "$25", atau "25 zł": letak simbolnya mengikuti kebiasaan bahasanya.</summary>
     /// <param name="plus">Pemasukan ditulis dengan tanda tambah.</param>
     public static string Format(decimal amount, string symbol, bool plus = false)
     {
-        string minus = Culture.NumberFormat.NegativeSign, sign = amount < 0 ? minus : plus && amount > 0 ? minus.Replace('-', '+') : "", number = Math.Abs(amount).ToString(amount % 1 == 0 ? "N0" : "N2", Culture);
+        string minus = Culture.NumberFormat.NegativeSign, sign = amount < 0 ? minus : plus && amount > 0 ? minus.Replace('-', '+') : "", number = Math.Abs(amount).ToString(amount % 1 == 0 ? "N0" : "N" + Decimals(symbol), Culture);
         return Culture.NumberFormat.CurrencyPositivePattern is 1 or 3 ? $"{sign}{number}{(L.IsRightToLeft ? L.RightMark : "")}\u00A0{symbol}" : $"{sign}{symbol}{(symbol.Length > 1 ? " " : "")}{number}";
     }
 

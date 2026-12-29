@@ -93,6 +93,9 @@ public static class L
         return copy;
     }
 
+    /// <summary>"85%", atau "%85" dalam bahasa Turki.</summary>
+    public static string Percent(double value) => Math.Round(value).ToString(Culture) is var n && Current.Code == "tr" ? "%" + n : n + "%";
+
     /// <param name="region">Format wilayah Windows, untuk pilihan otomatis.</param>
     public static void UseClock(ClockStyle style, CultureInfo region) =>
         Is24Hour = style == ClockStyle.Auto ? region.DateTimeFormat.ShortTimePattern.Contains('H') : style == ClockStyle.Hours24;

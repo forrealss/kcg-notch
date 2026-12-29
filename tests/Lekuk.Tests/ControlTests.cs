@@ -96,6 +96,17 @@ public sealed class ControlTests
     [InlineData("((((1+2)")]
     public void Ordinary_text_is_not_a_calculation(string text) => Assert.Null(Calculator.Evaluate(text, CultureInfo.GetCultureInfo("id-ID")));
 
+    [Theory]
+    [InlineData("12 500 x 4", "50.000")]
+    [InlineData("12 500,5 x 2", "25.001")]
+    [InlineData("%15 x 80", "12")]
+    [InlineData("200rb - %10", "180.000")]
+    [InlineData("١٥٪ x ٨٠", "12")]
+    [InlineData("15% of 80k", "12.000")]
+    [InlineData("1,5 miliar / 2", "750.000.000")]
+    public void Other_ways_of_writing_numbers_are_read(string text, string expected) =>
+        Assert.Equal(expected, Calculator.Format(Calculator.Evaluate(text, CultureInfo.GetCultureInfo("id-ID"))!.Value, CultureInfo.GetCultureInfo("id-ID")));
+
     [Fact]
     public void Deep_nesting_does_not_crash() => Assert.Null(Calculator.Evaluate(new string('(', 5000) + "1", CultureInfo.InvariantCulture));
 

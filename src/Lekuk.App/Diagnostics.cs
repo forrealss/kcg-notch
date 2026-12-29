@@ -978,6 +978,7 @@ internal static class SampleData
             b.Add(read.Task("bayar listrik besok", now), now);
             b.Add(read.Task("buang sampah setiap senin dan kamis jam 6 pagi", now), now);
             b.Add(read.Task("servis motor sabtu 09.00-11.00", now), now);
+            b.Add(read.Task("liburan ke Yogyakarta " + now.AddDays(1).ToString("d/M/yyyy") + " - " + now.AddDays(4).ToString("d/M/yyyy"), now), now);
             b.Add(new("Cari ide kado"), now);
             b.SetDone(b.Add(new("Balas email Rani"), now), true, now);
         });
@@ -1009,6 +1010,8 @@ internal static class SampleData
             b.Add(new("Cek pesan masuk", 120, null), t);
             b.Add(read.Reminder("senam setiap jumat jam 6")!, t);
             b.Change(3, r => r with { Enabled = false });
+            b.Add(read.Reminder("les piano setiap senin dan kamis jam 4 sore")!, t);
+            b.Add(read.Reminder("minum obat 3 kali sehari")!, t);
         });
         app.Data.Run("DELETE FROM money");
         app.Money.Change(b => { foreach (string text in new[] { "+7,5jt gaji", "sewa kos 1,8jt", "belanja bulanan 640rb", "bensin 85rb", "makan siang 32.000", "kopi 25rb", "obat 48rb", "bioskop 100rb", "kado 150rb" }) b.Add(read.Money(text)!, now); });

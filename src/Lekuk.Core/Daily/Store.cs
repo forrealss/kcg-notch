@@ -23,6 +23,8 @@ public sealed class Store : IDisposable
         CREATE INDEX power_at ON power(at);
         """,
         "ALTER TABLE task ADD COLUMN repeat TEXT;",
+        // Angka ketiga di belakang koma, untuk dinar dan rial yang dibagi seribu.
+        "ALTER TABLE money ADD COLUMN mills INTEGER NOT NULL DEFAULT 0;",
     ];
 
     private readonly SqliteConnection _db;

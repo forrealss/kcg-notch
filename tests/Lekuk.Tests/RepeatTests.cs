@@ -40,6 +40,12 @@ public sealed class RepeatTests : IDisposable
     [InlineData("id", "ulang tahun ibu 3 maret setiap tahun", "Ulang tahun ibu", "03/03", "Setiap tahun")]
     [InlineData("id", "minum obat setiap 2 jam", "Minum obat setiap 2 jam", null, null)] // terlalu sering untuk tugas
     [InlineData("id", "setiap hari jumat", "Setiap hari jumat", null, null)]
+    [InlineData("id", "bangun setiap senin sampai jumat jam 5 pagi", "Bangun", "25/12 05:00", "Setiap hari kerja")]
+    [InlineData("id", "cuti senin sampai rabu", "Cuti", "30/12", null)] // lamanya, bukan pengulangan
+    [InlineData("id", "telepon ibu seminggu sekali", "Telepon ibu", "24/12", "Setiap Kamis")]
+    [InlineData("id", "ganti saringan setiap 3 bulan", "Ganti saringan", "24/12", "Setiap 3 bulan")]
+    [InlineData("id", "lari setiap akhir pekan jam 6 pagi", "Lari", "26/12 06:00", "Setiap Sabtu, Minggu")]
+    [InlineData("id", "minum obat 3 kali sehari", "Minum obat 3 kali sehari", null, null)]
     [InlineData("en", "take out trash every monday and thursday", "Take out trash", "24/12", "Every Monday, Thursday")]
     [InlineData("en", "yoga on mondays at 7am", "Yoga", "28/12 07:00", "Every Monday")]
     [InlineData("en", "standup every weekday at 9am", "Standup", "25/12 09:00", "Every weekday")]
@@ -49,6 +55,10 @@ public sealed class RepeatTests : IDisposable
     [InlineData("ms", "senaman setiap Jumaat pukul 7 pagi", "Senaman", "25/12 07:00", "Setiap Jumaat")]
     [InlineData("ru", "йога по понедельникам в 19:00", "Йога", "28/12 19:00", "Каждую неделю: понедельник")]
     [InlineData("ru", "отчёт каждую пятницу", "Отчёт", "25/12", "Каждую неделю: пятница")]
+    [InlineData("es", "pagar el alquiler el día 5 de cada mes", "Pagar el alquiler", "05/01", "Todos los meses, el día 5")]
+    [InlineData("ms", "bayar sewa 5hb setiap bulan", "Bayar sewa", "05/01", "Setiap bulan, 5 hari bulan")]
+    [InlineData("ru", "оплатить квартиру 5 числа каждого месяца", "Оплатить квартиру", "05/01", "Каждый месяц, 5 числа")]
+    [InlineData("ru", "планёрка по будням в 9:00", "Планёрка", "25/12 09:00", "По будням")]
     public void Tugas_berulang_terbaca(string language, string text, string title, string? due, string? repeat)
     {
         Use(language);
@@ -107,6 +117,49 @@ public sealed class RepeatTests : IDisposable
             Assert.Equal(book.Items, file.Load().Items);
         }
         finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
+    public void Pengingat_dari_versi_1_5_2_tetap_berbunyi_pada_jadwalnya()
+    {
+        var old = System.Text.Json.JsonSerializer.Deserialize<ReminderBook>("""
+            {"Items":[
+            {"Id":1,"Text":"Senam","EveryMinutes":0,"At":"06:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":{"Unit":1,"Every":1,"Days":32,"Date":0,"Text":"Setiap Jumat","Code":"Week|1|32|0"}},
+            {"Id":2,"Text":"Listrik","EveryMinutes":0,"At":"10:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":{"Unit":2,"Every":1,"Days":0,"Date":5}},
+            {"Id":3,"Text":"Siram","EveryMinutes":4320,"At":null,"Last":"2026-12-24T14:05:00","Enabled":true,"Image":null,"Repeat":null}]}
+            """)!;
+        Assert.Equal(["25/12 06:00", "05/01 10:00", "27/12 14:05"], old.Items.Select(i => Show(i.Next(), false)));
+        Assert.Equal(["Setiap Jumat, 06.00", "Setiap bulan, tanggal 5, 10.00", "Setiap 3 hari"], old.Items.Select(ReminderBook.Interval));
+    }
+
+    // Yang berbunyi terlambat tidak boleh menggeser pengulangan dua pekan atau tiga bulan sekali.
+    [Theory]
+    [InlineData("rapat setiap 2 minggu jam 9 pagi", "10/01 12:00", "21/01 09:00")]
+    [InlineData("ganti saringan setiap 3 bulan", "02/04 10:00", "24/06 08:00")]
+    [InlineData("minum obat setiap 3 hari jam 8 dan 20", "27/12 09:00", "27/12 20:00")]
+    public void Irama_pengingat_tidak_bergeser_setelah_laptop_mati(string text, string awake, string next)
+    {
+        var book = new ReminderBook();
+        book.Add(QuickText.Reminder(text)!, Now);
+        var at = DateTime.ParseExact("2027/" + awake, "yyyy/dd/MM HH:mm", CultureInfo.InvariantCulture);
+        if (at.Month == 12) at = at.AddYears(-1);
+        while (book.Take(at).Count > 0) { }
+        Assert.Equal(next, Show(book.Items[0].Next(), false));
+    }
+
+    [Theory]
+    [InlineData("es", "tomar la medicina 3 veces al día", "Tomar la medicina", "Todos los días, 08:00, 14:00, 20:00")]
+    [InlineData("ms", "makan ubat 3 kali sehari", "Makan ubat", "Setiap hari pukul 08:00, 14:00, 20:00")]
+    [InlineData("ru", "принять лекарство 3 раза в день", "Принять лекарство", "Каждый день в 08:00, 14:00, 20:00")]
+    [InlineData("es", "cambiar el filtro cada 3 meses", "Cambiar el filtro", "Cada 3 meses, 08:00")]
+    [InlineData("ms", "tukar penapis setiap 3 bulan", "Tukar penapis", "Setiap 3 bulan, 08:00")]
+    [InlineData("ru", "менять фильтр каждые 3 месяца", "Менять фильтр", "Раз в 3 месяца, 08:00")]
+    public void Pengingat_baru_terbaca_dalam_bahasa_lain(string language, string text, string title, string interval)
+    {
+        Use(language);
+        L.UseClock(ClockStyle.Hours24, CultureInfo.InvariantCulture);
+        var read = QuickText.Reminder(text)!;
+        Assert.Equal((title, interval), (read.Text, ReminderBook.Interval(Reminder.From(read, 1, Now))));
     }
 
     [Fact]
@@ -223,6 +276,36 @@ public sealed class RepeatTests : IDisposable
             using var store = new Store(path);
             var item = Assert.Single(new TaskBook(store).Open);
             Assert.Equal(("Dari versi lama", (Repeat?)null), (item.Title, item.Repeat));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    /// <summary>Basis data 1.5.2 sudah punya kolom pengulangan; yang bertambah hanya angka ketiga di belakang koma.</summary>
+    [Fact]
+    public void Data_versi_1_5_2_dibuka_tanpa_kehilangan_apa_pun()
+    {
+        string folder = Directory.CreateTempSubdirectory("lekuk-152-").FullName, path = Path.Combine(folder, "data.db");
+        try
+        {
+            using (var old = new SqliteConnection($"Data Source={path};Pooling=False"))
+            {
+                old.Open();
+                using var command = old.CreateCommand();
+                command.CommandText = """
+                    CREATE TABLE task(id INTEGER PRIMARY KEY, title TEXT NOT NULL, start TEXT, due TEXT, all_day INTEGER NOT NULL, created TEXT NOT NULL, done TEXT, alerted TEXT NOT NULL, snooze TEXT, repeat TEXT);
+                    CREATE TABLE water(id INTEGER PRIMARY KEY, at TEXT NOT NULL, ml INTEGER NOT NULL);
+                    CREATE TABLE money(id INTEGER PRIMARY KEY, at TEXT NOT NULL, cents INTEGER NOT NULL, category TEXT NOT NULL, note TEXT NOT NULL);
+                    CREATE TABLE note(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, updated TEXT NOT NULL);
+                    CREATE TABLE power(at TEXT NOT NULL, percent INTEGER NOT NULL, plugged INTEGER NOT NULL);
+                    INSERT INTO task(title, due, all_day, created, alerted, repeat) VALUES('Senam', '2026-12-25T06:00:00', 0, '2026-12-20T10:00:00', '2026-12-20T10:00:00', 'Week|1|32|0');
+                    INSERT INTO money(at, cents, category, note) VALUES('2026-12-20T10:00:00', -2500050, 'Makan', 'Kopi');
+                    PRAGMA user_version=3;
+                    """;
+                command.ExecuteNonQuery();
+            }
+            using var store = new Store(path);
+            Assert.Equal("Setiap Jumat", Assert.Single(new TaskBook(store).Open).Repeat?.Text);
+            Assert.Equal(-25000.5m, Assert.Single(new MoneyBook(store).Month(Now).Entries).Amount);
         }
         finally { Directory.Delete(folder, true); }
     }

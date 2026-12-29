@@ -50,10 +50,22 @@ public sealed record Repeat(RepeatUnit Unit, int Every = 1, int Days = 0, int Da
         RepeatUnit.Day => Every == 1 ? T("Setiap hari") : T("Setiap {0} hari", Every),
         RepeatUnit.Week when Every > 1 => T("Setiap {0} minggu", Every) + (Days == 0 ? "" : ", " + Names),
         RepeatUnit.Week => Days switch { 0 => T("Setiap {0} minggu", 1), AllDays => T("Setiap hari"), Workdays => T("Setiap hari kerja"), _ => T("Setiap {0}", Names) },
-        _ => Every == 12 ? T("Setiap tahun") : Date == 0 ? T("Setiap bulan") : T("Setiap bulan, tanggal {0}", Date),
+        _ => Every == 12 ? T("Setiap tahun") : Every > 1 ? T("Setiap {0} bulan", Every) : Date == 0 ? T("Setiap bulan") : T("Setiap bulan, tanggal {0}", Date),
     };
 
-    private string Names => string.Join(", ", Enumerable.Range(1, 7).Select(i => (DayOfWeek)(i % 7)).Where(d => (Days & Bit(d)) != 0).Select(d => Culture.DateTimeFormat.GetDayName(d)));
+    /// <summary>"Senin, Kamis", atau "Sabtu - Senin" bila tiga hari atau lebih berurutan.</summary>
+    private string Names
+    {
+        get
+        {
+            int[] days = [.. Enumerable.Range(1, 7).Select(i => i % 7).Where(Has)];
+            if (days.Length is >= 3 and < 7 && days.Where(d => !Has((d + 6) % 7)).ToArray() is [var first]) return $"{Name(first)} - {Name((first + days.Length - 1) % 7)}";
+            return string.Join(", ", days.Select(Name));
+
+            bool Has(int day) => (Days >> day & 1) != 0;
+            static string Name(int day) => Culture.DateTimeFormat.GetDayName((DayOfWeek)day);
+        }
+    }
 
     /// <summary>Bentuk yang disimpan di basis data.</summary>
     public string Code => $"{Unit}|{Every}|{Days}|{Date}";

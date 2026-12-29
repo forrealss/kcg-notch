@@ -78,6 +78,121 @@ public sealed class DailyTests : IDisposable
     [Fact]
     public void Text_without_interval_is_not_a_recurring_reminder() => Assert.Null(QuickText.Reminder("minum obat"));
 
+    private static DateTime At(string time) => DateTime.ParseExact(time, "dd/MM/yy HH:mm", CultureInfo.InvariantCulture);
+
+    [Theory]
+    [InlineData("futsal setiap rabu jam 7 malam", "30/12/26 19:00", "06/01/27 19:00")]
+    [InlineData("rapat setiap kamis jam 9", "31/12/26 09:00", "07/01/27 09:00")]
+    [InlineData("bangun setiap hari kerja jam 6 pagi", "25/12/26 06:00", "28/12/26 06:00", "29/12/26 06:00")]
+    [InlineData("minum obat 3 kali sehari", "24/12/26 20:00", "25/12/26 08:00", "25/12/26 14:00")]
+    [InlineData("bayar kos setiap tanggal 5", "05/01/27 08:00", "05/02/27 08:00")]
+    [InlineData("tutup buku setiap akhir bulan jam 4 sore", "31/12/26 16:00", "31/01/27 16:00", "28/02/27 16:00", "31/03/27 16:00")]
+    [InlineData("siram tanaman setiap 3 hari jam 7 malam", "24/12/26 19:00", "27/12/26 19:00", "30/12/26 19:00")]
+    [InlineData("siram tanaman setiap 3 hari jam 7 pagi", "27/12/26 07:00", "30/12/26 07:00")]
+    [InlineData("ganti saringan setiap 3 bulan", "24/03/27 08:00", "24/06/27 08:00")]
+    [InlineData("cek stok setiap minggu", "31/12/26 14:05", "07/01/27 14:05")]
+    [InlineData("minum air setiap 2 jam", "24/12/26 16:05", "24/12/26 18:05")]
+    public void Repeating_reminder_rings_on_its_days(string text, params string[] rings)
+    {
+        var item = Reminder.From(QuickText.Reminder(text)!, 1, Now);
+        foreach (string ring in rings)
+        {
+            Assert.Equal(At(ring), item.Next());
+            item = item.Rang(item.Next());
+        }
+    }
+
+    [Theory]
+    [InlineData("siram tanaman setiap 3 hari jam 7 pagi", "05/01/27 10:00", "08/01/27 07:00")] // iramanya tidak bergeser
+    [InlineData("bayar iuran setiap bulan", "02/03/27 10:00", "24/03/27 08:00")]
+    [InlineData("minum obat setiap hari jam 8 dan 20", "27/12/26 09:30", "27/12/26 20:00")]
+    [InlineData("minum air setiap 2 jam", "26/12/26 08:00", "26/12/26 10:00")] // dihitung dari saat laptop menyala lagi
+    public void Reminder_rings_once_after_a_long_sleep(string text, string awake, string next)
+    {
+        var book = new ReminderBook();
+        book.Add(QuickText.Reminder(text)!, Now);
+        Assert.Single(book.Take(At(awake)));
+        Assert.Empty(book.Take(At(awake).AddMinutes(1)));
+        Assert.Equal(At(next), book.Items[0].Next());
+    }
+
+    [Theory]
+    [InlineData("minum obat setiap 2 jam", "Setiap 2 jam")]
+    [InlineData("berdiri setiap jam", "Setiap jam")]
+    [InlineData("jurnal setiap hari", "Setiap hari")]
+    [InlineData("jurnal setiap hari 21.00", "Setiap hari 21.00")]
+    [InlineData("minum obat setiap hari jam 8 dan 20", "Setiap hari 08.00, 20.00")]
+    [InlineData("les piano setiap senin dan kamis jam 4", "Setiap Senin, Kamis, 16.00")]
+    [InlineData("ibadah setiap minggu dan rabu jam 7 malam", "Setiap Rabu, Minggu, 19.00")]
+    [InlineData("bangun setiap hari kerja jam 6 pagi", "Setiap hari kerja, 06.00")]
+    [InlineData("lari setiap sabtu, minggu dan senin jam 6 pagi", "Setiap Sabtu - Senin, 06.00")]
+    [InlineData("berdiri setiap jam dari jam 9 sampai 17", "Setiap hari 09.00 - 17.00 (9×)")]
+    [InlineData("bayar kos setiap tanggal 5", "Setiap bulan, tanggal 5, 08.00")]
+    [InlineData("tutup buku setiap akhir bulan", "Setiap bulan, tanggal 31, 08.00")]
+    [InlineData("ganti saringan setiap 3 bulan", "Setiap 3 bulan, 08.00")]
+    [InlineData("bayar pajak setiap tahun", "Setiap tahun, 08.00")]
+    [InlineData("siram tanaman setiap 3 hari jam 7 pagi", "Setiap 3 hari, 07.00")]
+    public void Interval_is_written_in_words(string text, string interval) => Assert.Equal(interval, ReminderBook.Interval(Reminder.From(QuickText.Reminder(text)!, 1, Now)));
+
+    [Fact]
+    public void Reminders_saved_by_an_older_version_still_ring()
+    {
+        var old = System.Text.Json.JsonSerializer.Deserialize<ReminderBook>("""{"Items":[{"Id":3,"Text":"Jurnal","EveryMinutes":0,"At":"21:00:00","Last":"2026-12-24T14:05:00","Enabled":true,"Image":null}]}""")!;
+        Assert.Equal((At("24/12/26 21:00"), "Setiap hari 21.00"), (old.Items[0].Next(), ReminderBook.Interval(old.Items[0])));
+        old.Add(QuickText.Reminder("les piano setiap senin dan kamis jam 4 dan 6 sore")!, Now);
+        var again = System.Text.Json.JsonSerializer.Deserialize<ReminderBook>(System.Text.Json.JsonSerializer.Serialize(old))!;
+        Assert.Equal(ReminderBook.Interval(old.Items[1]), ReminderBook.Interval(again.Items[1]));
+        Assert.Equal(At("24/12/26 16:00"), again.Items[1].Next());
+    }
+
+    [Fact]
+    public void Task_over_several_days_is_seen_and_reminded_on_its_days()
+    {
+        var book = new TaskBook(_store);
+        book.Add(QuickText.Task("cuti 28 des sampai 2 jan", Now), Now);
+        book.Add(QuickText.Task("kemping besok jam 5 sore sampai minggu jam 8 malam", Now), Now);
+        var trip = book.Open.First(t => t.AllDay);
+        var camp = book.Open.First(t => !t.AllDay);
+        Assert.Equal([false, true, true, false], new[] { 27, 28, 33, 34 }.Select(d => trip.On(Day(d))));
+        Assert.Equal([false, true, true, true, false], new[] { 24, 25, 26, 27, 28 }.Select(d => camp.On(Day(d))));
+        Assert.Equal(["17.00", "", ""], new[] { 25, 26, 27 }.Select(d => camp.TimeOn(Day(d))));
+        Assert.Equal(("Sen, 28 Des - Sab, 2 Jan 2027", "Besok, 17.00 - Min, 27 Des 20.00"), (TaskText.Schedule(trip, Now), TaskText.Schedule(camp, Now)));
+        Assert.Equal((TaskGroup.Later, TaskGroup.Today, TaskGroup.Today, TaskGroup.Overdue), (trip.Group(Now), trip.Group(Day(28)), trip.Group(Day(33)), trip.Group(Day(34))));
+        book.SetDone(camp.Id, true, Now);
+        Assert.Empty(book.TakeAlerts(Day(28).AddHours(7), Morning));
+        Assert.Single(book.TakeAlerts(Day(28).AddHours(8), Morning));
+        Assert.Empty(book.TakeAlerts(Day(30).AddHours(8), Morning));
+        Assert.Single(book.TakeAlerts(Day(33).AddHours(8), Morning)); // hari terakhir
+        Assert.Equal("Mulai besok", TaskText.Schedule(QuickText.Task("mulai diet besok", Now), Now));
+
+        static DateTime Day(int december) => new DateTime(2026, 12, 1).AddDays(december - 1);
+    }
+
+    [Fact]
+    public void A_task_until_midnight_stays_on_its_own_day()
+    {
+        var book = new TaskBook(_store);
+        book.Add(QuickText.Task("ronda besok jam 10 malam sampai tengah malam", Now), Now);
+        Assert.True(book.Open[0].On(new(2026, 12, 25)));
+        Assert.False(book.Open[0].On(new(2026, 12, 26)));
+    }
+
+    [Theory]
+    [InlineData("KD", "coffee 1.250", "-1.25")]
+    [InlineData("د.ك.", "coffee 0.125", "-0.125")]
+    [InlineData("OMR", "rent 1,250.505", "-1250.505")]
+    [InlineData("$", "coffee 1.250", "-1250")]
+    public void Dinars_keep_three_decimals(string currency, string text, string amount)
+    {
+        var book = new MoneyBook(_store);
+        book.Add(QuickText.Money(text, MoneyBook.Decimals(currency))!, Now);
+        var entry = Assert.Single(book.Month(Now).Entries);
+        Assert.Equal(decimal.Parse(amount, CultureInfo.InvariantCulture), entry.Amount);
+        book.Delete(entry.Id);
+        book.Restore(entry);
+        Assert.Equal(entry, Assert.Single(book.Month(Now).Entries));
+    }
+
     [Theory]
     [InlineData("kopi 25rb", -25000, "Makan", "Kopi")]
     [InlineData("makan siang 32.000 #kantor", -32000, "Kantor", "Makan siang")]

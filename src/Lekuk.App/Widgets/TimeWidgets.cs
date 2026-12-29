@@ -112,7 +112,7 @@ internal static class AgendaList
     {
         app.Calendar.Ensure(now.Date, now.Date.AddDays(1));
         var items = app.Calendar.On(now.Date).Where(i => i.AllDay || i.End > now).Select(i => (Order: i.AllDay ? DateTime.MinValue : i.Start, i.Title, Time: i.AllDay ? T("Seharian") : TaskText.Clock(i.Start)))
-            .Concat(app.Tasks.Book.Between(now.Date, now.Date.AddDays(1)).Where(t => t.Done is null && t.When is not null).Select(t => (Order: t.AllDay ? DateTime.MinValue : t.When!.Value, t.Title, Time: t.AllDay ? T("Seharian") : TaskText.Clock(t.When!.Value))))
+            .Concat(app.Tasks.Book.Between(now.Date, now.Date.AddDays(1)).Where(t => t.Done is null && t.On(now)).Select(t => (Order: t.TimeOn(now).Length == 0 ? DateTime.MinValue : t.When!.Value, t.Title, Time: t.TimeOn(now) is { Length: > 0 } time ? time : T("Seharian"))))
             .OrderBy(x => x.Order).ToList();
         string key = $"{now:yyyyMMdd}|{count}|" + string.Join('|', items.Take(count + 1).Select(i => i.Time + i.Title));
         if (key == built) return;

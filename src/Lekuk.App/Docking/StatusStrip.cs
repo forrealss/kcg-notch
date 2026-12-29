@@ -90,8 +90,8 @@ public sealed class StatusStrip : StackPanel
             case BarItem.Language: AddLanguage(); break;
             case BarItem.Weather: AddWeather(); break;
             case BarItem.Clock: AddClock(); break;
-            case BarItem.Cpu: Number(item, "\uE950", () => _app.Stats.Cpu is { } v ? v + "%" : null, 30); break;
-            case BarItem.Ram: Number(item, "\uE964", () => _app.Stats.Memory is { } m ? m.Percent + "%" : null, 30); break;
+            case BarItem.Cpu: Number(item, "\uE950", () => _app.Stats.Cpu is { } v ? L.Percent(v) : null, 30); break;
+            case BarItem.Ram: Number(item, "\uE964", () => _app.Stats.Memory is { } m ? L.Percent(m.Percent) : null, 30); break;
             case BarItem.Temperature:
                 Number(item, "\uE9CA", () => { _app.Stats.WantSensors(); return SystemStats.Degrees(_app.Stats.Hardware.Temperature); }, 26, () => T("Suhu dari sensor bawaan komputer"), () => HardwareState.IsHot(_app.Stats.Hardware.Temperature));
                 break;
@@ -99,7 +99,7 @@ public sealed class StatusStrip : StackPanel
                 Number(item, "\uE7FC", () =>
                 {
                     _app.Stats.WantSensors();
-                    return _app.Stats.Hardware.Main is { } gpu ? string.Join("  ", new[] { gpu.Load is { } load ? load + "%" : null, SystemStats.Degrees(gpu.Temperature) }.OfType<string>()) : null;
+                    return _app.Stats.Hardware.Main is { } gpu ? string.Join("  ", new[] { gpu.Load is { } load ? L.Percent(load) : null, SystemStats.Degrees(gpu.Temperature) }.OfType<string>()) : null;
                 }, 60, () => string.Join("\n", _app.Stats.Hardware.Gpus.Select(g => g.Name)), () => HardwareState.IsHot(_app.Stats.Hardware.Main?.Temperature));
                 break;
             case BarItem.Fan:
@@ -408,7 +408,7 @@ public sealed class StatusStrip : StackPanel
             Text(glyph, power.PluggedIn ? step switch { 9 => "\uE83E", 10 => "\uEA93", _ => ((char)(0xE85A + step)).ToString() } : step == 10 ? "\uE83F" : ((char)(0xE850 + step)).ToString());
             if (percent <= 20 && !power.PluggedIn) glyph.Foreground = Ui.Theme.Red; else glyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
             Make.Show(label, _app.Settings.Current.BarBatteryPercent);
-            Text(label, percent + "%");
+            Text(label, L.Percent(percent));
             string tip = T("Baterai {0}%", percent) + (power.PluggedIn ? "  ·  " + T("Terhubung listrik") : "");
             if (!Equals(button.ToolTip, tip)) button.ToolTip = tip;
         });

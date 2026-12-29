@@ -33,7 +33,7 @@ public partial class SystemPage : PageView
         public void Set(int? percent, string name, string detail, bool alarm = false)
         {
             _ring.Set((percent ?? 0) / 100.0, alarm ? Ui.Theme.Red : Ui.Theme.Accent, Ui.Theme.Track);
-            _value.Text = percent is int p ? $"{p}%" : "–";
+            _value.Text = percent is int p ? L.Percent(p) : "–";
             (_name.Text, _detail.Text) = (name, detail);
             if (alarm) _detail.Foreground = Ui.Theme.Red; else _detail.SetResourceReference(TextBlock.ForegroundProperty, "FgDim");
         }

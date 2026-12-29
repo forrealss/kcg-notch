@@ -15,6 +15,7 @@ public partial class RemindersPage : PageView
     public RemindersPage(AppServices app) : base(app)
     {
         InitializeComponent();
+        QuickText.Warm();
         Entry.Changed += ShowPreview;
         Entry.Submitted += () =>
         {
@@ -49,10 +50,12 @@ public partial class RemindersPage : PageView
     private void ShowPreview()
     {
         var reminder = QuickText.Reminder(Entry.Text);
-        Preview.Text = Entry.Text.Trim().Length == 0 ? "" : reminder is null ? T("Tambahkan jaraknya, misalnya: setiap 2 jam")
-            : ReminderBook.Interval(new(0, "", reminder.EveryMinutes, reminder.At, DateTime.Now, Repeat: reminder.Repeat?.From(DateTime.Now)));
+        Preview.Text = Entry.Text.Trim().Length == 0 ? "" : reminder is null ? T("Tambahkan jaraknya, misalnya: setiap 2 jam") : Describe(Reminder.From(reminder, 0, DateTime.Now));
         Preview.Tint(reminder is null ? "FgDim" : "Fg");
     }
+
+    private static string Describe(Reminder item) => T("{0}, berikutnya {1}", ReminderBook.Interval(item),
+        item.Next() is var next && next.Date == DateTime.Today ? TaskText.Clock(next) : $"{TaskText.DayInline(next, DateTime.Now)} {TaskText.Clock(next)}");
 
     private void Build()
     {
@@ -69,11 +72,9 @@ public partial class RemindersPage : PageView
         toggle.SetResourceReference(FrameworkElement.StyleProperty, "Switch");
         AutomationProperties.SetName(toggle, item.Text);
         toggle.WhenToggled(on => App.Reminders.Change((b, now) => b.Change(item.Id, r => r with { Enabled = on, Last = now })));
-        var next = item.Next();
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 0, 6) };
         text.Children.Add(new TextBlock { Text = item.Text, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }.Own());
-        text.Children.Add(Make.Text(item.Enabled ? T("{0}, berikutnya {1}", ReminderBook.Interval(item), next.Date == DateTime.Today ? TaskText.Clock(next) : $"{TaskText.DayInline(next, DateTime.Now)} {TaskText.Clock(next)}")
-            : T("{0}, mati", ReminderBook.Interval(item)), "Dim", 12.5));
+        text.Children.Add(Make.Text(item.Enabled ? Describe(item) : T("{0}, mati", ReminderBook.Interval(item)), "Dim", 12.5));
         if (!item.Enabled) text.Opacity = 0.6;
         var main = new DockPanel();
         main.Children.Add(toggle);
