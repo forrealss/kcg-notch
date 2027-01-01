@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    HanzDeck untuk Linux. Tampilannya kode yang sama dengan Lekuk.App: berkas C# dikompilasi langsung dari sana, dan XAML-nya
+    diterjemahkan Lekuk.Xaml saat build. Folder Wpf menyediakan nama-nama WPF yang dipakai kode itu, di atas Avalonia.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>hanzdeck</AssemblyName>
+    <!-- Nomor beta dari tag rilisnya, dipakai pencari pembaruan. -->
+    <Beta Condition="'$(Beta)' == ''">0</Beta>
+    <AssemblyVersion>$(Version).$(Beta)</AssemblyVersion>
+    <RootNamespace>Lekuk.App</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Kode bersama sudah diperiksa nullable-nya di proyek Windows; anotasi Avalonia berbeda. AVLN3001: halaman dibuat dengan AppServices. -->
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8620;CS8621;CS8622;CS8625;CS8629;CS8764;CS8765;CS8767;CS8605;CS8602;AVLN3001</NoWarn>
+    <!-- Folder Gaya digabungkan ke hasil terjemahan, bukan dikompilasi sendiri. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Gaya\**</DefaultItemExcludes>
+    <Shared>..\Lekuk.App\</Shared>
+  </PropertyGroup>
+  <!-- Berkas yang hanya untuk Windows. Sebagian besar punya padanan dengan nama yang sama di folder Khusus. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Huruf\*.ttf" />
+    <EmbeddedResource Include="Khusus\Kata.json" LogicalName="Kata.json" />
+    <WindowsOnly Include="Program.cs;App.xaml.cs;Cleanup.cs;TrayIcon.cs" />
+    <WindowsOnly Include="Ui\Direction.Own.cs;Ui\Guard.cs;Ui\Painter.cs;Ui\Images.cs;Ui\DrawnElement.cs;Ui\SettingsSwitch.cs;Ui\BareButton.cs;Ui\Swatch.cs;Ui\Native.cs;Ui\Probe.cs;Ui\SvgImage.cs;Ui\Flyout.Open.cs" />
+    <WindowsOnly Include="Docking\TrayIcons.cs;Services\Updater.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(Shared)**\*.cs" Exclude="$(Shared)obj\**;$(Shared)bin\**;@(WindowsOnly->'$(Shared)%(Identity)')" LinkBase="Bersama" />
+    <SharedXaml Include="$(Shared)**\*.xaml" Exclude="$(Shared)obj\**;$(Shared)bin\**;$(Shared)App.xaml" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <!-- 5.1.1 yang terakhir memakai SkiaSharp yang sama dengan Avalonia; yang lebih baru tidak cocok dengan pustaka Linux-nya. -->
+    <PackageReference Include="Svg.Skia" Version="5.1.1" />
+    <ProjectReference Include="..\Lekuk.Core\Lekuk.Core.csproj" />
+    <ProjectReference Include="..\Lekuk.Linux\Lekuk.Linux.csproj" />
+    <ProjectReference Include="..\Lekuk.Xaml\Lekuk.Xaml.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishReadyToRun" />
+    <InternalsVisibleTo Include="Lekuk.Linux.Tests" />
+    <InternalsVisibleTo Include="Lekuk.Linux.Gambar" />
+    <Using Static="true" Include="Lekuk.Core.L" />
+  </ItemGroup>
+  <Target Name="TranslateXaml" DependsOnTargets="ResolveProjectReferences" BeforeTargets="GenerateMSBuildEditorConfigFileShouldRun;GenerateAvaloniaResources;CoreCompile">
+    <PropertyGroup>
+      <!-- Garis miring biasa, karena alamatnya dipakai apa adanya oleh perintah di bawah, juga di Linux. -->
+      <XamlOut>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)xaml/</XamlOut>
+      <XamlNames>@(SharedXaml->'%(RecursiveDir)%(Filename)%(Extension)')</XamlNames>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)../Lekuk.Xaml/bin/$(Configuration)/net10.0/Lekuk.Xaml.dll&quot; &quot;$(MSBuildThisFileDirectory)../Lekuk.App&quot; &quot;$(XamlOut)&quot; &quot;$(MSBuildThisFileDirectory)Gaya&quot; &quot;$(XamlNames)&quot;" />
+    <ItemGroup>
+      <AvaloniaXaml Include="@(SharedXaml->'$(XamlOut)%(RecursiveDir)%(Filename).axaml')" Link="%(RecursiveDir)%(Filename).axaml" />
+      <Compile Include="$(XamlOut)Anggota.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

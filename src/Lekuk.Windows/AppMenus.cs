@@ -1,10 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <param name="Shortcut">Pintasan yang tertulis di menunya, misalnya Ctrl+S.</param>
-/// <param name="Command">0 bila hanya membuka submenu.</param>
-public sealed record MenuEntry(string Text, string Shortcut, int Command, nint Submenu, bool IsEnabled, bool IsChecked, bool IsSeparator);
+namespace Lekuk.Platform;
 
 /// <summary>
 /// Menu klasik (File, Edit, …) milik jendela lain. Hanya aplikasi yang memakai menu bawaan Windows yang punya;

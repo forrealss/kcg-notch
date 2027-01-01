@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using static Lekuk.Windows.AudioControl;
+using static Lekuk.Platform.AudioControl;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Memilih perangkat suara bawaan dan menyambungkan headset Bluetooth. Jangan dipanggil dari thread tampilan.</summary>
 public static class AudioLinks

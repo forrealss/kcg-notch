@@ -5,10 +5,13 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Lekuk.App.Pages;
 using Lekuk.App.Ui;
+using Lekuk.App.Widgets;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Core.Widgets;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -77,8 +80,8 @@ public partial class SettingsWindow : Window
         Find.TextChanged += (_, _) => Search();
         Find.PreviewKeyDown += OnFindKey;
         // Dibaca begitu kolomnya dipilih, supaya huruf pertama tidak tersendat.
-        Find.GotKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(() => _index ??= ReadRows(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        PreviewKeyDown += (_, e) => { if (!_recording && e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Find.Focus(); Find.SelectAll(); e.Handled = true; } };
+        Find.GotKeyboardFocus += (_, _) => Dispatcher.BeginInvoke(() => _index ??= ReadRows(), DispatcherPriority.ApplicationIdle);
+        this.PreviewKeyDown += (_, e) => { if (!_recording && e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Find.Focus(); Find.SelectAll(); e.Handled = true; } };
 
         ShowStatus();
         _settings.Saved += ShowStatus;
@@ -203,13 +206,12 @@ public partial class SettingsWindow : Window
         {
             if (Sections.SelectedItem is not ListBoxItem { Tag: Target selected } || target != selected) return;
             if (_shown.FirstOrDefault(r => r.Tag as string == target.Row && r.IsVisible) is not { } row) return;
-            Scroll.ScrollToVerticalOffset(Math.Max(0, row.TranslatePoint(default, RowsPanel).Y - 32));
-            var mark = Theme.Accent.Clone();
-            mark.Opacity = 0.25;
+            Scroll.ScrollToVerticalOffset(Math.Max(0, Native.CornerIn(row, RowsPanel).Y - 32));
+            var mark = new SolidColorBrush(((SolidColorBrush)Ui.Theme.Accent).Color) { Opacity = 0.25 };
             if (row is Border border) border.Background = mark;
             else if (row is TextBlock heading) heading.Background = mark;
-            mark.Play(Brush.OpacityProperty, new DoubleAnimation(0.25, 0, Motion.Time(1150)) { BeginTime = TimeSpan.FromMilliseconds(550) });
-        }, System.Windows.Threading.DispatcherPriority.Loaded);
+            mark.Play(SolidColorBrush.OpacityProperty, new DoubleAnimation(0.25, 0, Motion.Time(1150)) { BeginTime = TimeSpan.FromMilliseconds(550) });
+        }, DispatcherPriority.Loaded);
     }
 
     public void Select(int index)
@@ -275,7 +277,7 @@ public partial class SettingsWindow : Window
         RowsPanel.Children.Clear();
         SectionTitle.Text = T(_sections[_section].Title);
         _sections[_section].Build();
-        if (focus is not null) Dispatcher.BeginInvoke(() => Refocus(focus), System.Windows.Threading.DispatcherPriority.Loaded);
+        if (focus is not null) Dispatcher.BeginInvoke(() => Refocus(focus), DispatcherPriority.Loaded);
     }
 
     private void BuildLook()
@@ -288,12 +290,18 @@ public partial class SettingsWindow : Window
         Choice("Isian latar", [("Polos", SurfaceFill.Plain), ("Gradasi lembut", SurfaceFill.Soft), ("Gradasi penuh", SurfaceFill.Full)], s.SurfaceFill, (x, v) => { x.SurfaceFill = v; Dispatcher.BeginInvoke(Build); });
         if (s.SurfaceFill == SurfaceFill.Full) ColorRow("Warna kedua", s.SurfaceColor2, (x, v) => x.SurfaceColor2 = v);
         Range("Butiran", 0, 100, 5, "%", s.SurfaceGrain, (x, v) => x.SurfaceGrain = v);
-        Range("Kepekatan latar", 40, 100, 5, "%", s.OpacityPercent, (x, v) => x.OpacityPercent = v);
+        if (s.Backdrop == NotchBackdrop.Plain) Range("Kepekatan latar", 40, 100, 5, "%", s.OpacityPercent, (x, v) => x.OpacityPercent = v);
+        else
+        {
+            Range("Keburaman kaca", 0, 100, 5, "%", s.GlassBlur, (x, v) => x.GlassBlur = v);
+            Range("Kepekatan warna kaca", 20, 100, 5, "%", s.GlassTint, (x, v) => x.GlassTint = v);
+            Note("Kacanya memakai wallpaper yang diburamkan. Di wallpaper terang, warnanya dipekatkan seperlunya supaya teks tetap terbaca.");
+        }
         AccentRow(s.Accent);
 
         Header("Bentuk");
-        Choice("Gaya", [("Menempel di tepi", NotchStyle.Attached), ("Melayang", NotchStyle.Floating)],
-            s.Style, (x, v) => { x.Style = v; Dispatcher.BeginInvoke(Build); });
+        Choice("Gaya", [("Klasik", (NotchStyle.Attached, NotchBackdrop.Plain)), ("Kaca buram", (NotchStyle.Attached, NotchBackdrop.Glass)), ("Melayang", (NotchStyle.Floating, NotchBackdrop.Plain)), ("Melayang, kaca buram", (NotchStyle.Floating, NotchBackdrop.Glass))],
+            (s.Style, s.Backdrop), (x, v) => { (x.Style, x.Backdrop) = v; Dispatcher.BeginInvoke(Build); });
         var margin = Range("Jarak dari tepi atas", 0, 24, 1, " px", s.TopMargin, (x, v) => x.TopMargin = v);
         margin.IsEnabled = s.Style == NotchStyle.Floating;
         var main = DisplayInfo.Primary();
@@ -346,7 +354,13 @@ public partial class SettingsWindow : Window
         AutomationProperties.SetName(plain, T("Pulihkan susunan slot"));
         Choice("Cincin status", [("Tanpa cincin", StatusRing.None), ("Baterai", StatusRing.Battery), ("Target air", StatusRing.Water), ("Tugas selesai", StatusRing.Tasks)], s.Ring, (x, v) => x.Ring = v);
         Toggle("Tampilkan persentase cincin", s.RingPercent, (x, v) => x.RingPercent = v);
+
+        Header("Mata");
         Toggle("Mata yang berkedip saat bagian tengah kosong", s.IdleEyes, (x, v) => x.IdleEyes = v);
+        Choice("Gaya mata", [("Bersinar", EyeStyle.Glow), ("Klasik", EyeStyle.Classic)], s.EyeStyle, (x, v) => x.EyeStyle = v);
+        Toggle("Melirik ke arah kursor", s.EyesFollow, (x, v) => x.EyesFollow = v);
+        Toggle("Terpejam saat kata sandi diketik", s.EyesShy, (x, v) => x.EyesShy = v);
+        Note("HanzDeck hanya menanyakan ke Windows apakah kolom yang dipakai kolom sandi. Isinya tidak pernah dibaca.");
 
         Header("Kegiatan di tengah");
         Note("Kegiatan yang sedang berlangsung tampil di sebelah isi slot tengah.");
@@ -378,8 +392,14 @@ public partial class SettingsWindow : Window
     {
         var s = _settings.Current;
         Header("Beranda");
-        Choice("Lebar halaman", [("Biasa", false), ("Melebar", true)], s.HomeWide, (x, v) => x.HomeWide = v);
-        Note("Mode melebar menambahkan teks yang terakhir disalin dan baris pintasan di bawah jam.");
+        Choice("Isi halaman", [("Ringkas", false), ("Lengkap", true)], s.HomeWide, (x, v) => x.HomeWide = v);
+        Note("Mode lengkap menambahkan teks yang terakhir disalin dan baris pintasan di bawah jam.");
+        Header("Hari ini");
+        (string, WidgetKind)[] kinds = [.. WidgetGrid.ForNotch.Select(k => (WidgetText.Name(k), k))];
+        // Memilih widget yang sudah tampil di sebelahnya menukar letak keduanya.
+        Choice("Widget pertama", kinds, s.TodayWidgets[0], (x, v) => { x.TodayWidgets = [v, v == x.TodayWidgets[1] ? x.TodayWidgets[0] : x.TodayWidgets[1]]; Dispatcher.BeginInvoke(Build); });
+        Choice("Widget kedua", kinds, s.TodayWidgets[1], (x, v) => { x.TodayWidgets = [v == x.TodayWidgets[0] ? x.TodayWidgets[1] : x.TodayWidgets[0], v]; Dispatcher.BeginInvoke(Build); });
+        Note("Tampil di halaman Hari ini, di sebelah acara pekan ini dan notifikasi terbaru.");
         Header("Pintasan");
         ItemList(x => x.Shortcuts, x => T(x.Name), (x, v) => x.Shortcuts = v);
         Action("Aplikasi, berkas, folder, atau alamat web", "Tambah pintasan", () =>
@@ -391,7 +411,7 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>Bagian yang bisa ditekan di sebuah baris daftar, supaya fokus keyboard ikut pindah bersama barisnya.</summary>
-    private sealed record ListPart(int List, object Item, int Index, int Part, Control Control);
+    private sealed record ListPart(int List, object Item, int Index, int Part, FrameworkElement Control);
     private readonly List<ListPart> _parts = [];
     private readonly List<Func<bool>> _lists = []; // apakah isinya masih sama dengan yang ditampilkan
 
@@ -419,10 +439,24 @@ public partial class SettingsWindow : Window
         for (int i = 0; i < controls.Length; i++)
         {
             panel.Children.Add(controls[i]);
-            if (_into is null) _parts.Add(new(list, item, index, i, controls[i]));
+            if (_into is null) _parts.Add(new(list, item, index, i + 1, controls[i]));
         }
         return panel;
     }
+
+    private RowGrip Grip(int list, object item, int index, string label)
+    {
+        var grip = new RowGrip { ToolTip = T("Tahan lalu geser untuk mengurutkan. Dengan keyboard, tekan panah atas atau bawah.") };
+        AutomationProperties.SetName(grip, T("Urutkan {0}", label));
+        if (_into is null) _parts.Add(new(list, item, index, 0, grip));
+        return grip;
+    }
+
+    private RowSorter Sorter<TItem>(Func<AppSettings, TItem[]> get, Action<AppSettings, TItem[]> set, TItem[] shown) where TItem : notnull =>
+        _sorter = new(Rows, Scroll, (from, to) => EditList(get, set, shown[from], (now, at) => Reorder.Move(now, at, at + to - from)));
+
+    /// <summary>Daftar terakhir di bagian ini, untuk pemeriksa tampilan.</summary>
+    internal RowSorter? _sorter;
 
     /// <summary>Mengubah susunan terbaru, bukan yang sedang ditampilkan: Dock misalnya juga bisa diatur dengan menyeret ikonnya.</summary>
     private void EditList<TItem>(Func<AppSettings, TItem[]> get, Action<AppSettings, TItem[]> set, TItem item, Action<List<TItem>, int> change) where TItem : notnull => _settings.Update(s =>
@@ -434,30 +468,26 @@ public partial class SettingsWindow : Window
         set(s, [.. now]);
     });
 
-    private static void Swap<TItem>(List<TItem> list, int a, int b)
-    {
-        if (b >= 0 && b < list.Count) (list[a], list[b]) = (list[b], list[a]);
-    }
-
     /// <summary>Daftar yang bisa diurutkan dan dikurangi. Halamannya dibangun ulang sendiri setelah isinya berubah.</summary>
     private void ItemList<TItem>(Func<AppSettings, TItem[]> get, Func<TItem, string> name, Action<AppSettings, TItem[]> set) where TItem : notnull
     {
         var items = get(_settings.Current);
         int list = WatchList(get);
+        var sorter = Sorter(get, set, items);
         for (int i = 0; i < items.Length; i++)
         {
             var item = items[i];
-            var panel = ListButtons(list, item, i,
-                Move("\uE70E", "Naikkan", i > 0, () => EditList(get, set, item, (now, at) => Swap(now, at, at - 1))),
-                Move("\uE70D", "Turunkan", i < items.Length - 1, () => EditList(get, set, item, (now, at) => Swap(now, at, at + 1))),
-                Move("\uE74D", "Hapus", true, () => EditList(get, set, item, (now, at) => now.RemoveAt(at))));
-            Row(name(item), panel, panel);
+            string label = T(name(item));
+            var grip = Grip(list, item, i, label);
+            var panel = ListButtons(list, item, i, Move("\uE74D", "Hapus", true, () => EditList(get, set, item, (now, at) => now.RemoveAt(at))));
+            sorter.Add((Border)Row(label, panel, panel, leading: grip), grip);
         }
     }
 
     private static Button Move(string icon, string name, bool enabled, Action click)
     {
-        var glyph = new TextBlock { Text = icon, FontFamily = (System.Windows.Media.FontFamily)Application.Current.Resources["Icons"], FontSize = 12 };
+        var glyph = new TextBlock { Text = icon, FontSize = 12 };
+        glyph.SetResourceReference(TextBlock.FontFamilyProperty, "Icons");
         var button = new Button { Content = glyph, IsEnabled = enabled, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(4, 0, 0, 0), ToolTip = T(name) };
         AutomationProperties.SetName(button, T(name));
         button.Click += (_, _) => click();
@@ -523,8 +553,9 @@ public partial class SettingsWindow : Window
         Header("Rak dan clipboard");
         Choice("Tampilan", [("Bento", ShelfStyle.Bento), ("Klasik", ShelfStyle.Classic)], s.ShelfStyle, (x, v) => x.ShelfStyle = v);
         Toggle("Mulai dengan rak kosong", s.ShelfStartEmpty, (x, v) => x.ShelfStartEmpty = v);
-        Header("Riwayat teks");
+        Header("Riwayat salinan");
         Toggle("Catat teks yang disalin", s.ClipboardEnabled, (x, v) => x.ClipboardEnabled = v);
+        Toggle("Catat juga gambar yang disalin", s.ClipboardImages, (x, v) => x.ClipboardImages = v);
         Note("Riwayat hanya ada di memori dan hilang saat HanzDeck ditutup. Isi yang ditandai rahasia oleh pengelola kata sandi tidak dicatat.");
         Range("Jumlah yang diingat", 5, 200, 5, "", s.ClipboardLimit, (x, v) => x.ClipboardLimit = v);
         Toggle("Klik langsung menempel", s.ClipboardPasteOnClick, (x, v) => x.ClipboardPasteOnClick = v);
@@ -543,8 +574,21 @@ public partial class SettingsWindow : Window
         Toggle("Lirik menyala mengikuti lagu", s.LyricsGlow, (x, v) => x.LyricsGlow = v);
         Note("Hurufnya menyala bertahap seperti karaoke, dan latar notch mengikuti warna sampul. Waktu tiap hurufnya perkiraan.");
         Range("Koreksi waktu lirik", -5000, 5000, 100, T(" ms"), s.LyricsOffsetMs, (x, v) => x.LyricsOffsetMs = v, 74);
+        Header("Lirik melayang");
         Toggle("Tampilkan lirik melayang", s.FloatingLyrics, (x, v) => x.FloatingLyrics = v);
         Toggle("Kunci lirik melayang (klik tembus)", s.FloatingLyricsLocked, (x, v) => x.FloatingLyricsLocked = v);
+        Note("Selama tidak dikunci, liriknya bisa diseret. Saat terkunci, arahkan mouse ke liriknya lalu klik Buka kunci. Pintasan keyboard, halaman Musik, dan klik kanan ikon HanzDeck di dekat jam juga bisa membukanya.");
+        Toggle("Lirik layar penuh", s.LyricsFull, (x, v) => { x.LyricsFull = v; Dispatcher.BeginInvoke(Build); });
+        Note("Klik dua kali pada liriknya untuk berganti antara layar penuh dan ukuran biasa. Di layar penuh, tombolnya ada di tengah bawah.");
+        Choice("Latar lirik", [("Transparan, hanya teks", LyricsBack.None), ("Warna lagu", LyricsBack.Song), ("Kaca dari sampul lagu", LyricsBack.Glass), ("Polos", LyricsBack.Solid)], s.LyricsBack, (x, v) => { x.LyricsBack = v; Dispatcher.BeginInvoke(Build); });
+        if (s.LyricsBack != LyricsBack.None) Range("Kepekatan latar lirik", 20, 100, 5, "%", s.LyricsBackOpacity, (x, v) => x.LyricsBackOpacity = v);
+        Choice("Warna huruf", [("Putih", LyricsInk.White), ("Warna aksen", LyricsInk.Accent), ("Warna sampul", LyricsInk.Cover)], s.LyricsInk, (x, v) => x.LyricsInk = v);
+        Choice("Sampul dan tombol musik", [("Saat ditunjuk", LyricsHeader.Hover), ("Selalu", LyricsHeader.Always), ("Tidak ditampilkan", LyricsHeader.Never)], s.LyricsHeader, (x, v) => x.LyricsHeader = v);
+        Choice("Baris yang tampil", [("1", 1), ("3", 3), ("5", 5), ("7", 7)], s.LyricsLines, (x, v) => x.LyricsLines = v);
+        Range("Ukuran huruf lirik", 18, 44, 1, " px", s.LyricsSize, (x, v) => x.LyricsSize = v);
+        if (!s.LyricsFull) Range("Lebar lirik", 420, 1100, 20, " px", s.LyricsWidth, (x, v) => x.LyricsWidth = v, 74);
+        Toggle("Rata tengah", s.LyricsCentered, (x, v) => x.LyricsCentered = v);
+        Toggle("Buramkan baris lain", s.LyricsBlur, (x, v) => x.LyricsBlur = v);
     }
 
     private void BuildAi()
@@ -563,9 +607,12 @@ public partial class SettingsWindow : Window
         Toggle("Buka sebentar saat selesai atau gagal", s.PeekWhenDone, (x, v) => x.PeekWhenDone = v);
     }
 
+    /// <summary>Melebar mengikuti pilihan yang panjang, supaya tidak terpotong di bahasa lain.</summary>
+    private static ComboBox Combo() => new() { MinWidth = 222, MaxWidth = 320 };
+
     private void Choice<TValue>(string label, (string Text, TValue Value)[] options, TValue current, Action<AppSettings, TValue> set)
     {
-        var box = new ComboBox { Width = 222 };
+        var box = Combo();
         foreach (var option in options) box.Items.Add(T(option.Text));
         box.SelectedIndex = Array.FindIndex(options, o => EqualityComparer<TValue>.Default.Equals(o.Value, current));
         box.SelectionChanged += (_, _) =>
@@ -583,7 +630,9 @@ public partial class SettingsWindow : Window
     private FrameworkElement Range(string label, int min, int max, int step, Func<int, string> text, int current, Action<AppSettings, int> set,
         double valueWidth = 64, Func<AppSettings, int>? read = null, int? keyStep = null)
     {
-        var value = new TextBlock { Text = text(current), MinWidth = Math.Max(62, valueWidth), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        // Lebarnya tetap selama digeser, supaya penggesernya tidak ikut bergerak.
+        double widest = new[] { min, max, current }.Max(v => Make.WidthOf(text(v), 13, FontFamily)) + 10;
+        var value = new TextBlock { Text = text(current), MinWidth = new[] { 62, valueWidth, widest }.Max(), FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 0), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         var slider = new Slider
         {
             Minimum = min, Maximum = max, Value = current, Width = 160,
@@ -614,6 +663,7 @@ public partial class SettingsWindow : Window
 
     private void Action(string label, string button, Action click)
     {
+        if (Native.Skips(label)) return;
         var element = new Button { Content = T(button) };
         element.Click += (_, _) => click();
         Row(label, element, element);
@@ -621,6 +671,7 @@ public partial class SettingsWindow : Window
 
     private void Toggle(string label, bool current, Action<AppSettings, bool> set)
     {
+        if (Native.Skips(label)) return;
         var box = new SettingsSwitch { IsChecked = current, MinWidth = 0 };
         box.WhenToggled(on => _settings.Update(s => set(s, on)));
         Row(label, box, box);

@@ -161,13 +161,13 @@ public partial class IntroWindow : Window
         var colors = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
         foreach (var (name, color) in new[] { ("Hijau", "#34C759"), ("Biru", "#0A84FF"), ("Jingga", "#FF9F0A"), ("Merah muda", "#FF6482"), ("Ungu", "#BF5AF2") })
         {
-            var swatch = new RadioButton { GroupName = "aksen", Style = null, Template = SettingsWindow.SwatchTemplate([color, color]), IsChecked = s.Accent == color, ToolTip = T(name), Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 6, 0) };
+            var swatch = new RadioButton { GroupName = "aksen", Style = null, Template = Swatch.Template([color, color]), IsChecked = s.Accent == color, ToolTip = T(name), Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 6, 0) };
             AutomationProperties.SetName(swatch, T(name));
             swatch.Checked += (_, _) => _app.Settings.Update(x => x.Accent = color);
             colors.Children.Add(swatch);
         }
         Choices.Children.Add(Line("Warna aksen", colors));
-        Choices.Children.Add(Line("Gaya", Tiles("gaya", s.Style, (x, v) => x.Style = v, ("Menempel di tepi", NotchStyle.Attached), ("Melayang", NotchStyle.Floating))));
+        Choices.Children.Add(Line("Gaya", Tiles("gaya", (s.Style, s.Backdrop), (x, v) => (x.Style, x.Backdrop) = v, ("Klasik", (NotchStyle.Attached, NotchBackdrop.Plain)), ("Kaca buram", (NotchStyle.Attached, NotchBackdrop.Glass)), ("Melayang", (NotchStyle.Floating, NotchBackdrop.Plain)))));
     }
 
     private void BuildRest()
@@ -224,7 +224,7 @@ public partial class IntroWindow : Window
 
     private RadioButton Tile(string text, string group, bool chosen, Action pick)
     {
-        var tile = new RadioButton { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }, GroupName = group, IsChecked = chosen, Style = (Style)FindResource("Tile") };
+        var tile = new RadioButton { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center }, GroupName = group, IsChecked = chosen, Style = (Style)this.FindResource("Tile") };
         AutomationProperties.SetName(tile, text);
         tile.Checked += (_, _) => pick();
         return tile;

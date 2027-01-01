@@ -2,7 +2,7 @@ using System.IO;
 using System.Windows.Input;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -15,7 +15,7 @@ public sealed class DockActions(AppServices app, DockHost host)
         {
             case DockKind.Separator: break;
             case DockKind.Start: app.ToggleStart(new(window.Device, window.CenterOf(tile), false)); break;
-            case DockKind.Search: app.OpenPage(NotchPage.Search); break;
+            case DockKind.Search: app.ToggleSpotlight(); break;
             case DockKind.Control: app.OpenPage(NotchPage.Control); break;
             case DockKind.Notes: app.OpenPage(NotchPage.Notes); break;
             case DockKind.Player: if (app.Media.Current is null) app.OpenPage(NotchPage.Music); else _ = app.Media.PlayPause(); break;

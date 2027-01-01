@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Ui;
 
@@ -17,7 +17,7 @@ public static class IconLoader
         for (int i = 0; i < 3; i++)
         {
             var thread = new Thread(() => { foreach (var job in Work.GetConsumingEnumerable()) job(); }) { IsBackground = true, Name = "Ikon" };
-            thread.SetApartmentState(ApartmentState.STA);
+            if (OperatingSystem.IsWindows()) thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
         }
     }

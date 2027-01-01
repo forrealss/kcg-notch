@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core.Desk;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Pages;
 
@@ -45,7 +45,7 @@ public partial class ColorPage : PageView
 
     private string Hex => $"#{_color.R:X2}{_color.G:X2}{_color.B:X2}";
 
-    public override Size PageSize => _state == CameraState.Running ? new(640, 282) : new(560, 238);
+    public override double PageHeight => _state == CameraState.Running ? 282 : 238;
 
     protected override void OnHidden() => Stop();
 
@@ -116,6 +116,7 @@ public partial class ColorPage : PageView
         if (_image is null || _image.PixelWidth != frame.Width || _image.PixelHeight != frame.Height)
             Picture.ImageSource = _image = new(frame.Width, frame.Height, 96, 96, PixelFormats.Bgr32, null);
         _image.WritePixels(new(0, 0, frame.Width, frame.Height), frame.Pixels, frame.Width * 4, 0);
+        Native.Repaint(Picture);
 
         // Diratakan antar gambar supaya nama dan kodenya tidak berkedip.
         var s = _smooth ?? average;

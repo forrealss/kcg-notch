@@ -40,10 +40,10 @@ public partial class AiPage : PageView
 
     public static Brush StateColor(AiState state) => state switch
     {
-        AiState.Working => Theme.Blue,
-        AiState.NeedsPermission or AiState.NeedsReply => Theme.Orange,
-        AiState.Done => Theme.Green,
-        AiState.Failed => Theme.Red,
-        _ => Theme.Gray,
+        AiState.Working => Ui.Theme.Blue,
+        AiState.NeedsPermission or AiState.NeedsReply => Ui.Theme.Orange,
+        AiState.Done => Ui.Theme.Green,
+        AiState.Failed => Ui.Theme.Red,
+        _ => Ui.Theme.Gray,
     };
 }

@@ -5,7 +5,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -20,15 +20,15 @@ public sealed class CaptureOverlay : Window
     private Point? _start;
     private bool _finished;
 
-    public CaptureOverlay(BitmapSource image, ScreenRect monitor, IReadOnlyList<ScreenRect> windows, Action<ScreenRect?> done)
+    public CaptureOverlay(BitmapSource image, ScreenRect monitor, IReadOnlyList<ScreenRect> windows, Action<ScreenRect?> done, string? hint = null)
     {
         (_monitor, _windows, _done) = (monitor, windows, done);
         (Title, WindowStyle, ResizeMode, ShowInTaskbar, Topmost, Cursor, Background) =
             (T("Pilih area layar"), WindowStyle.None, ResizeMode.NoResize, false, true, Cursors.Cross, Brushes.Black);
         (WindowStartupLocation, Left, Top, Width, Height) = (WindowStartupLocation.Manual, -32000, -32000, 10, 10);
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
 
-        var text = Make.Text(T("Seret untuk memilih area, klik untuk satu jendela, Enter untuk seluruh layar, Esc untuk batal."), null, 13);
+        var text = Make.Text(hint ?? T("Seret untuk memilih area, klik untuk satu jendela, Enter untuk seluruh layar, Esc untuk batal."), null, 13);
         text.Foreground = Brushes.White;
         _hint = new()
         {
@@ -42,10 +42,10 @@ public sealed class CaptureOverlay : Window
         Content = root;
 
         SourceInitialized += (_, _) => ScreenCapture.Cover(new WindowInteropHelper(this).Handle, monitor);
-        MouseLeftButtonDown += (_, e) => { CaptureMouse(); Begin(e.GetPosition(this)); };
-        MouseMove += (_, e) => MoveTo(e.GetPosition(this));
-        MouseLeftButtonUp += (_, e) => { ReleaseMouseCapture(); End(e.GetPosition(this)); };
-        MouseRightButtonUp += (_, _) => Finish(null);
+        this.MouseLeftButtonDown += (_, e) => { this.CaptureMouse(); Begin(e.GetPosition(this)); };
+        this.MouseMove += (_, e) => MoveTo(e.GetPosition(this));
+        this.MouseLeftButtonUp += (_, e) => { this.ReleaseMouseCapture(); End(e.GetPosition(this)); };
+        this.MouseRightButtonUp += (_, _) => Finish(null);
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape) Finish(null);
@@ -105,7 +105,7 @@ public sealed class CaptureOverlay : Window
     }
 
     /// <summary>Lapisan gelap dengan lubang pada bagian yang dipilih.</summary>
-    private sealed class Shade : FrameworkElement
+    private sealed class Shade : DrawnElement
     {
         private static readonly Brush Dim = Frozen(Color.FromArgb(0x80, 0, 0, 0)), Label = Frozen(Color.FromArgb(0xE6, 0x08, 0x08, 0x0A));
         private Rect? _hole;
@@ -123,10 +123,10 @@ public sealed class CaptureOverlay : Window
             var all = new Rect(RenderSize);
             if (_hole is not { } hole) { dc.DrawRectangle(Dim, null, all); return; }
             dc.DrawGeometry(Dim, null, new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(all), new RectangleGeometry(hole)));
-            dc.DrawRectangle(null, new Pen(Theme.Accent, 2), hole);
+            dc.DrawRectangle(null, new Pen(Ui.Theme.Accent, 2), hole);
             if (_text.Length == 0) return;
             var text = new FormattedText(_text, Culture, FlowDirection.LeftToRight, new Typeface("Segoe UI Variable Text"), 12.5, Brushes.White, VisualTreeHelper.GetDpi(this).PixelsPerDip);
-            double x = Math.Clamp(hole.Right - text.Width - 16, 4, all.Width - text.Width - 20), y = hole.Bottom + 8 + 24 > all.Height ? hole.Bottom - 32 : hole.Bottom + 8;
+            double x = Math.Clamp(hole.Right - text.Width - 16, 4, Math.Max(4, all.Width - text.Width - 20)), y = hole.Bottom + 8 + 24 > all.Height ? hole.Bottom - 32 : hole.Bottom + 8;
             dc.DrawRoundedRectangle(Label, null, new Rect(x, y, text.Width + 16, 24), 12, 12);
             dc.DrawText(text, new Point(x + 8, y + 12 - text.Height / 2));
         }

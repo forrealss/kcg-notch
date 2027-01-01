@@ -22,6 +22,7 @@ public partial class App : Application
     private Docking.DockHost? _dock;
     private Docking.BarHost? _bar;
     private Docking.StartHost? _start;
+    private Spotlight.SpotlightHost? _spotlight;
     private Docking.StageHost? _stage;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -55,6 +56,7 @@ public partial class App : Application
         string data = Program.CustomFolder ?? AppServices.DefaultFolder;
         if (Program.CustomFolder is null) SettingsWindow.KeepStartsWithWindows();
         new ErrorLog(data).Watch(this, () => { if (!_stopping) Restart(null); });
+        Lekuk.Core.Daily.Backups.Apply(data); // cadangan yang dipilih pengguna sebelum memulai ulang
         _services = CreateServices(data, e.Args is [Program.InLanguage, var code] ? code : null);
         // Pemasangan baru: bahasa dan tampilan dipilih dulu, baru notch-nya muncul.
         if (_services.Settings.IsNew && e.Args is not [Program.StartedByWindows]) ShowIntro(true, () => Begin(e.Args, true));
@@ -79,6 +81,7 @@ public partial class App : Application
         _dock = new(_services);
         _bar = new(_services, _dock);
         _start = new(_services, _dock);
+        _spotlight = new(_services, _dock);
         _stage = new(_services, _dock);
         _services.StartClock();
         _services.Start();
@@ -89,7 +92,7 @@ public partial class App : Application
         else if (args is [Program.Restarted, _, var section]) OpenSettings(section);
         else if (s.KeepOpen) window.Reveal();
         else if (s.Greeting) window.Greet(T("Halo"));
-        if (Program.CustomFolder is not null) return;
+        if (Program.CustomFolder is not null) { _services.Updates.TryTest(); return; }
         _services.Updates.Start();
         if (FanSetup.ShouldInvite(_services)) InviteFans();
     }
@@ -156,7 +159,7 @@ public partial class App : Application
         if (services.Settings.IsNew)
             services.Settings.Update(s =>
             {
-                HomeCountry.Apply(s, Lekuk.Windows.WindowsUser.Country());
+                HomeCountry.Apply(s, Lekuk.Platform.WindowsUser.Country());
                 if (L.Available.FirstOrDefault(l => l.Code == language) is { } chosen) s.Language = chosen.Id;
             });
         L.Use(services.Settings.Current.Language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
@@ -194,6 +197,7 @@ public partial class App : Application
         _quitWait?.Unregister(null);
         _tray?.Dispose();
         _stage?.Dispose();
+        _spotlight?.Dispose();
         _start?.Dispose();
         _bar?.Dispose();
         _dock?.Dispose();
@@ -204,6 +208,6 @@ public partial class App : Application
         _quitSignal?.Dispose();
         _mutex?.Dispose();
         base.OnExit(e);
-        Lekuk.Windows.ProcessExit.Now(e.ApplicationExitCode);
+        Lekuk.Platform.ProcessExit.Now(e.ApplicationExitCode);
     }
 }

@@ -4,12 +4,7 @@ using Windows.Media.Capture;
 using Windows.Media.Capture.Frames;
 using Windows.Media.MediaProperties;
 
-namespace Lekuk.Windows;
-
-public enum CameraState { Off, Starting, Running, NoCamera, Denied, Busy }
-
-/// <param name="Pixels">BGRA, baris demi baris dari atas.</param>
-public sealed record CameraFrame(int Width, int Height, byte[] Pixels);
+namespace Lekuk.Platform;
 
 /// <summary>Membaca gambar kamera hanya di memori. Kamera menyala sejak <see cref="StartAsync"/> sampai <see cref="StopAsync"/>.</summary>
 public sealed class CameraReader(Action<CameraFrame> arrived)

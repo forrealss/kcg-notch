@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Ui;
 

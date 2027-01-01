@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Menggambar semua tampilan Linux tanpa layar, di sistem mana pun. Argumennya folder tujuan; LEKUK_FOTO membatasi gambarnya. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <ProjectReference Include="..\..\src\Lekuk.App.Linux\Lekuk.App.Linux.csproj" />
+  </ItemGroup>
+</Project>

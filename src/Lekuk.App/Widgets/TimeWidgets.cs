@@ -30,8 +30,8 @@ public sealed class OverviewWidget : WidgetView
             Children.Add(At(_power, HorizontalAlignment.Left, VerticalAlignment.Bottom));
             return;
         }
-        var center = Stack(_percent, _power);
-        _percent.HorizontalAlignment = _power.HorizontalAlignment = HorizontalAlignment.Center;
+        var center = Stack(_percent, new Viewbox { Child = _power, MaxWidth = 62, StretchDirection = StretchDirection.DownOnly });
+        _percent.HorizontalAlignment = HorizontalAlignment.Center;
         var gauge = new Grid { Width = 96 };
         gauge.Children.Add(_ring);
         gauge.Children.Add(center);
@@ -46,7 +46,7 @@ public sealed class OverviewWidget : WidgetView
         _date.Text = now.ToString(IsSmall ? "ddd, d MMM" : "dddd, d MMMM", Culture);
         _percent.Text = power.Percent is int p ? $"{p}%" : "–";
         _power.Text = power.Percent is null ? T("Tanpa baterai") : IsSmall ? T(power.PluggedIn ? "{0}% mengisi daya" : "Baterai {0}%", power.Percent) : power.PluggedIn ? T("mengisi") : T("baterai");
-        _ring.Set((power.Percent ?? 0) / 100.0, power is { Percent: <= 20, PluggedIn: false } ? Theme.Red : Paint("Accent"), Paint("Track"));
+        _ring.Set((power.Percent ?? 0) / 100.0, power is { Percent: <= 20, PluggedIn: false } ? Ui.Theme.Red : Paint("Accent"), Paint("Track"));
     }
 }
 
@@ -112,7 +112,7 @@ internal static class AgendaList
     {
         app.Calendar.Ensure(now.Date, now.Date.AddDays(1));
         var items = app.Calendar.On(now.Date).Where(i => i.AllDay || i.End > now).Select(i => (Order: i.AllDay ? DateTime.MinValue : i.Start, i.Title, Time: i.AllDay ? T("Seharian") : TaskText.Clock(i.Start)))
-            .Concat(app.Tasks.Book.Between(now.Date, now.Date.AddDays(1)).Where(t => t.Done is null && t.When is not null).Select(t => (Order: t.AllDay ? DateTime.MinValue : t.When!.Value, t.Title, Time: t.AllDay ? T("Seharian") : TaskText.Clock(t.When!.Value))))
+            .Concat(app.Tasks.Book.Between(now.Date, now.Date.AddDays(1)).Where(t => t.Done is null && t.On(now)).Select(t => (Order: t.TimeOn(now).Length == 0 ? DateTime.MinValue : t.When!.Value, t.Title, Time: t.TimeOn(now) is { Length: > 0 } time ? time : T("Seharian"))))
             .OrderBy(x => x.Order).ToList();
         string key = $"{now:yyyyMMdd}|{count}|" + string.Join('|', items.Take(count + 1).Select(i => i.Time + i.Title));
         if (key == built) return;

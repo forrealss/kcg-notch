@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Lekuk.App.Ui;
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Pages;
 

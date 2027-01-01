@@ -10,7 +10,7 @@ namespace Lekuk.App.Ui;
 
 /// <summary>Baris lirik yang menyala bertahap selagi dinyanyikan, seperti karaoke.</summary>
 /// <remarks>Hurufnya digambar sekali; yang bergerak hanya kuasnya, jadi tidak ada tata letak yang dihitung ulang di tiap frame.</remarks>
-public sealed class SungText : FrameworkElement
+public sealed class SungText : DrawnElement
 {
     private const double Soft = 26, Unsung = 0.36;
 
@@ -35,6 +35,8 @@ public sealed class SungText : FrameworkElement
     public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public int MaxLines { get; set; } = 3;
+    /// <summary>Baris yang terlipat ditaruh di tengah baris yang lebih panjang.</summary>
+    public bool Centered { get; set; }
     /// <summary>Batas FPS untuk gerak menyalanya; geraknya pelan, jadi tidak perlu secepat monitor.</summary>
     public int MostFps { get; set; } = 30;
 
@@ -149,7 +151,7 @@ public sealed class SungText : FrameworkElement
     {
         var bright = (Foreground as SolidColorBrush)?.Color ?? Colors.White;
         var dim = Color.FromArgb((byte)(bright.A * Unsung), bright.R, bright.G, bright.B);
-        return new(_reversed ? dim : bright, _reversed ? bright : dim, new Point(0, 0), new Point(Soft, 0)) { MappingMode = BrushMappingMode.Absolute, Transform = edge };
+        return Native.Line([new(_reversed ? dim : bright, 0), new(_reversed ? bright : dim, 1)], new Point(0, 0), new Point(Soft, 0), true, edge);
     }
 
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
@@ -163,12 +165,15 @@ public sealed class SungText : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
-        double y = 0;
+        double y = 0, widest = _rows.Count == 0 ? 0 : _rows.Max(r => r.Width);
         foreach (var row in _rows)
         {
+            // Kuas nyalanya ikut bergeser bersama hurufnya.
+            if (Centered) dc.PushTransform(new TranslateTransform((widest - row.Width) / 2, 0));
             // Teks dari kanan ke kiri digambar mulai dari tepi kanannya.
             double x = !_reversed ? 0 : row.Text.MaxTextWidth > 0 ? 0 : row.Width;
             dc.DrawText(row.Text, new Point(x, y));
+            if (Centered) dc.Pop();
             y += row.Text.Height;
         }
     }

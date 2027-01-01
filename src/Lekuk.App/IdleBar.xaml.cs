@@ -7,7 +7,7 @@ using System.Windows.Threading;
 using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -97,7 +97,15 @@ public partial class IdleBar : UserControl
         Show(Logo, !full && s.ThinLogo);
         (Logo.Width, Logo.Margin) = (15, new Thickness(0, 0, 8, 0));
         // Matanya menempati bagian tengah selama tidak ada yang perlu ditampilkan di sana.
-        bool eyes = s.IdleEyes && full && Center.Text.Length == 0;
+        // Selama kata sandi diketik, matanya tampil terpejam walau ada kegiatan lain.
+        bool shy = s.IdleEyes && full && app.Passwords.IsTyping, eyes = s.IdleEyes && full && (Center.Text.Length == 0 || shy);
+        if (shy)
+        {
+            (activity, sings) = (null, false);
+            (Center.Text, Center.Tag) = ("", null); // tanpa tandanya, isinya ditulis lagi sesudahnya
+            foreach (UIElement part in new UIElement[] { Center, LyricBox, Extra }) Show(part, false);
+        }
+        (Eyes.Shape, Eyes.Follows, Eyes.IsShut) = (s.EyeStyle, s.EyesFollow, shy);
         Eyes.IsOn = eyes && !open;
         Show(Eyes, eyes);
         Write(Right, s.RightSlot, IdleText.Format(s.RightSlot, now, system), power);
@@ -109,6 +117,9 @@ public partial class IdleBar : UserControl
         Show(Glyph, activity?.Glyph is not null);
         Glyph.Text = activity?.Glyph ?? "";
         Show(CenterPart, Center.Text.Length > 0 || eyes);
+        int missed = app.Alerts.Missed;
+        Show(Missed, missed > 0);
+        MissedText.Text = missed > 9 ? "9+" : missed.ToString(L.Culture);
 
         double? ring = s.Ring switch
         {
@@ -120,12 +131,12 @@ public partial class IdleBar : UserControl
         bool low = s.Ring == StatusRing.Battery && IsLow(power);
         Show(Ring, ring is not null);
         Show(RingBolt, ring is not null && s.Ring == StatusRing.Battery && power.PluggedIn);
-        Ring.Set(ring ?? 0, low ? Theme.Red : Theme.Accent, Theme.Track);
+        Ring.Set(ring ?? 0, low ? Ui.Theme.Red : Ui.Theme.Accent, Ui.Theme.Track);
         Show(RingText, ring is not null && s.RingPercent);
-        RingText.Text = $"{Math.Round((ring ?? 0) * 100)}%";
+        RingText.Text = L.Percent((ring ?? 0) * 100);
 
         // Mengukur ulang hanya bila isinya berubah.
-        string signature = $"{look}|{eyes}|{Logo.Visibility}|{Left.Text}|{Center.Text}|{Extra.Text}|{Right.Text}|{activity?.Glyph}|{activity?.Dot is null}|{activity?.Picture is null}|{sings}|{Ring.Visibility}{(s.RingPercent ? RingText.Text : "")}|{power.PluggedIn}";
+        string signature = $"{look}|{eyes}{s.EyeStyle}{shy}|{Logo.Visibility}|{Left.Text}|{Center.Text}|{Extra.Text}|{Right.Text}|{activity?.Glyph}|{activity?.Dot is null}|{activity?.Picture is null}|{sings}|{Ring.Visibility}{(s.RingPercent ? RingText.Text : "")}|{power.PluggedIn}|{missed}";
         if (signature == _measured)
         {
             if (sings && !open) Sing();
@@ -189,15 +200,17 @@ public partial class IdleBar : UserControl
     private static void Write(TextBlock block, IdleSlot slot, string text, PowerState power)
     {
         bool battery = slot == IdleSlot.Battery && power.Percent is not null, bolt = battery && power.PluggedIn, low = battery && IsLow(power);
-        string content = $"{text}|{bolt}|{low}|{Theme.Accent}";
+        string content = $"{text}|{bolt}|{low}|{Ui.Theme.Accent}";
         if (block.Tag as string == content) return;
         (block.Tag, block.Text) = (content, text);
-        if (low) block.Foreground = Theme.Red; else block.ClearValue(TextBlock.ForegroundProperty);
+        if (low) block.Foreground = Ui.Theme.Red; else block.ClearValue(TextBlock.ForegroundProperty);
         if (!bolt) return;
         var mark = new Run("\uE945 ") { FontSize = 11 };
         mark.SetResourceReference(TextElement.FontFamilyProperty, "Icons");
         mark.SetResourceReference(TextElement.ForegroundProperty, "AccentText");
-        block.Inlines.InsertBefore(block.Inlines.FirstInline, mark);
+        block.Inlines.Clear();
+        block.Inlines.Add(mark);
+        block.Inlines.Add(new Run(text));
     }
 
     private static Activity? FindActivity(AppServices app)
@@ -209,6 +222,7 @@ public partial class IdleBar : UserControl
         bool urgent = session is { NeedsAttention: true };
         if (!urgent && s.ShowMusicInBar && s.LyricsInBar && app.Media.Lyrics is not null && app.Media.Current is { IsPlaying: true } playing)
             return new(playing.Title, session is null ? null : AiPage.StateColor(session.State), app.Media.Cover, app.Media.Cover is null ? "\uE8D6" : null, true);
+        if (!urgent && app.Updates.Percent is { } percent) return new(T("Mengunduh {0}%", percent), Glyph: "\uE896");
         if (!urgent && s.ShowTimerInBar && app.Timers.RunningText(now) is { } time) return new(time, Glyph: "\uE916");
         if (!urgent && s.PrayerInBar && app.Prayer.IsReady && app.Prayer.Next(now) is { } prayer && prayer.At - now < TimeSpan.FromMinutes(15))
             return new($"{prayer.Name} {PrayerService.Left(prayer.At - now)}", Glyph: "\uE823");
@@ -220,7 +234,7 @@ public partial class IdleBar : UserControl
 
     private static double Need(UIElement part)
     {
-        part.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Native.Measure(part, new Size(double.PositiveInfinity, double.PositiveInfinity));
         return part.DesiredSize.Width;
     }
 

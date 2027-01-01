@@ -1,12 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-public sealed record AudioDevice(string Id, string Name, bool IsHeadset);
-
-/// <param name="Volume">0 sampai 1; null bila tidak ada perangkat suara.</param>
-/// <param name="FromKey">Akibat tombol volume, jadi perlu ditampilkan walau nilainya sudah mentok.</param>
-public sealed record AudioState(float? Volume = null, bool Muted = false, AudioDevice? Device = null, bool FromKey = false);
+namespace Lekuk.Platform;
 
 /// <summary>
 /// Volume perangkat keluaran bawaan. Semua panggilan COM dilakukan berurutan di thread latar belakang,

@@ -1,6 +1,6 @@
 using System.Management;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Kecerahan layar bawaan laptop. Monitor luar tidak didukung jalur ini.</summary>
 public sealed class BrightnessControl : IDisposable

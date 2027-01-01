@@ -3,7 +3,7 @@ using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Desk;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 

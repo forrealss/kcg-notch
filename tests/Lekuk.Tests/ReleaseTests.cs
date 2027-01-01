@@ -45,4 +45,25 @@ public class ReleaseTests
         Assert.False(release.Matches(new MemoryStream([1, 2, 3, 5])));
         Assert.False(release.Matches(new MemoryStream([1, 2, 3])));
     }
+
+    private static string Linux(string tag, string version = "1.5.2", string more = "\"draft\":false,\"prerelease\":true") => Json(tag, $"HanzDeck-{version}-linux-x64.tar.gz", more: more);
+
+    [Fact]
+    public void Linux_takes_its_newest_beta_from_the_list()
+    {
+        string windows = Json("v9.0.0", "HanzDeck-9.0.0-setup.exe");
+        var release = Release.ParseLinux($"[{windows},{Linux("linux-v1.5.2-beta.2")},{Linux("linux-v1.5.2-beta.10")},{Linux("linux-v1.4.9-beta.30", "1.4.9")}]")!;
+        Assert.Equal(new Version(1, 5, 2, 10), release.Version);
+        Assert.EndsWith("/HanzDeck-1.5.2-linux-x64.tar.gz", release.Setup);
+        Assert.Equal(new Version(1, 6, 0, 1), Release.ParseLinux($"[{Linux("linux-v1.5.2-beta.10")},{Linux("linux-v1.6.0-beta.1", "1.6.0")}]")!.Version);
+    }
+
+    [Fact]
+    public void Linux_leaves_out_drafts_other_tags_and_other_files()
+    {
+        Assert.Null(Release.ParseLinux($"[{Linux("linux-v1.5.2-beta.2", more: "\"draft\":true")}]"));
+        Assert.Null(Release.ParseLinux($"[{Linux("linux-v1.5.2-beta.2", "1.5.1")},{Linux("linux-v1.5.2")},{Linux("linux-v1.5.2-beta.x")},{Linux("linux-v1.5.2-beta.0")},{Linux("v1.5.2-beta.2")}]"));
+        Assert.Null(Release.ParseLinux("""{"message":"Not Found"}"""));
+        Assert.Null(Release.ParseLinux("[]"));
+    }
 }

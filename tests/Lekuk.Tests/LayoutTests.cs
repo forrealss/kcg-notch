@@ -30,7 +30,7 @@ public class LayoutTests
     [Fact]
     public void Semua_nama_pribadi_memang_ada_di_pengaturan() => Assert.All(LayoutFile.Personal, name => Assert.NotNull(typeof(AppSettings).GetProperty(name)));
 
-    [Fact]
+    [WindowsFact]
     public void Impor_mengganti_tampilan_dan_mempertahankan_data_sendiri()
     {
         var mine = new AppSettings { Place = new("Medan", 3.6, 98.7, "Asia/Jakarta"), CaptureFolder = @"E:\Saya", Accent = "#FF9F0A" };

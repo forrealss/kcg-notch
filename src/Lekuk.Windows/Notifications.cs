@@ -2,10 +2,7 @@ using global::Windows.Foundation.Metadata;
 using global::Windows.UI.Notifications;
 using global::Windows.UI.Notifications.Management;
 
-namespace Lekuk.Windows;
-
-/// <param name="AppId">Bisa dipakai untuk membuka aplikasinya lewat shell:AppsFolder.</param>
-public sealed record WindowsNotification(uint Id, string App, string AppId, string Title, string Body, DateTimeOffset At);
+namespace Lekuk.Platform;
 
 /// <summary>
 /// Membaca notifikasi Windows. Event perubahannya tidak tersedia untuk aplikasi tanpa paket, dan sekali membaca butuh

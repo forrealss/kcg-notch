@@ -1,5 +1,6 @@
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Core;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -29,12 +30,12 @@ public sealed class HudService
     public static HudMessage Volume(AudioState audio)
     {
         double level = audio.Volume ?? 0;
-        return audio.Muted ? new("\uE74F", "", 0, T("Disenyapkan")) : new(VolumeIcon(level), "", level, $"{Math.Round(level * 100)}%");
+        return audio.Muted ? new("\uE74F", "", 0, T("Disenyapkan")) : new(VolumeIcon(level), "", level, L.Percent(level * 100));
     }
 
     public static string VolumeIcon(double level) => level switch { <= 0 => "\uE992", < 0.34 => "\uE993", < 0.67 => "\uE994", _ => "\uE995" };
 
-    public static HudMessage Brightness(int percent) => new("\uE706", "", percent / 100.0, $"{percent}%");
+    public static HudMessage Brightness(int percent) => new("\uE706", "", percent / 100.0, L.Percent(percent));
 
     public void CapsLock(bool on)
     {
@@ -47,7 +48,7 @@ public sealed class HudService
         _pluggedIn = power.PluggedIn;
         if (power.Percent is not int percent || !_settings.Current.HudPower) return;
         if (changed && !_alerts.IsQuiet)
-            Raised?.Invoke(power.PluggedIn ? new("\uE945", T("Mengisi daya"), Value: $"{percent}%") : new("\uE83F", T("Memakai baterai"), Value: $"{percent}%"));
+            Raised?.Invoke(power.PluggedIn ? new("\uE945", T("Mengisi daya"), Value: L.Percent(percent)) : new("\uE83F", T("Memakai baterai"), Value: L.Percent(percent)));
         if (_battery.ShouldWarn(percent, power.PluggedIn))
             _alerts.Show(new(T("Baterai tinggal {0}%", percent), T("Hubungkan pengisi daya."), "\uE850") { Warn = true });
     }

@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Lekuk.App.Pages;
 using Lekuk.App.Ui;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -34,13 +34,13 @@ public sealed class ShadeWindow : Window
         _app = app;
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = (title, WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, false, true, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
         Resources["KeyboardMode"] = true;
-        SetResourceReference(FontFamilyProperty, "TextFont");
-        SetResourceReference(ForegroundProperty, "Fg");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
+        this.SetResourceReference(ForegroundProperty, "Fg");
 
         _page = page(() => Dismiss(true), box => { if (Passive) return; Activate(); box.Focus(); });
-        _scroll = new ScrollViewer { Content = _page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        _scroll = new ScrollViewer { Content = new Border { Child = _page }, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         var pill = new Border { Width = 40, Height = 4, CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         pill.SetResourceReference(Border.BackgroundProperty, "FgFaint");
         _grip = new Border { Child = pill, Height = 20, Background = Brushes.Transparent, Cursor = Cursors.Hand };
@@ -59,7 +59,7 @@ public sealed class ShadeWindow : Window
         _app.Foreground.Changed += hwnd => { if (IsOpen && !Passive && hwnd != _hwnd) Dismiss(false); };
         Deactivated += (_, _) => { if (!Passive) Dismiss(false); };
         SourceInitialized += (_, _) => Guard.Keep(this, () => Dismiss(true));
-        PreviewKeyDown += (_, e) =>
+        this.PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape) return;
             e.Handled = true;
@@ -165,18 +165,17 @@ public sealed class ShadeWindow : Window
         (_page.Width, _page.Height) = (size.Width, size.Height - NavRow);
         double available = Math.Max(1, _monitor.Width / dpi - 2 * Edge - 2);
         double scale = Math.Min(_app.Settings.Current.CompactNotch ? 0.94 : 1, available / size.Width);
-        if (_page.LayoutTransform is not ScaleTransform old || old.ScaleX != scale)
-            _page.LayoutTransform = new ScaleTransform(scale, scale);
+        Native.Zoom(_page, scale);
         _scroll.MaxHeight = Math.Max(120, _monitor.Height / dpi - _top - 90);
         _card.Width = Math.Ceiling(size.Width * scale) + 2;
-        _card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Native.Measure(_card, new Size(double.PositiveInfinity, double.PositiveInfinity));
         (Width, Height) = (_card.Width + 2 * Edge, _card.DesiredSize.Height);
         _hidden = -_card.DesiredSize.Height;
         if (!Passive)
         {
             double screen = _monitor.Width / dpi;
             double left = Math.Clamp((_anchor ?? screen) - Width / 2, 0, Math.Max(0, screen - Width));
-            OverlayWindow.Move(_hwnd, _monitor.Left + (int)Math.Round(left * dpi), _monitor.Top + (int)Math.Round(_top * dpi));
+            OverlayWindow.Move(_hwnd, _monitor.Left + (int)Math.Round(left * dpi), DisplayInfo.TopOf(_monitor) + (int)Math.Round(_top * dpi));
         }
     }
 

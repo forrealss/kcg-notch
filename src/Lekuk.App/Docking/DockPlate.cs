@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Media;
+using Lekuk.App.Ui;
 
 namespace Lekuk.App.Docking;
 
 /// <summary>Alas Dock dan bar atas: kaca dari wallpaper yang diburamkan, atau warna polos.</summary>
-public sealed class DockPlate : FrameworkElement
+public sealed class DockPlate : DrawnElement
 {
     private Rect _area;
     private ImageSource? _glass;
@@ -23,8 +24,7 @@ public sealed class DockPlate : FrameworkElement
     public void Dress(ImageSource? glass, Color tint, bool light, int opacity, double corner, bool border)
     {
         (_glass, _corner) = (glass, corner);
-        tint.A = (byte)Math.Round(255 * opacity / 100.0);
-        _tint = Frozen(tint);
+        _tint = Frozen(Color.FromArgb((byte)Math.Round(255 * opacity / 100.0), tint.R, tint.G, tint.B));
         // Dua garis tipis: gelap di luar supaya lepas dari latar terang, terang di dalam seperti tepi kaca.
         _outer = border ? new Pen(Frozen(Color.FromArgb(light ? (byte)0x26 : (byte)0x5C, 0, 0, 0)), 1) : null;
         _inner = border ? new Pen(Frozen(Color.FromArgb(light ? (byte)0x8C : (byte)0x2E, 0xFF, 0xFF, 0xFF)), 1) : null;

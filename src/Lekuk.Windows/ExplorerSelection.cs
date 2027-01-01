@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Berkas yang dipilih di File Explorer atau desktop yang sedang aktif.</summary>
 public static class ExplorerSelection

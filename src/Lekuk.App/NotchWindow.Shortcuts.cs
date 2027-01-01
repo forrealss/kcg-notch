@@ -5,7 +5,7 @@ using Lekuk.App.Pages;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App;
 
@@ -27,6 +27,7 @@ public partial class NotchWindow
         _app.Input.CapsLock += _app.Hud.CapsLock;
         _app.CloseNotch = () => { EndTyping(true); Controller.ForceClose(); UpdatePin(); };
         _app.OpenPage = OpenPage;
+        _app.Translate = text => { OpenPage(NotchPage.Translate); ((TranslatePage)View(NotchPage.Translate)).Use(text); };
     }
 
     private void OnHotkey(HotkeyAction action)
@@ -35,9 +36,11 @@ public partial class NotchWindow
         {
             case HotkeyAction.PinNotch: TogglePin(); break;
             case HotkeyAction.Capture or HotkeyAction.CaptureArea: _app.CloseNotch(); _ = _app.Capture.AreaAsync(); break;
+            case HotkeyAction.ReadText: _app.CloseNotch(); _ = _app.Capture.TextAsync(); break;
+            case HotkeyAction.Translate: ToggleByKey(NotchPage.Translate); break;
+            case HotkeyAction.Today: ToggleByKey(NotchPage.Today); break;
             case HotkeyAction.CaptureFull: _ = _app.Capture.FullAsync(); break;
             case HotkeyAction.AskAi: ToggleByKey(NotchPage.Chat); break;
-            case HotkeyAction.Search: ToggleByKey(NotchPage.Search); break;
             case HotkeyAction.ControlCenter: ToggleByKey(NotchPage.Control); break;
             case HotkeyAction.Shelf: ToggleByKey(NotchPage.Shelf); break;
             case HotkeyAction.PowerMenu:
@@ -45,6 +48,11 @@ public partial class NotchWindow
                 if (Controller.IsOpen) ((ControlPage)View(NotchPage.Control)).ShowPower(true);
                 break;
             case HotkeyAction.LockScreen: PowerActions.Lock(); break;
+            case HotkeyAction.LyricsLock:
+                if (!_app.Settings.Current.FloatingLyrics) break;
+                _app.Settings.Update(s => s.FloatingLyricsLocked = !s.FloatingLyricsLocked);
+                _app.Hud.Show(new("\uE72E", _app.Settings.Current.FloatingLyricsLocked ? T("Lirik dikunci") : T("Kunci lirik dibuka")));
+                break;
             case HotkeyAction.Prompter:
                 if (!Controller.IsOpen || _page != NotchPage.Prompter) OpenPage(NotchPage.Prompter);
                 _app.Prompter.Toggle();

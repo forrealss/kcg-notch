@@ -40,7 +40,7 @@ public partial class SettingsWindow
         VisibleList(x => x.ControlModules, ModuleName, (x, v) => x.ControlModules = v, 0);
         Action("Susunan bawaan", "Pulihkan", () =>
         {
-            _settings.Update(x => (x.ControlModules, x.ControlSize, x.ControlOpacity) = (Enum.GetValues<ControlModule>(), ControlSize.Medium, 100));
+            _settings.Update(x => (x.ControlModules, x.ControlSize, x.ControlOpacity) = ([.. Enum.GetValues<ControlModule>().Where(m => !Ui.Native.Skips(ModuleName(m)))], ControlSize.Medium, 100));
             Build();
         });
     }
@@ -59,16 +59,17 @@ public partial class SettingsWindow
     {
         var shown = get(_settings.Current);
         int list = WatchList(get), row = 0;
-        foreach (var id in shown.Concat(Enum.GetValues<TItem>().Except(shown)))
+        var sorter = Sorter(get, set, shown);
+        foreach (var id in shown.Concat(Enum.GetValues<TItem>().Except(shown).Where(i => !Ui.Native.Skips(name(i)))))
         {
             int index = Array.IndexOf(shown, id);
             var box = new SettingsSwitch { IsChecked = index >= 0, MinWidth = 0, Margin = new Thickness(12, 0, 0, 0), IsEnabled = index < 0 || shown.Length > least };
             box.WhenToggled(on => _settings.Update(s => set(s, on ? [.. get(s).Append(id).Distinct()] : [.. get(s).Where(x => !x.Equals(id))])));
-            var panel = ListButtons(list, id, row++,
-                Move("\uE70E", "Naikkan", index > 0, () => EditList(get, set, id, (now, at) => Swap(now, at, at - 1))),
-                Move("\uE70D", "Turunkan", index >= 0 && index < shown.Length - 1, () => EditList(get, set, id, (now, at) => Swap(now, at, at + 1))),
-                box);
-            Row(name(id), panel, box);
+            string label = T(name(id));
+            var grip = Grip(list, id, row, label);
+            var line = (Border)Row(label, ListButtons(list, id, row++, box), box, leading: grip);
+            // Yang disembunyikan tidak punya urutan; tempat pegangannya tetap ada supaya namanya sejajar.
+            if (index >= 0) sorter.Add(line, grip); else grip.Visibility = Visibility.Hidden;
         }
     }
 
@@ -118,7 +119,7 @@ public partial class SettingsWindow
                 field.LostKeyboardFocus -= OnLeave;
                 _app.Input.Suspend(false);
             }
-            void OnLeave(object sender, KeyboardFocusChangedEventArgs e) { Stop(); field.Content = Display(key); }
+            void OnLeave(object sender, RoutedEventArgs e) { Stop(); field.Content = Display(key); }
             void OnKey(object sender, KeyEventArgs e)
             {
                 e.Handled = true;
@@ -139,7 +140,8 @@ public partial class SettingsWindow
     {
         HotkeyAction.PinNotch => "Sematkan notch", HotkeyAction.AskAi => "Tanya AI", HotkeyAction.Capture => "Tangkap layar", HotkeyAction.CaptureFull => "Tangkap seluruh layar",
         HotkeyAction.CaptureArea => "Tangkap area", HotkeyAction.Search => "Cari", HotkeyAction.ControlCenter => "Pusat Kontrol", HotkeyAction.Launcher => "Peluncur aplikasi",
-        HotkeyAction.Shelf => "Rak dan clipboard", HotkeyAction.PowerMenu => "Menu daya", HotkeyAction.Prompter => "Mulai atau jeda prompter", _ => "Kunci Windows",
+        HotkeyAction.Shelf => "Rak dan clipboard", HotkeyAction.PowerMenu => "Menu daya", HotkeyAction.Prompter => "Mulai atau jeda prompter",
+        HotkeyAction.ReadText => "Salin teks dari layar", HotkeyAction.Translate => "Terjemahan", HotkeyAction.Today => "Hari ini", HotkeyAction.LyricsLock => "Kunci atau buka lirik melayang", _ => "Kunci Windows",
     };
 
     private void BuildCapture()
@@ -157,9 +159,20 @@ public partial class SettingsWindow
             Build();
         });
         if (s.CaptureFolder.Length > 0) Action("Folder bawaan Windows", "Pakai", () => { _settings.Update(x => x.CaptureFolder = ""); Build(); });
+        Header("Teks dari layar");
+        Action("Membaca tulisan di gambar, video, atau aplikasi", "Salin teks dari layar", () => _ = _app.Capture.TextAsync());
+        Note("Dikerjakan pengenal teks Windows di komputer ini, tanpa internet. Pintasannya bisa diganti di Pintasan keyboard.");
+        Header("Spotlight");
+        Action("Kolom cari di tengah layar untuk aplikasi, berkas, pengaturan, dan perintah singkat", "Buka", () => _app.ToggleSpotlight());
+        Toggle("Tombol Windows membuka Spotlight", s.StartWindowsKey, (x, v) => x.StartWindowsKey = v);
+        Note("Pintasan lain seperti Win+E dan Win+D tetap bekerja. Di aplikasi layar penuh, tombol Windows dibiarkan membuka menu bawaan.");
+        Note("Bisa juga menambah sesuatu: ketik misalnya tugas belanja besok, ingatkan minum obat jam 8, timer 10 menit, atau catat ide baru.");
         Header("Pencarian");
         Toggle("Sertakan nama berkas", s.SearchFiles, (x, v) => x.SearchFiles = v);
         Note("Memakai indeks pencarian Windows di komputer ini. Teks yang dicari hanya dikirim ke internet bila Anda memilih baris \"di web\".");
+        Toggle("Konversi mata uang", s.CurrencyOnline, (x, v) => x.CurrencyOnline = v);
+        Choice("Mata uang saya", [("Menurut wilayah Windows", ""), .. new[] { "IDR", "USD", "EUR", "MYR", "SGD", "SAR", "GBP", "JPY", "AUD", "RUB" }.Append(s.CurrencyHome).Where(c => c.Length > 0).Distinct().Select(c => (c, c))], s.CurrencyHome, (x, v) => x.CurrencyHome = v);
+        Note("Ketik misalnya 100 usd, atau 50rb ke ringgit. Kurs harian diambil dari exchangerate-api.com; angka yang Anda ketik tidak ikut dikirim.");
     }
 
     private void BuildNotifications()

@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace Lekuk.App.Ui;
 
 /// <summary>Waktu sebagai kotak-kotak kecil yang terisi satu per satu, satu kotak untuk tiap menit.</summary>
-public sealed class BlockGrid : FrameworkElement
+public sealed class BlockGrid : DrawnElement
 {
     private const int Most = 64;
     private double _done;

@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=HanzDeck
+Comment=Interactive notch for the desktop
+Comment[id]=Notch interaktif untuk desktop
+Exec="@BERKAS@"
+Icon=hanzdeck
+Terminal=false
+Categories=Utility;
+StartupWMClass=hanzdeck
+Actions=Tutup;
+
+[Desktop Action Tutup]
+Name=Quit HanzDeck
+Name[id]=Tutup HanzDeck
+Exec="@BERKAS@" --tutup

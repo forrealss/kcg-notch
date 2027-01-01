@@ -109,6 +109,23 @@ public sealed class TimeAndShelfTests : IDisposable
     }
 
     [Fact]
+    public void Clipboard_images_are_deduped_and_capped_by_size()
+    {
+        static ClipImage Image(string hash, int megabytes) => new(new byte[megabytes * 1_000_000], [], 100, 50, hash);
+        var h = new ClipboardHistory();
+        h.Add(Image("a", 10), T0);
+        h.TogglePin(h.Items[0].Id);
+        h.Add("teks", T0);
+        foreach (string hash in new[] { "b", "c", "d" }) h.Add(Image(hash, 15), T0);
+        h.Add(Image("terlalu besar", 60), T0);
+        Assert.Equal(["d", "c", "teks", "a"], h.Items.Select(i => i.Key)); // "b" dibuang, yang disematkan dan teks tetap
+        h.Add(Image("c", 15), T0);
+        Assert.Equal(["c", "d", "teks", "a"], h.Items.Select(i => i.Key));
+        Assert.Equal("teks", h.Find("teks").Single().Text); // gambar tidak ikut pencarian teks
+        Assert.Equal(4, h.Find("").Count());
+    }
+
+    [WindowsFact]
     public void Shelf_keeps_references_without_touching_files()
     {
         string file = Path.Combine(_folder, "Laporan akhir.txt");
@@ -121,7 +138,7 @@ public sealed class TimeAndShelfTests : IDisposable
 
         Assert.Equal(file, FileShelf.Resolve($" \"{file}\" "));
         Assert.Equal(file, FileShelf.Resolve(new Uri(file).AbsoluteUri));
-        Assert.Equal(Path.GetTempPath().TrimEnd('\\'), FileShelf.Resolve("%TEMP%")?.TrimEnd('\\'), true);
+        Assert.Equal(Environment.GetEnvironmentVariable("TEMP")!.TrimEnd('\\'), FileShelf.Resolve("%TEMP%")?.TrimEnd('\\'), true);
         Assert.All(["", "relatif.txt", "https://contoh.id/a.txt", Path.Combine(_folder, "tidak ada")], bad => Assert.Null(FileShelf.Resolve(bad)));
     }
 

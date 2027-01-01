@@ -4,8 +4,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
 using Lekuk.Core.Docking;
-using SharpVectors.Converters;
-using SharpVectors.Renderers.Wpf;
 
 namespace Lekuk.App.Docking;
 
@@ -30,29 +28,9 @@ public static class DockIcons
         try
         {
             bool vector = Path.GetExtension(file).Equals(".svg", StringComparison.OrdinalIgnoreCase);
-            return await Painter.Run(() => vector ? Svg(File.ReadAllText(file), pixels) : Images.DecodeFile(file, pixels));
+            return await Painter.Run(() => vector ? SvgImage.Read(File.ReadAllText(file), pixels) : Images.DecodeFile(file, pixels));
         }
         catch (Exception) { return null; } // pustaka SVG melempar jenis kesalahannya sendiri untuk berkas yang tidak biasa
-    }
-
-    // Digambar sekali menjadi piksel: gambar vektor yang rumit akan berat bila digambar ulang tiap kali ikonnya membesar.
-    private static BitmapSource? Svg(string text, int pixels)
-    {
-        var settings = new WpfDrawingSettings { IncludeRuntime = false, TextAsGeometry = true };
-        using var reader = new StringReader(SvgText.Clean(text));
-        using var svg = new FileSvgReader(settings);
-        if (svg.Read(reader) is not { } drawing || drawing.Bounds is not { IsEmpty: false, Width: > 0, Height: > 0 } bounds) return null;
-        double scale = pixels / Math.Max(bounds.Width, bounds.Height);
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen())
-        {
-            dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, (pixels - bounds.Width * scale) / 2 - bounds.X * scale, (pixels - bounds.Height * scale) / 2 - bounds.Y * scale));
-            dc.DrawDrawing(drawing);
-        }
-        var image = new RenderTargetBitmap(pixels, pixels, 96, 96, PixelFormats.Pbgra32);
-        image.Render(visual);
-        image.Freeze();
-        return image;
     }
 
     // Nama berkas paket ikon beragam: "chrome", "Google Chrome", atau "google-chrome".
@@ -94,8 +72,6 @@ public static class DockIcons
         int content = Math.Max(right - left, bottom - top) + 1, side = Math.Min(Math.Min(width, height), (int)Math.Ceiling(content * 1.04));
         if (side >= Math.Min(width, height) * 0.95) return image;
         int cx = Math.Clamp((left + right + 1 - side) / 2, 0, width - side), cy = Math.Clamp((top + bottom + 1 - side) / 2, 0, height - side);
-        var fitted = new CroppedBitmap(image, new Int32Rect(cx, cy, side, side));
-        fitted.Freeze();
-        return fitted;
+        return Images.Crop(image, cx, cy, side, side);
     }
 }

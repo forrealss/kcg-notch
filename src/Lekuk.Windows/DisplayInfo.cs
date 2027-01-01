@@ -1,12 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <summary>Batas monitor dalam piksel fisik.</summary>
-public readonly record struct MonitorBounds(int Left, int Top, int Width, int Height, string Device);
-
-/// <summary>Bagian monitor di luar taskbar, dalam piksel fisik.</summary>
-public readonly record struct WorkArea(string Device, int Left, int Top, int Width, int Height, double Scale, bool IsPrimary);
+namespace Lekuk.Platform;
 
 public static class DisplayInfo
 {
@@ -46,6 +40,9 @@ public static class DisplayInfo
     /// <summary>Skala tampilan monitor ini; 1,25 berarti 125%.</summary>
     public static double ScaleOf(MonitorBounds monitor) =>
         GetDpiForMonitor(MonitorFromPoint(new POINT { X = monitor.Left + 1, Y = monitor.Top + 1 }, 2), 0, out uint dpi, out _) == 0 ? dpi / 96.0 : 1;
+
+    /// <summary>Tepi teratas yang boleh dipakai notch dan bar. Di Windows selalu tepi monitornya.</summary>
+    public static int TopOf(MonitorBounds monitor) => monitor.Top;
 
     public static int RefreshRate(string device)
     {

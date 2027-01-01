@@ -19,6 +19,16 @@ public static class BrowserProfiles
         ("firefox.exe", Environment.SpecialFolder.ApplicationData, @"Mozilla\Firefox\profiles.ini"),
         ("zen.exe", Environment.SpecialFolder.ApplicationData, @"zen\profiles.ini"),
         ("librewolf.exe", Environment.SpecialFolder.ApplicationData, @"librewolf\profiles.ini"),
+        // Di Linux ApplicationData berarti ~/.config, dan programnya tanpa .exe.
+        ("google-chrome", Environment.SpecialFolder.ApplicationData, "google-chrome/Local State"),
+        ("chrome", Environment.SpecialFolder.ApplicationData, "google-chrome/Local State"),
+        ("microsoft-edge", Environment.SpecialFolder.ApplicationData, "microsoft-edge/Local State"),
+        ("brave-browser", Environment.SpecialFolder.ApplicationData, "BraveSoftware/Brave-Browser/Local State"),
+        ("vivaldi", Environment.SpecialFolder.ApplicationData, "vivaldi/Local State"),
+        ("chromium", Environment.SpecialFolder.ApplicationData, "chromium/Local State"),
+        ("firefox", Environment.SpecialFolder.UserProfile, "snap/firefox/common/.mozilla/firefox/profiles.ini"), // bawaan Ubuntu
+        ("firefox", Environment.SpecialFolder.UserProfile, ".mozilla/firefox/profiles.ini"),
+        ("librewolf", Environment.SpecialFolder.UserProfile, ".librewolf/profiles.ini"),
     ];
 
     public static BrowserProfile[] Read(string text) =>

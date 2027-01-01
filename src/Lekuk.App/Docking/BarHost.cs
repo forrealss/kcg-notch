@@ -1,7 +1,7 @@
 using System.Windows.Threading;
 using Lekuk.App.Pages;
 using Lekuk.Core;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App.Docking;
@@ -16,11 +16,10 @@ public sealed class BarHost : IDisposable
     private readonly DispatcherTimer _edge = new() { Interval = TimeSpan.FromMilliseconds(48) };
     private bool _on;
     private string _look = "";
-    private ShadeWindow? _shade, _finder;
+    private ShadeWindow? _shade;
 
-    /// <summary>Panel Pusat Kontrol dan panel pencarian di pojok kanan; dibuat saat pertama kali diperlukan.</summary>
+    /// <summary>Panel Pusat Kontrol di pojok kanan; dibuat saat pertama kali diperlukan.</summary>
     internal ShadeWindow Shade => _shade ??= new(_app, T("Pusat Kontrol"), (leave, focus) => new ControlPage(_app, 4, leave, focus));
-    internal ShadeWindow Finder => _finder ??= new(_app, T("Cari"), (leave, focus) => new SearchPage(_app, 460, leave, focus));
     private readonly Dictionary<NotchPage, ShadeWindow> _panels = [];
     internal ShadeWindow Panel(NotchPage id)
     {
@@ -30,7 +29,7 @@ public sealed class BarHost : IDisposable
             id == NotchPage.Chat ? new ChatPage(_app, focus) : page.Create(_app));
     }
 
-    private IEnumerable<ShadeWindow> Panels => _panels.Values.Append(_shade).Append(_finder).OfType<ShadeWindow>();
+    private IEnumerable<ShadeWindow> Panels => _panels.Values.Append(_shade).OfType<ShadeWindow>();
     internal bool HasPanelOn(string device) => Panels.Any(p => p.IsVisible && p.Device == device);
     /// <param name="but">Panel yang dibiarkan terbuka.</param>
     internal void CloseShade(ShadeWindow? but = null) { foreach (var panel in Panels) if (panel != but) panel.Dismiss(false); }
@@ -97,6 +96,7 @@ public sealed class BarHost : IDisposable
     {
         _edge.Stop();
         _app.Settings.Changed -= Sync;
+        _app.Glass.Changed -= Apply;
         _app.Tick -= OnTick;
         SystemEvents.DisplaySettingsChanged -= OnDisplay;
         foreach (var w in _windows.Values) w.Close();

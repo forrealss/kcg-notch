@@ -11,13 +11,10 @@
             </Grid.ColumnDefinitions>
             <Grid Width="288" Height="192">
                 <Border CornerRadius="14" Background="{DynamicResource Soft}" />
-                <Border CornerRadius="14" FlowDirection="LeftToRight">
-                    <Border.Background>
-                        <!-- Dicerminkan supaya terasa seperti bercermin saat mengarahkan benda. -->
-                        <ImageBrush x:Name="Picture" Stretch="UniformToFill">
-                            <ImageBrush.RelativeTransform><ScaleTransform ScaleX="-1" CenterX="0.5" /></ImageBrush.RelativeTransform>
-                        </ImageBrush>
-                    </Border.Background>
+                <!-- Dicerminkan supaya terasa seperti bercermin saat mengarahkan benda. -->
+                <Border CornerRadius="14" FlowDirection="LeftToRight" RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform><ScaleTransform ScaleX="-1" /></Border.RenderTransform>
+                    <Border.Background><ImageBrush x:Name="Picture" Stretch="UniformToFill" /></Border.Background>
                 </Border>
                 <Ellipse Width="38" Height="38" Stroke="#99000000" StrokeThickness="5" />
                 <Ellipse Width="36" Height="36" Stroke="White" StrokeThickness="2.5" />

@@ -1,10 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <param name="Short">Dua huruf untuk bar atas, misalnya ID atau EN.</param>
-public sealed record InputLanguage(nint Layout, string Name, string Short);
+namespace Lekuk.Platform;
 
 /// <summary>Bahasa dan susunan papan ketik yang terpasang di Windows.</summary>
 public static class InputLanguages

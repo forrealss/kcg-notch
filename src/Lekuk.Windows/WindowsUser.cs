@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Windows.Storage.Streams;
 using Windows.System;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Nama dan foto akun Windows, serta susunan Menu Mulai bawaannya. Semuanya hanya dibaca di komputer ini.</summary>
 public static class WindowsUser

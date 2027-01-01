@@ -15,6 +15,7 @@ public sealed class NotchDemo : Grid
 {
     private readonly AppServices _app;
     private readonly NotchShape _shape = new();
+    private readonly NotchBack _back;
     private readonly IdleBar _idle = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
     private readonly Grid _closed = new() { IsHitTestVisible = false }, _open = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Opacity = 0, IsHitTestVisible = false };
     private readonly RectangleGeometry _openClip = new(), _closedClip = new();
@@ -27,11 +28,12 @@ public sealed class NotchDemo : Grid
     public NotchDemo(AppServices app)
     {
         _app = app;
+        _back = new(app, _shape);
         _app.Stats.Sample();
-        (Height, VerticalAlignment) = (270, VerticalAlignment.Top);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(TextElement.ForegroundProperty, "Fg");
-        SetResourceReference(TextElement.FontFamilyProperty, "TextFont");
+        (Height, VerticalAlignment) = (284, VerticalAlignment.Top);
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(TextElement.ForegroundProperty, "Fg");
+        this.SetResourceReference(TextElement.FontFamilyProperty, "TextFont");
         _page = new HomePage(app) { Margin = new Thickness(0, 36, 0, 0) }.Reads();
         _closed.Children.Add(_idle);
         _open.Children.Add(_page);
@@ -40,9 +42,9 @@ public sealed class NotchDemo : Grid
         Children.Add(_closed);
         Children.Add(_open);
 
-        MouseEnter += (_, _) => { _controller.PointerEntered(_time.Elapsed); Arm(); };
-        MouseLeave += (_, _) => { _controller.PointerLeft(_time.Elapsed); Arm(); };
-        MouseLeftButtonUp += (_, _) => { _controller.Clicked(_time.Elapsed); Arm(); };
+        this.MouseEnter += (_, _) => { _controller.PointerEntered(_time.Elapsed); Arm(); };
+        this.MouseLeave += (_, _) => { _controller.PointerLeft(_time.Elapsed); Arm(); };
+        this.MouseLeftButtonUp += (_, _) => { _controller.Clicked(_time.Elapsed); Arm(); };
         _controller.OpenChanged += open =>
         {
             _open.IsHitTestVisible = open;
@@ -69,10 +71,10 @@ public sealed class NotchDemo : Grid
         var s = _app.Settings.Current;
         bool floating = s.Style == NotchStyle.Floating;
         _controller.Trigger = s.Trigger;
-        _shape.Configure(floating, Theme.Surface, Theme.Grain);
+        _back.Apply(_app.NotchMonitor, 1);
         _shape.Margin = _closed.Margin = _open.Margin = new Thickness(0, floating ? s.TopMargin : 0, 0, 0);
         _idle.Height = s.ClosedHeight;
-        (_shape.OpenWidth, _shape.OpenHeight) = (_open.Width, _open.Height) = (_page.PageSize.Width, _page.PageSize.Height);
+        (_shape.OpenWidth, _shape.OpenHeight) = (_open.Width, _open.Height) = (_page.PageSize.Width, Math.Min(_page.PageHeight, Height));
         Animate(NotchShape.ClosedHeightProperty, s.ClosedHeight, 200);
         _page.Refresh();
         Update();

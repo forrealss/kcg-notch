@@ -51,7 +51,7 @@ public partial class SettingsWindow
         var stage = new Border
         {
             Height = 152, CornerRadius = new CornerRadius(12), Padding = new Thickness(12),
-            Background = new LinearGradientBrush(Color.FromRgb(0x6B, 0x84, 0xA3), Color.FromRgb(0x47, 0x5A, 0x78), 60),
+            Background = Native.Line(Color.FromRgb(0x6B, 0x84, 0xA3), Color.FromRgb(0x47, 0x5A, 0x78), 60),
             Child = new Viewbox { Child = card, StretchDirection = StretchDirection.DownOnly },
         };
         var buttons = new WrapPanel();

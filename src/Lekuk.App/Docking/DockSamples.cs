@@ -1,12 +1,14 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Desk;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -68,18 +70,31 @@ internal static class DockSamples
         return result;
     }
 
+    private static IEnumerable<TPart> Down<TPart>(DependencyObject root) where TPart : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is TPart part) yield return part;
+            foreach (var deeper in Down<TPart>(child)) yield return deeper;
+        }
+    }
+
     public static async Task RunAsync(AppServices app, Func<string, bool> wanted, Action<Window, string, Brush?> save)
     {
-        if (Environment.GetEnvironmentVariable("LEKUK_FOTO") is { Length: > 0 } only && !only.Contains("dock")) return;
+        if (Environment.GetEnvironmentVariable("LEKUK_FOTO") is { Length: > 0 } only && !only.Contains("dock") && !only.Contains("spotlight")) return;
         var picture = Images.FromPixels(WallpaperPainter.Paint(WallpaperPlan.Recipe(WallpaperKind.Gradient, 2, 11, 0, ""), Width, Height), Width, Height);
         Glass.Sample = picture;
         using var host = new DockHost(app);
         // Aplikasi pribadi pengguna tidak ikut tergambar.
-        InstalledApp[] apps = [.. (await app.Apps.GetAsync()).Where(a => a.Target.Contains("Microsoft", StringComparison.OrdinalIgnoreCase) || a.Target.Contains("windows.", StringComparison.OrdinalIgnoreCase))];
+        var installed = await app.Apps.GetAsync();
+        InstalledApp[] apps = [.. installed.Where(a => a.Target.Contains("Microsoft", StringComparison.OrdinalIgnoreCase) || a.Target.Contains("windows.", StringComparison.OrdinalIgnoreCase))];
+        if (apps.Length == 0) apps = [.. installed]; // pemeriksaan versi Linux memakai aplikasi contoh
         app.Apps.Use(apps);
         // Hanya aplikasi bawaan Windows, supaya gambar periksa tidak memuat aplikasi pribadi.
         string[] ids = ["Microsoft.Windows.Explorer", "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "Microsoft.Paint_8wekyb3d8bbwe!App", "Microsoft.Windows.Photos_8wekyb3d8bbwe!App", "Microsoft.WindowsStore_8wekyb3d8bbwe!App", "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel", "Microsoft.WindowsAlarms_8wekyb3d8bbwe!App", "Microsoft.ScreenSketch_8wekyb3d8bbwe!App"];
         var known = ids.Select(id => apps.FirstOrDefault(a => a.Target.EndsWith(@"\" + id, StringComparison.OrdinalIgnoreCase))).OfType<InstalledApp>().Select(a => new KnownApp(a.Name, a.Target, a.Path)).ToArray();
+        if (known.Length == 0) known = [.. apps.Select(a => new KnownApp(a.Name, a.Target, a.Path))];
         DockItem Pin(int i) => DockActions.PinOf(known[i % known.Length]);
         var group = new DockItem(DockKind.Group, "Alat") { Items = [Pin(2), Pin(3), Pin(7), Pin(8)] };
         app.Settings.Update(s => (s.DockSeeded, s.DockItems) = (true, [new(DockKind.Start), new(DockKind.Search), Pin(0), Pin(1), Pin(4), Pin(5), group, new(DockKind.Separator), new(DockKind.Player), new(DockKind.Notes), new(DockKind.Control), new(DockKind.Desktop), new(DockKind.Downloads), new(DockKind.Trash)]));
@@ -112,6 +127,20 @@ internal static class DockSamples
         await Start("dock-mulai-kecil", s => s.StartSize = StartSize.Small);
         await Start("dock-mulai-cari", _ => { }, "kal");
         await Start("dock-mulai-laci", s => s.StartStyle = StartStyle.Drawer);
+        var usualTheme = app.Settings.Current.DockTheme;
+        await Spotlight("spotlight-kosong", null);
+        await Spotlight("spotlight-hasil", "cat");
+        await Spotlight("spotlight-berkas", "catatan", down: 3);
+        await Spotlight("spotlight-terang", "no", PartTheme.Light);
+        await Spotlight("spotlight-hitung", "25*48");
+        await Spotlight("spotlight-perintah", "tugas belanja besok jam 10");
+        await Spotlight("spotlight-pengaturan", "bluetooth");
+        await Spotlight("spotlight-web", "resep soto ayam lamongan");
+        await Spotlight("spotlight-aplikasi", "*");
+        await Spotlight("spotlight-aplikasi-terang", "*", PartTheme.Light);
+        app.Settings.Update(s => s.DockTheme = usualTheme);
+        // Jendela sungguhan yang mengambil fokus, jadi hanya di desktop Windows terpisah yang tidak terlihat.
+        if (wanted("spotlight-layar") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1") System.IO.File.WriteAllLines(System.IO.Path.Combine(app.Folder, "periksa-spotlight.txt"), await SpotlightAsync());
 
         if (wanted("dock-stage"))
         {
@@ -127,12 +156,15 @@ internal static class DockSamples
                 stage.Open();
                 await Task.Delay(700);
                 save(stage, "dock-stage-" + side, new ImageBrush(picture) { Viewbox = new Rect(0, 0.2, 0.12, 0.6), Stretch = Stretch.Fill });
+                Probe.Hover(stage.At(4).Card);
+                Probe.Hover(stage.At(4).Close);
+                Probe.Hover(stage.At(1).Card);
+                await Task.Delay(400);
+                save(stage, "dock-stage-tutup-" + side, new ImageBrush(picture) { Viewbox = new Rect(0, 0.2, 0.12, 0.6), Stretch = Stretch.Fill });
                 var order = stages.For("contoh").SelectMany(a => a.Windows).Select(w => (int)w.Handle);
                 if (!order.SequenceEqual([1, 2, 3, 4, 6, 7, 8, 5])) throw new InvalidOperationException("Urutan Stage Manager tidak sesuai Dock.");
                 var scroll = (ScrollViewer)((Border)((Grid)stage.Content).Children[0]).Child;
-                var wheel = new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, -120)
-                { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseWheelEvent };
-                scroll.RaiseEvent(wheel);
+                Probe.Wheel(scroll, -120);
                 await Task.Delay(320);
                 if (scroll.VerticalOffset < 100) throw new InvalidOperationException("Roda mouse tidak menggeser daftar.");
                 scroll.ScrollToEnd();
@@ -144,11 +176,51 @@ internal static class DockSamples
                 await Task.Delay(400);
                 save(stage, "dock-stage-sembunyi-" + side, new ImageBrush(picture) { Stretch = Stretch.Fill });
                 bool away = stage.IsTucked;
-                stage.RaiseEvent(new System.Windows.Input.MouseEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0) { RoutedEvent = System.Windows.Input.Mouse.MouseEnterEvent });
+                Probe.Hover(stage);
                 if (!away || stage.IsTucked) throw new InvalidOperationException("Stage Manager tidak sembunyi atau tidak muncul lagi.");
                 app.Settings.Update(s => s.StageAutoHide = false);
                 stage.Close();
             }
+
+            // Kartu yang menutup tetap terlihat sebentar, dan urutan yang lain tidak terganggu, juga bila jendelanya berganti lagi di tengah gerakan.
+            var moving = new StageWindow(app, host, stages, new(0, 0, Width, Height, "contoh")) { Fixed = (-20000, 0), Moves = true };
+            moving.Open();
+            await Task.Delay(300);
+            var shown = host.Running.Apps.ToList();
+            int whole = moving.Cards.Count();
+            void Leave(params int[] gone)
+            {
+                host.Running.Show(new(known), [.. shown.Select(a => a with { Windows = [.. a.Windows.Where(w => !gone.Contains((int)w.Handle))] }).Where(a => a.Windows.Length > 0)], 1);
+                moving.Refresh();
+            }
+            bool Tidy() => moving.Cards.SequenceEqual(stages.For("contoh").SelectMany(a => a.Windows).Select(w => (UIElement)moving.At(w.Handle).Card));
+            Leave(2, 6);
+            bool fading = moving.Cards.Count() == whole;
+            await Task.Delay(80);
+            Leave(6, 7);
+            await Task.Delay(500);
+            bool settled = Tidy() && moving.Cards.Count() == whole - 2;
+            Leave();
+            await Task.Delay(500);
+            bool back = Tidy() && moving.Cards.Count() == whole && moving.Cards.All(c => c is FrameworkElement { ActualHeight: > 90 });
+            moving.Close();
+            if (System.Windows.SystemParameters.ClientAreaAnimation && !fading || !settled || !back) throw new InvalidOperationException($"Kartu Stage Manager tidak beres setelah bergerak: {fading} {settled} {back}.");
+
+            // Tombol X menutup jendelanya saja, tanpa membukanya lebih dulu.
+            bool closed = false, activated = false;
+            var real = new Window { Title = "Uji tutup", Left = -20000, Top = 0, Width = 200, Height = 120, ShowActivated = false, ShowInTaskbar = false };
+            real.Closed += (_, _) => closed = true;
+            real.Activated += (_, _) => activated = true;
+            real.Show();
+            nint handle = new System.Windows.Interop.WindowInteropHelper(real).Handle;
+            host.Running.Show(new(known), [new(known[1], [Fake((int)handle, "Uji tutup")])], 0);
+            var single = new StageWindow(app, host, stages, new(0, 0, Width, Height, "contoh")) { Fixed = (-20000, 0) };
+            single.Open();
+            Probe.Click(single.At(handle).Close);
+            await Task.Delay(400);
+            single.Close();
+            if (handle > 0 && (!closed || activated)) throw new InvalidOperationException("Tombol X tidak menutup jendelanya saja.");
+            host.Running.Show(new(known), shown, 1); // contoh sesudahnya memakai jendela yang sama
         }
 
         if (wanted("dock-panel"))
@@ -163,7 +235,7 @@ internal static class DockSamples
                 shade.Open(new(0, 0, Width, Height, "contoh"), 32);
                 await Task.Delay(380);
                 if (!shade.IsOpen || shade.ActualHeight < 95 || shade.Offset < -1) throw new InvalidOperationException("Panel bar tidak terbuka.");
-                save(shade, "dock-panel-" + id, new ImageBrush(picture));
+                save(shade, "dock-panel-" + id, new ImageBrush(picture) { Stretch = Stretch.Fill });
                 shade.Dismiss(false);
                 await Task.Delay(260);
                 shade.Close();
@@ -174,7 +246,7 @@ internal static class DockSamples
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, SizeToContent = SizeToContent.WidthAndHeight, Content = row };
-            sheet.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
             var strip = new StatusStrip(app, host, sheet, false);
             strip.Build([BarItem.Volume, BarItem.Battery], 34);
             row.Children.Add(strip);
@@ -191,6 +263,128 @@ internal static class DockSamples
             finally { Flyout.Passive = null; Pages.SoundList.Sample = null; sheet.Close(); }
         }
 
+        foreach (bool light in new[] { false, true })
+        {
+            string file = light ? "dock-beban-terang" : "dock-beban-gelap";
+            if (!wanted(file)) continue;
+            var theme = app.Settings.Current.Theme;
+            app.Settings.Update(s => s.Theme = light ? NotchTheme.Light : NotchTheme.Dark);
+            // Satu menit contoh: beban naik, suhu menyusul, lalu kipasnya mengejar.
+            var stats = app.Stats;
+            for (int i = 0; i <= LoadHistory.Seconds; i++)
+            {
+                var at = DateTime.Now.AddSeconds(i - LoadHistory.Seconds);
+                double busy = 18 + 55 / (1 + Math.Exp((25 - i) / 4.0)), wave = Math.Sin(i * 1.3) * 5 + Math.Sin(i * 0.45) * 4;
+                stats.CpuPast.Add(at, busy + wave);
+                stats.MemoryPast.Add(at, 48 + i / 20.0);
+                stats.TemperaturePast.Add(at, 58 + 26 / (1 + Math.Exp((32 - i) / 5.0)));
+                stats.GpuTemperaturePast.Add(at, 50 + 15 / (1 + Math.Exp((36 - i) / 6.0)));
+                stats.GpuPast[0].Add(at, Math.Clamp(busy * 0.8 - wave, 0, 100));
+                stats.GpuPast[1].Add(at, 8 + wave / 2);
+                stats.FanPast[0].Add(at, 2300 + 1900 / (1 + Math.Exp((40 - i) / 4.0)));
+                stats.FanPast[1].Add(at, 2500 + 2000 / (1 + Math.Exp((40 - i) / 4.0)));
+            }
+            string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows), notepad = System.IO.Path.Combine(windows, "System32", "notepad.exe"), explorer = System.IO.Path.Combine(windows, "explorer.exe");
+            LoadPanel.Sample = (
+            [
+                new("game", @"C:\Contoh\Permainan dengan nama yang panjang sekali.exe", 31.4, 3_900_000_000, 38), new("explorer", explorer, 6.2, 420_000_000, 1.4), new("notepad", notepad, 2.8, 96_000_000, 0),
+                new(AppUse.Windows, "", 2.1, 1_900_000_000, 0.9), new("MsMpEng", "", 1.2, 310_000_000, 0), new("kecil", @"C:\Contoh\kecil.exe", 0.6, 24_000_000, 0),
+            ], [.. Enumerable.Range(0, 16).Select(i => 50 + 45 * Math.Sin(i * 1.9))], [new(1, "", notepad, "Contoh", false, ""), new(2, "", explorer, "Contoh", false, "")]);
+            var row = new WrapPanel { Width = 1010 };
+            var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, SizeToContent = SizeToContent.WidthAndHeight, Content = row };
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+            var strip = new StatusStrip(app, host, sheet, false);
+            strip.Build([BarItem.Cpu, BarItem.Ram, BarItem.Gpu, BarItem.Temperature, BarItem.Fan], 34);
+            var holder = new Grid { Width = 0, Height = 0, Children = { strip } };
+            row.Children.Add(holder);
+            sheet.Show();
+            var cards = new List<Border>();
+            Flyout.Passive = menu => cards.Add(menu.Detach());
+            try
+            {
+                foreach (Button icon in strip.Children) icon.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                foreach (var card in cards) { card.VerticalAlignment = VerticalAlignment.Top; row.Children.Add(card); }
+                await Task.Delay(700);
+                var texts = cards.Select(c => string.Join('|', Down<TextBlock>(c).Where(t => t.IsVisible).Select(t => t.Text))).ToList();
+                if (cards.Count != 5 || texts.Distinct().Count() != 5 || cards.Any(c => Math.Abs(c.ActualWidth - LoadPanel.Width) > 1)) throw new InvalidOperationException("Panel beban tidak lengkap atau isinya sama.");
+                // Tombol tutup bertanya dulu, dan hanya ada pada aplikasi yang punya jendela.
+                var closers = Down<Button>(cards[0]).Where(b => b.IsVisible && b.Content is "\uE711").ToList();
+                if (closers.Count != 2) throw new InvalidOperationException($"Tombol tutup: {closers.Count}.");
+                closers[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                await Task.Delay(100);
+                if (closers[0].IsVisible || !Down<Button>(cards[0]).Any(b => b.IsVisible && Equals(b.Content, T("Tutup?")))) throw new InvalidOperationException("Tutup tidak bertanya dulu.");
+                save(sheet, file, null);
+            }
+            finally
+            {
+                (Flyout.Passive, LoadPanel.Sample) = (null, null);
+                sheet.Close();
+                app.Settings.Update(s => s.Theme = theme);
+            }
+        }
+
+        // Klik berulang pada satu ikon: buka, kecilkan, buka lagi. Di desktop tersembunyi tidak ada kabar perpindahan fokus,
+        // sama seperti saat fokusnya jatuh ke taskbar yang disembunyikan, jadi jendela yang mengecil masih tercatat sebagai yang aktif.
+        if (wanted("dock-klik") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1")
+        {
+            using var program = System.Diagnostics.Process.Start(System.IO.Path.Combine(Environment.SystemDirectory, "charmap.exe"))!;
+            try
+            {
+                nint handle = 0;
+                for (int i = 0; i < 50 && handle == 0; i++) { await Task.Delay(100); program.Refresh(); handle = program.MainWindowHandle; }
+                var sample = new KnownApp("Contoh", program.MainModule!.FileName, program.MainModule.FileName);
+                var running = new RunningApp(sample, [new(handle, "", sample.Path, "Contoh", false, "")]);
+                host.Running.Show(new([sample]), [running], handle);
+                var states = new List<bool>();
+                for (int i = 0; i < 4; i++)
+                {
+                    host.Actions.Switch(running);
+                    await Task.Delay(600);
+                    states.Add(AppWindows.IsMinimized(handle));
+                }
+                System.IO.File.WriteAllText(System.IO.Path.Combine(app.Folder, "klik.txt"), $"{(handle != 0 && states.SequenceEqual([true, false, true, false]) ? "OK   " : "GAGAL")} klik berulang di Dock, mengecil: {string.Join(' ', states)}");
+            }
+            finally { program.Kill(); }
+        }
+
+        // Panel sungguhan dengan proses sungguhan; hanya di desktop tersembunyi, karena panelnya merebut fokus.
+        if (wanted("dock-beban-hidup") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1")
+        {
+            var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, Left = 100, Top = 0, SizeToContent = SizeToContent.WidthAndHeight };
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+            var strip = new StatusStrip(app, host, sheet, false);
+            sheet.Content = strip;
+            strip.Build([BarItem.Cpu, BarItem.Ram, BarItem.Gpu, BarItem.Temperature, BarItem.Fan], 34);
+            sheet.Show();
+            var (lines, self) = (new List<string>(), System.Diagnostics.Process.GetCurrentProcess());
+            // Setelah pembukaannya selesai, supaya yang terukur hanya biaya selama panelnya dibiarkan terbuka.
+            async Task<double> Cost()
+            {
+                await Task.Delay(1800);
+                self.Refresh();
+                var (cpu, clock) = (self.TotalProcessorTime, System.Diagnostics.Stopwatch.StartNew());
+                await Task.Delay(4000);
+                self.Refresh();
+                return (self.TotalProcessorTime - cpu) / clock.Elapsed * 100;
+            }
+            lines.Add($"Tanpa panel: {await Cost():0.0}% satu inti");
+            foreach (Button icon in strip.Children.OfType<Button>().ToList())
+            {
+                int before = LoadPanel.Reads;
+                icon.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                double cost = await Cost();
+                var panel = Flyout.On(sheet) ?? throw new InvalidOperationException($"Panel {icon.Tag} tidak terbuka.");
+                int rows = Down<DockPanel>(panel.Card).Count(d => d.Height == 34 && d.IsVisible), reads = LoadPanel.Reads - before;
+                panel.Close();
+                await Task.Delay(400);
+                int closed = LoadPanel.Reads;
+                await Task.Delay(2200);
+                lines.Add($"{(reads >= 3 && LoadPanel.Reads <= closed + 1 && (rows > 0 || icon.Tag is BarItem.Gpu) ? "OK   " : "GAGAL")} {icon.Tag}: {rows} aplikasi, {reads} bacaan, {LoadPanel.Reads - closed} setelah ditutup, {cost:0.0}% satu inti selama terbuka");
+            }
+            System.IO.File.WriteAllLines(System.IO.Path.Combine(app.Folder, "beban.txt"), lines);
+            sheet.Close();
+        }
+
         if (wanted("dock-menu"))
         {
             var window = Open();
@@ -205,7 +399,7 @@ internal static class DockSamples
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var card in cards) { card.VerticalAlignment = VerticalAlignment.Bottom; row.Children.Add(card); }
             var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, SizeToContent = SizeToContent.WidthAndHeight, Content = row, Background = Brushes.Transparent };
-            sheet.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
+            sheet.Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
             sheet.Show();
             await Task.Delay(700);
             save(sheet, "dock-menu", null);
@@ -231,7 +425,7 @@ internal static class DockSamples
                 window.PointerDown(tile, from);
                 for (int i = 1; i <= 8; i++) { window.PointerMove(from + (to - from) * (i / 8.0), true); await Task.Delay(16); }
                 await Task.Delay(120);
-                window.PointerUp(null, System.Windows.Input.ModifierKeys.None);
+                window.PointerUp(null, ModifierKeys.None);
                 await Task.Delay(250);
             }
             string before = Order();
@@ -252,20 +446,15 @@ internal static class DockSamples
             var spot = Middle(aim);
             var seen = new HashSet<DockTile?>();
             window.PointerMove(spot, false);
-            for (int i = 0; i < 20; i++) { await Task.Delay(16); seen.Add(window.InputHitTest(spot) is DependencyObject d ? Up(d) : null); }
+            for (int i = 0; i < 20; i++) { await Task.Delay(16); seen.Add(Probe.Hit(window, spot) is { } d ? Up(d) : null); }
             Check("ikon di bawah mouse tetap sama saat membesar", seen.Count == 1 && seen.First() == aim, $"{seen.Count} ikon");
             void Change(Action<AppSettings> change) { app.Settings.Update(change); window.Apply(); } // jendela contoh ini tidak diurus DockHost
             var above = new Point(spot.X, window.PlateArea.Top - 10);
-            Check("area penahan Dock menjangkau atas alas", window.InputHitTest(above) is not null);
+            Check("area penahan Dock menjangkau atas alas", Probe.Hit(window, above) is not null);
             // Ikon sistem di ujung Dock tetap tombol biasa; klik pada ikon aplikasi ditangani Dock.
             Change(s => (s.DockItems, s.DockSystem) = (keep, DockSystem.Always));
             await Task.Delay(400);
-            bool Taken(DependencyObject? on)
-            {
-                var press = new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = System.Windows.Input.Mouse.PreviewMouseDownEvent };
-                (on as UIElement)?.RaiseEvent(press);
-                return press.Handled;
-            }
+            bool Taken(DependencyObject? on) => on is UIElement element && Probe.Press(element);
             var system = Down<StatusStrip>(window).SelectMany(Down<Button>).ToList();
             Check("ikon sistem di Dock menerima klik", system.Count > 4 && system.All(b => !Taken(b)) && Taken(Tile(t => t.Kind == DockKind.Trash)), $"{system.Count} tombol");
             Change(s => s.DockSystem = DockSystem.Wide);
@@ -284,7 +473,7 @@ internal static class DockSamples
             for (int i = 1; i <= 4; i++) { window.PointerMove(Middle(held) + new Vector(-6 * i, 0), true); await Task.Delay(16); }
             Change(s => s.DockItems = [s.DockItems[0], s.DockItems.First(i => i.Kind == DockKind.Trash)]);
             for (int i = 1; i <= 4; i++) { window.PointerMove(new(700 + i * 6, window.ActualHeight - 34), true); await Task.Delay(16); }
-            window.PointerUp(null, System.Windows.Input.ModifierKeys.None);
+            window.PointerUp(null, ModifierKeys.None);
             await Task.Delay(200);
             Check("isi berkurang selagi diseret", app.Settings.Current.DockItems.Any(i => i.Kind == DockKind.Trash), Order());
 
@@ -311,17 +500,109 @@ internal static class DockSamples
             app.Settings.Update(s => s.DockItems = keep);
             return lines;
 
-            static IEnumerable<TPart> Down<TPart>(DependencyObject root) where TPart : DependencyObject
-            {
-                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
-                {
-                    var child = VisualTreeHelper.GetChild(root, i);
-                    if (child is TPart part) yield return part;
-                    foreach (var deeper in Down<TPart>(child)) yield return deeper;
-                }
-            }
 
             static DockTile? Up(DependencyObject d) { while (d is not null and not DockTile) d = VisualTreeHelper.GetParent(d); return d as DockTile; }
+        }
+
+        async Task<List<string>> SpotlightAsync()
+        {
+            var lines = new List<string>();
+            void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
+            app.Search.SampleFiles = [];
+            using var spotlight = new Spotlight.SpotlightHost(app, host);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            app.ToggleSpotlight();
+            await Drawn();
+            double first = clock.Elapsed.TotalMilliseconds;
+            var panel = Application.Current.Windows.OfType<Spotlight.SpotlightWindow>().Single();
+            await Task.Delay(500);
+            var box = (TextBox)Keyboard.FocusedElement;
+            Check("tombolnya membuka kolom cari saja, dan langsung bisa diketik", panel.IsOpen && panel.Extent < 70 && box.Text == "", $"tinggi {panel.Extent:0}, {first:0} ms");
+            box.Text = "not";
+            await Task.Delay(500);
+            double tall = panel.Extent;
+            Check("hasil turun setelah mengetik", tall > 300 && panel.Results.Shown.Any(), $"tinggi {tall:0}, {panel.Results.Shown.Count()} hasil, teratas {panel.Results.Selected?.Title}");
+            var before = panel.Results.Selected;
+            Press(Key.Down);
+            Check("panah bawah memilih hasil berikutnya", panel.Results.Selected != before && panel.Results.Selected == panel.Results.Shown.ElementAt(1), $"{panel.Results.Selected?.Title}");
+            Press(Key.Up);
+            box.CaretIndex = box.Text.Length;
+            Press(Key.Right);
+            Check("panah kanan melengkapi nama", box.Text == before?.Title, box.Text);
+            Press(Key.Escape);
+            await Task.Delay(400);
+            Check("Esc pertama mengosongkan, jendelanya tetap terbuka", panel.IsOpen && box.Text == "" && panel.Extent < 70, $"tinggi {panel.Extent:0}");
+            Press(Key.Down);
+            await Task.Delay(500);
+            Check("panah bawah saat kosong membuka semua aplikasi", panel.Extent > 400, $"tinggi {panel.Extent:0}");
+            Press(Key.Escape);
+            Press(Key.Escape);
+            await Task.Delay(300);
+            Check("Esc terakhir menutup", !panel.IsVisible);
+            var times = new List<double>();
+            for (int i = 0; i < 5; i++)
+            {
+                clock.Restart();
+                app.ToggleSpotlight();
+                await Drawn();
+                times.Add(clock.Elapsed.TotalMilliseconds);
+                await Task.Delay(350);
+                if (!panel.IsOpen) { Check("terbuka lagi", false, $"ke-{i}"); break; }
+                app.ToggleSpotlight();
+                await Task.Delay(250);
+                if (panel.IsVisible) { Check("tertutup lagi", false, $"ke-{i}"); break; }
+            }
+            Check("dibuka dan ditutup berulang dengan tombol yang sama", times.Count == 5 && times.Max() < 150, string.Join(" ", times.Select(t => $"{t:0}")) + " ms");
+            app.ToggleSpotlight();
+            await Task.Delay(300);
+            clock.Restart();
+            foreach (string text in new[] { "n", "no", "not", "note", "notep", "notepa", "notepad" }) { box.Text = text; await Drawn(); }
+            Check("mengetik tidak tersendat", clock.Elapsed.TotalMilliseconds / 7 < 50, $"{clock.Elapsed.TotalMilliseconds / 7:0} ms per huruf");
+            int tasks = app.Tasks.Book.Open.Count();
+            box.Text = "todo spotlight";
+            Press(Key.Enter);
+            await Task.Delay(300);
+            Check("perintah tugas tersimpan dan jendelanya menutup", app.Tasks.Book.Open.Count() == tasks + 1 && !panel.IsVisible);
+            var self = System.Diagnostics.Process.GetCurrentProcess();
+            await Task.Delay(3000); // pesan "Tugas ditambahkan" di notch selesai dulu
+            self.Refresh();
+            var closed = self.TotalProcessorTime;
+            await Task.Delay(3000);
+            self.Refresh();
+            lines.Add($"      CPU satu inti saat tertutup: {(self.TotalProcessorTime - closed).TotalMilliseconds / 30:0.0}%");
+            app.ToggleSpotlight();
+            await Task.Delay(800);
+            var used = self.TotalProcessorTime;
+            await Task.Delay(3000);
+            self.Refresh();
+            lines.Add($"      CPU satu inti selama terbuka diam: {(self.TotalProcessorTime - used).TotalMilliseconds / 30:0.0}%");
+            app.ToggleSpotlight();
+            await Task.Delay(300);
+            app.Search.SampleFiles = null;
+            return lines;
+
+            void Press(Key key) => panel.Press(key);
+            // Tugas ini baru dilanjutkan setelah tampilannya selesai disusun dan digambar.
+            static async Task Drawn() { var done = new TaskCompletionSource(); var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.Zero }; timer.Tick += (_, _) => { timer.Stop(); done.TrySetResult(); }; timer.Start(); await done.Task; }
+        }
+
+        async Task Spotlight(string name, string? text, PartTheme theme = PartTheme.Dark, int down = 0)
+        {
+            if (!wanted(name)) return;
+            app.Settings.Update(s => (s.DockTheme, s.DockOn) = (theme, false));
+            string files = System.IO.Path.GetFullPath(System.IO.Path.Combine(app.Folder, "contoh"));
+            System.IO.Directory.CreateDirectory(System.IO.Path.Combine(files, "Catatan kuliah"));
+            app.Search.SampleFiles = [.. new[] { "Catatan rapat.txt", "Catatan belanja.docx", "Catatan perjalanan.pdf", "Catatan kuliah" }.Where(f => text is not null && f.StartsWith(text, StringComparison.OrdinalIgnoreCase)).Select(f => System.IO.Path.Combine(files, f))];
+            foreach (string file in app.Search.SampleFiles) if (System.IO.Path.HasExtension(file)) System.IO.File.WriteAllText(file, "contoh");
+            var window = new Spotlight.SpotlightWindow(app, host) { Passive = true, ShowActivated = false, Left = -20000, Top = 0 };
+            await window.OpenAsync();
+            if (text == "*") window.ShowApps(); else if (text is not null) window.Search(text);
+            await Task.Delay(700);
+            for (int i = 0; i < down; i++) window.Results.Move(1);
+            await Task.Delay(700);
+            save(window, name, new ImageBrush(picture) { Stretch = Stretch.UniformToFill });
+            window.Close();
+            app.Search.SampleFiles = null;
         }
 
         async Task Start(string name, Action<AppSettings> change, string? search = null)
@@ -332,7 +613,7 @@ internal static class DockSamples
             await window.OpenAsync(null);
             if (search is not null) { await app.Search.PrepareAsync(); window.Search(search); }
             await Task.Delay(1500);
-            save(window, name, new ImageBrush(picture));
+            save(window, name, new ImageBrush(picture) { Stretch = Stretch.Fill });
             window.Close();
             app.Settings.Update(s => (s.StartSize, s.StartStyle) = (StartSize.Medium, StartStyle.Classic));
         }

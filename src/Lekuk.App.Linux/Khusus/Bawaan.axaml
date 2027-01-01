@@ -1,0 +1,6 @@
+<!-- Pelengkap untuk bagian bawaan Avalonia. Harus ada minimal satu berkas XAML tetap di proyek ini: tanpa itu Avalonia melewatkan semua hasil terjemahan. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Bingkai fokus keyboard, setebal milik versi Windows. -->
+    <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#C8D8F0" />
+    <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
+</ResourceDictionary>

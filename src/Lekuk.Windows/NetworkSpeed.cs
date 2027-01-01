@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Kecepatan internet dalam byte per detik, dari penghitung kartu jaringan yang sedang dipakai.</summary>
 public sealed class NetworkSpeed : IDisposable

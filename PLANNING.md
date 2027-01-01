@@ -26,10 +26,15 @@ Alternatif yang tidak dipilih: **Tauri** (UI bebas, tetapi integrasi Windows har
 ## 2. Arsitektur
 
 ```
-Lekuk.App      WPF: jendela notch, halaman, pengaturan, widget
-Lekuk.Core     logika murni tanpa UI: timer, tugas, status AI, model pengaturan
-Lekuk.Windows  integrasi OS: media, clipboard, baterai, layar, hotkey
-Lekuk.Tests    pengujian Core
+Lekuk.Core         logika murni tanpa UI: timer, tugas, status AI, model pengaturan, kontrak platform (Platform.cs)
+Lekuk.Windows      integrasi Windows: media, clipboard, baterai, layar, hotkey
+Lekuk.App          tampilan: jendela notch, halaman, pengaturan, widget, Dock. Dikompilasi dua kali: WPF di Windows, Avalonia di Linux
+Lekuk.Linux        integrasi Linux dengan nama yang sama seperti Lekuk.Windows: X11, D-Bus, /proc, /sys, program desktop
+Lekuk.App.Linux    yang membuat kode Lekuk.App berjalan di Avalonia: nama-nama WPF (Wpf), bagian khusus Linux (Khusus), gaya (Gaya), huruf (Huruf)
+Lekuk.Xaml         alat build: menerjemahkan XAML WPF milik Lekuk.App ke XAML Avalonia
+Lekuk.Tests        pengujian Core
+Lekuk.Linux.Tests  pengujian Linux dengan layar tiruan; bisa dijalankan di Windows
+Lekuk.Linux.Gambar menggambar semua tampilan Linux tanpa layar dan menjalankan pemeriksaan mandiri aplikasinya
 ```
 
 - `App` memakai `Core` dan `Windows`. `Core` tidak bergantung pada keduanya supaya mudah diuji.
@@ -43,6 +48,23 @@ Lekuk.Tests    pengujian Core
 - Diterapkan lewat `Timeline.DesiredFrameRate`. Microsoft menyebut nilai ini panduan, **bukan jaminan**, jadi hasilnya harus diukur.
 - Laptop pengembangan: panel 144 Hz, Ryzen 7 8845HS, RTX 4050.
 - Saat diam tidak ada animasi berjalan.
+
+### Windows dan Linux
+
+Satu repo, satu nomor versi, dan satu kode tampilan. WPF tidak berjalan di Linux, jadi berkas C# yang sama dikompilasi terhadap Avalonia lewat nama-nama WPF di `Lekuk.App.Linux/Wpf`, dan XAML-nya diterjemahkan `Lekuk.Xaml` saat build. Perubahan tampilan di `Lekuk.App` langsung ikut ke Linux.
+
+- Fitur baru: logikanya di `Core`, tampilannya di `Lekuk.App`. `Core` tidak boleh memanggil sistem operasi. API sistem yang baru ditulis dua kali dengan nama yang sama, di `Lekuk.Windows` dan `Lekuk.Linux` (namespace `Lekuk.Platform`).
+- Yang tidak bisa sama ditaruh di `Khusus`, dengan nama kelas yang sama seperti versi Windows-nya. Tulisan yang berbeda ada di `Khusus/Kata.json`, dan pengaturan yang tidak berlaku di `Khusus/Words.cs`.
+- Huruf dan ikon Segoe tidak boleh dibagikan, jadi Linux memakai huruf bebas berukuran sama. Ikon baru harus ditambahkan di `Huruf/buat.py`; tesnya gagal bila lupa.
+- Linux memakai X11. Di Wayland ia berjalan lewat XWayland, karena layer-shell belum ada di rilis Avalonia (PR #22945).
+- Jendela transparan bertipe *dock* supaya tidak merebut fokus. Di X11 seluruh kotaknya menangkap klik, jadi `Khusus/ClickArea.cs` menghitung bagian yang tergambar dan meneruskannya lewat XFixes.
+- Panel GNOME selalu di atas jendela biasa, jadi notch dan bar menempel di bawah panel itu (`DisplayInfo.TopOf`).
+- Data di `~/.local/share/hanzdeck`, hanya bisa dibaca pemiliknya. Pemasangan per pengguna, tanpa root.
+- Sampul lagu hanya dari berkas biasa, HTTPS, atau data gambar, paling besar 20 MB, karena alamatnya bisa berasal dari halaman web.
+- API key dan alamat kalender disimpan lewat Secret Service (GNOME Keyring atau KWallet), tidak pernah ke berkas biasa.
+- Paket: `sh installer/linux/buat.sh`. Uji di layar X11 tiruan: `installer/linux/uji*.sh`, dijalankan otomatis oleh `.github/workflows/periksa.yml`.
+
+Yang belum sama dengan Windows dicatat di `LINUX.md`. Belum diuji di desktop Linux sungguhan.
 
 ## 3. Status AI coding
 
@@ -298,6 +320,69 @@ Installer: Inno Setup, untuk satu pengguna tanpa hak administrator, sekitar 63 M
 
 Belum diuji: pasang, perbarui, dan hapus di Windows bersih; terjemahan Melayu, Spanyol, dan Rusia oleh penutur aslinya.
 Installer belum ditandatangani, jadi SmartScreen bisa memberi peringatan.
+
+### Versi 1.5.0 (26 Desember 2026, 674 tes lulus)
+
+Bug yang diperbaiki:
+- Mode tenang juga menahan notch yang membuka sendiri karena status AI.
+- Kalender yang gagal diambil dicoba lagi setelah 1, 2, 4, 8, 16, lalu 30 menit, bukan langsung menunggu 30 menit.
+- Pengingat awal waktu ibadah sesaat setelah tengah malam sudah berbunyi sebelum harinya berganti.
+- Dock tidak lagi menata ulang isinya selagi sedang ditata; dulu ini sekali membuat HanzDeck berhenti saat layarnya berubah.
+- Data yang terkunci atau disk yang penuh tidak lagi menghentikan HanzDeck: pengguna diberi tahu, dan data di disk tidak disentuh.
+- Pengingat penting yang hilang sebelum dilihat ditandai terlewat: angka di notch tertutup, lonceng di notch terbuka, dan di halaman Notifikasi.
+
+Tambahan:
+- Cadangan harian (`Backups`, `BackupService`): satu ZIP per hari di `cadangan` atau folder pilihan, 14 terakhir disimpan, API key tidak ikut.
+  Pemulihan disiapkan di folder `pulihkan` dan baru ditukar saat HanzDeck dibuka lagi. Data yang rusak otomatis diganti cadangan terakhir yang utuh.
+- Tugas berulang dan pengingat mingguan atau bulanan (`Repeat`): "setiap senin dan kamis", "setiap hari kerja", "setiap tanggal 5", di kelima bahasa.
+  Kalender hanya menampilkan jadwal terdekat dari tugas berulang; berikutnya muncul setelah yang ini diselesaikan.
+- Riwayat salinan juga mengingat gambar, paling banyak 48 MB dan hanya di memori.
+- Persentase unduhan pembaruan di notch dan Pengaturan.
+- Gerakan: halaman notch bergeser searah ikonnya, sampul lagu berganti dengan memudar, tugas yang selesai dicoret lalu menutup, widget dan kartu
+  Stage Manager muncul dan menutup, serta notch berdenyut saat timer selesai.
+
+Pemeriksa tampilan `data-baru` menguji semua ini di luar layar. Gerak widget diperiksa hanya dengan `LEKUK_TERSEMBUNYI=1`, di desktop Windows terpisah.
+
+Belum diuji: menyalin gambar lewat clipboard sungguhan, FPS gerakan baru di layar asli, dan terhentinya Dock yang lama tidak berhasil diulang.
+
+### Versi 1.5.1 (26 Desember 2026, 674 tes lulus): lebar notch seragam
+
+- Semua halaman, daftar semua halaman, dan kartu peringatan selebar `NotchRules.PanelWidth` (700). Halaman hanya menentukan `PageHeight`; tingginya mengikuti isi.
+- Panel di pojok layar (Pusat Kontrol dan Cari dari bar atas) tetap ramping lewat `PageWidth`.
+- Ukuran ubin Pusat Kontrol di notch hanya mengubah tingginya. Beranda "Melebar" menjadi "Isi halaman: Lengkap".
+- Pemeriksa `periksa` memastikan tidak ada halaman yang lebarnya berbeda.
+
+### Versi 1.5.2 (26 Desember 2026, 684 tes lulus): panel CPU, RAM, GPU, suhu, dan kipas
+
+- Tiap angka di bar atas membuka panelnya sendiri (`LoadPanel`), bukan lagi halaman Sistem yang sama. Halaman itu ada di "Lihat semua".
+- Susunannya seragam: angka, grafik satu menit (`LoadHistory`, `LineGraph`), lalu aplikasi penyebabnya (`ProcessLoad`, `AppUse`). RPM dan suhu di dua grafik sejajar, bukan satu grafik berskala ganda.
+- Proses hanya dibaca selama panelnya terbuka: sekitar 9 ms tiap 1,5 detik. Proses satu aplikasi dijumlahkan, dan bagian Windows menjadi satu baris.
+- Tombol tutup hanya ada pada aplikasi yang punya jendela, bertanya dulu, dan menutup seperti tombol silang. Urutan barisnya diam selama mouse di atasnya.
+- Pemeriksa: `dock-beban-gelap`, `dock-beban-terang`, dan `dock-beban-hidup` (proses sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`; hasilnya di `beban.txt`).
+- Bug diperbaiki: klik ketiga pada ikon Dock tidak membuka lagi jendela yang baru diperkecil (`RunningApps.Active`). Pemeriksanya `dock-klik`.
+
+Belum diuji: menutup aplikasi lewat tombolnya, dan panelnya di layar asli.
+
+### Versi 1.6.0 (1 Januari 2027, 769 tes lulus): lirik layar penuh, kunci yang mudah dibuka, dan pembaca kalimat baru
+
+- Lirik terkunci tetap tembus klik, tetapi tombol Buka kunci muncul saat ditunjuk. Jendela tembus klik tidak menerima kabar mouse, jadi letaknya ditanyakan tiap 80 ms, hanya selama terkunci atau layar penuh. Juga lewat Ctrl+Alt+K dan halaman Musik.
+- Lirik layar penuh (`LyricsFull`, `LyricsSizing`) berada di belakang notch, bar, Dock, dan taskbar. Latar baru: warna lagu.
+- Pembaca kalimat untuk tugas, pengingat, dan uang ditulis ulang (`QuickGrammar`): rentang tanggal, beberapa jam sehari, kata bilangan, dan zona waktu.
+- Tata letak tahan teks panjang, dan dropdown bar atas tetap di depan aplikasi yang dipin.
+- Pemeriksa: `lirik-layar` memakai jendela sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`; hasilnya di `periksa-lirik.txt`.
+
+Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
+
+### Setelah 1.6.0: Spotlight
+
+- Tombol Windows (`StartWindowsKey`), pintasan Cari, ikon cari di Dock dan bar, serta tray membuka kolom cari di tengah layar. Menu Mulai dibuka dari Dock, bar, atau pintasannya sendiri. Halaman Cari di notch tetap ada.
+- `SummonedWindow` memegang cara mengambil fokus dan menutup diri, dipakai bersama Menu Mulai dan Spotlight.
+- Urutan hasil ada di Core (`ResultGroups`): satu yang terbaik, lalu kelompok menurut jenisnya. Berkas yang menyusul tidak menggeser hasil yang sudah dilihat, kecuali sejauh itu hanya ada "cari di web".
+- Kategori aplikasi ditebak dari nama (`AppKinds`), karena Windows tidak menyimpannya. Perintah (`QuickCommand`) memakai pembaca kalimat yang sama dengan halaman Tugas, Pengingat, dan Waktu. Pengingat sekali jalan disimpan sebagai tugas berjam.
+- Jendelanya disiapkan empat detik setelah HanzDeck mulai bila tombol Windows dipakai, supaya pembukaan pertama tidak menunggu.
+- Pemeriksa: `spotlight` untuk gambar; `spotlight-layar` memakai jendela sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`, hasilnya di `periksa-spotlight.txt`.
+
+Belum diuji: tombol Windows fisik dengan Spotlight di layar asli.
 
 ## Sumber
 

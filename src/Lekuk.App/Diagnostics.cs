@@ -63,7 +63,9 @@ public static class Diagnostics
         await Task.Delay(300);
         foreach (var page in app.Settings.Current.Pages) await Page(page, "isi");
         app.Settings.Update(s => s.MusicStyle = MusicStyle.Cassette);
+        app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked) = (true, true));
         await Page(NotchPage.Music, "kaset");
+        app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked) = (false, false));
         app.Settings.Update(s => s.MusicStyle = new AppSettings().MusicStyle);
         app.Media.ShowLyrics(Core.Media.Lyrics.FromPlain(string.Join('\n', Enumerable.Range(1, 14).Select(i => i % 5 == 0 ? "" : $"Baris ke-{i} dari lirik yang tidak punya penanda waktu"))), LyricsState.Found);
         await Page(NotchPage.Music, "lirik-polos");
@@ -80,7 +82,7 @@ public static class Diagnostics
         Find<Pages.ControlPage>(NotchPage.Control).ShowPower(true);
         await Page(NotchPage.Control, "daya");
         await app.Search.PrepareAsync();
-        foreach (var (text, kind) in new[] { ("kal", "hasil"), ("15% dari 80rb", "hitung") })
+        foreach (var (text, kind) in new[] { ("kal", "hasil"), ("15% dari 80rb", "hitung"), ("100 usd", "kurs"), ("50rb ke ringgit", "kurs-tujuan") })
         {
             if (!Wanted($"Search-{kind}")) continue;
             Find<Pages.SearchPage>(NotchPage.Search).Search(text);
@@ -101,6 +103,8 @@ public static class Diagnostics
         app.Chat.Use(ChatProvider.Gemini);
         await Page(NotchPage.Chat, "model-tanpa-kunci");
         app.Chat.Use(ChatProvider.Claude);
+        Find<Pages.TranslatePage>(NotchPage.Translate).Set("Selamat pagi! Besok kita ketemu jam 10 di ruang Melati ya.\n\nTolong bawa catatan rapat minggu lalu.", new("id", "en", "Good morning! Let's meet tomorrow at 10 in the Melati room.\n\nPlease bring the notes from last week's meeting."));
+        await Page(NotchPage.Translate, "hasil");
         app.Prompter.Set(SampleData.Script);
         await Page(NotchPage.Prompter, "naskah");
         if (Wanted("Color-hidup"))
@@ -120,18 +124,18 @@ public static class Diagnostics
         {
             var timer = Find<Pages.TimerPage>(NotchPage.Timer);
             app.Timers.Change((s, t) => { if (kind == "stopwatch") { s.Stopwatch.Before = TimeSpan.FromSeconds(95.4); s.Stopwatch.Laps = [TimeSpan.FromSeconds(31.2), TimeSpan.FromSeconds(64.8)]; } });
-            ((System.Windows.Controls.RadioButton)timer.FindName(tab)).IsChecked = true;
+            ((RadioButton)Probe.Named(timer, tab)).IsChecked = true;
             await Page(NotchPage.Timer, kind);
         }
         app.Settings.Update(s => (s.PomodoroStyle, s.ShelfStyle, s.AlertVolume) = (PomodoroStyle.Wheel, ShelfStyle.Classic, 0));
-        ((System.Windows.Controls.RadioButton)Find<Pages.TimerPage>(NotchPage.Timer).FindName("PomodoroTab")).IsChecked = true;
+        ((RadioButton)Probe.Named(Find<Pages.TimerPage>(NotchPage.Timer), "PomodoroTab")).IsChecked = true;
         await Page(NotchPage.Timer, "roda");
         await Page(NotchPage.Shelf, "klasik");
-        foreach (string part in new[] { "Adding", "Missing" }) ((UIElement)Find<Pages.ShelfPage>(NotchPage.Shelf).FindName(part)).Visibility = Visibility.Visible;
-        ((System.Windows.Controls.TextBlock)Find<Pages.ShelfPage>(NotchPage.Shelf).FindName("Missing")).Text = T("Alamat ini tidak ditemukan.");
+        foreach (string part in new[] { "Adding", "Missing" }) Probe.Named(Find<Pages.ShelfPage>(NotchPage.Shelf), part).Visibility = Visibility.Visible;
+        ((TextBlock)Probe.Named(Find<Pages.ShelfPage>(NotchPage.Shelf), "Missing")).Text = T("Alamat ini tidak ditemukan.");
         await Page(NotchPage.Shelf, "alamat");
 
-        typeof(System.Windows.Controls.Primitives.ButtonBase).GetMethod("OnClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(window.MoreButton, null);
+        Probe.Click(window.MoreButton);
         await Task.Delay(420);
         Save(window, "hal-99-semua");
         window.SelectPage(NotchPage.Home);
@@ -144,7 +148,7 @@ public static class Diagnostics
             double w = alert.ActualWidth, h = alert.ActualHeight;
             foreach (var at in new Point[] { new(7, h / 2), new(40, h / 2), new(w / 2, 4), new(92, h / 2), new(105, h - 6) })
             {
-                var hit = alert.InputHitTest(at) as DependencyObject;
+                var hit = Probe.Hit(alert, at);
                 while (hit is not null and not Button) hit = VisualTreeHelper.GetParent(hit);
                 if (hit != alert.Whole) throw new InvalidOperationException($"Kartu tidak bisa diklik di {at}.");
             }
@@ -154,7 +158,7 @@ public static class Diagnostics
         }
         if (only.Length == 0 || only.Any(o => "pesan-tutup-tangkap".Contains(o.Split('-')[0])))
         {
-        app.Alerts.Show(new(T("Sesi fokus selesai"), T("Jeda {0} menit.", 5), "\uE916") { Actions = [new(T("Mulai"), () => { }), new(T("Nanti"), () => { })] });
+        app.Alerts.Show(new(T("Sesi fokus selesai"), T("Jeda {0} menit.", 5), "\uE916") { Actions = [new(T("Mulai"), () => { }), new(T("Tambah 5 menit"), () => { })] });
         await Task.Delay(500);
         Save(window, "pesan-kartu");
         window.Controller.ForceClose();
@@ -176,7 +180,7 @@ public static class Diagnostics
         window.Controller.ForceClose();
         await Task.Delay(700);
         app.Settings.Update(s => s.AlertStyle = AlertStyle.Line);
-        app.Alerts.Show(new(T("Timer selesai"), T("{0} sudah berlalu.", "10 menit"), "\uE916"));
+        app.Alerts.Show(new(T("Timer selesai"), T("{0} sudah berlalu.", T("{0} menit", 10)), "\uE916"));
         await Task.Delay(600);
         Save(window, "pesan-baris");
         window.Controller.ForceClose();
@@ -245,14 +249,44 @@ public static class Diagnostics
         // Bagian yang banyak menunggu dilewati bila gambarnya tidak diminta.
         if (Wanted("lirik-melayang"))
         {
-        app.Settings.Update(s => s.FloatingLyrics = true);
-        var lyrics = new FloatingLyrics(app);
-        lyrics.Update();
-        await Task.Delay(300);
-        Save(lyrics, "lirik-melayang");
-        lyrics.Close();
-        app.Settings.Update(s => s.FloatingLyrics = false);
+        var before = app.Settings.Current.Clone();
+        foreach (var (kind, change) in new (string, Action<AppSettings>)[]
+        {
+            ("teks", _ => { }),
+            ("teks-ditunjuk", _ => { }),
+            ("kaca", s => (s.LyricsBack, s.LyricsHeader) = (LyricsBack.Glass, LyricsHeader.Always)),
+            ("kaca-kiri", s => (s.LyricsCentered, s.LyricsInk, s.LyricsLines) = (false, LyricsInk.Cover, 7)),
+            ("polos", s => (s.LyricsBack, s.LyricsCentered, s.LyricsInk, s.LyricsLines, s.LyricsHeader) = (LyricsBack.Solid, true, LyricsInk.Accent, 3, LyricsHeader.Hover)),
+            ("satu", s => (s.LyricsBack, s.LyricsInk, s.LyricsLines) = (LyricsBack.None, LyricsInk.White, 1)),
+            ("terkunci-ditunjuk", s => (s.LyricsBack, s.LyricsLines, s.FloatingLyricsLocked) = (LyricsBack.Song, 5, true)),
+            ("penuh-terkunci-ditunjuk", s => s.LyricsFull = true),
+            ("penuh-warna-ditunjuk", s => (s.LyricsBackOpacity, s.FloatingLyricsLocked) = (100, false)),
+            ("penuh-transparan", s => (s.LyricsBack, s.LyricsLines) = (LyricsBack.None, 7)),
+        })
+        {
+            app.Settings.Update(s => { s.FloatingLyrics = true; change(s); });
+            app.Media.Set(app.Media.Current! with { IsPlaying = true, Position = TimeSpan.FromSeconds(kind == "kaca-kiri" ? 92 : 84.4), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+            app.Media.ShowLyrics(SampleData.Song, LyricsState.Found);
+            var lyrics = new FloatingLyrics(app) { IsOffscreen = true, Pointed = kind.EndsWith("ditunjuk") };
+            lyrics.Update();
+            await Task.Delay(1000);
+            Save(lyrics, "lirik-melayang-" + kind, Native.Line(Color.FromRgb(0xF2, 0xB2, 0x6B), Color.FromRgb(0x3B, 0x5B, 0x92), 35));
+            if (kind == "teks")
+            {
+                // Tepat di tengah geseran ke baris berikutnya.
+                app.Media.Set(app.Media.Current! with { Position = TimeSpan.FromSeconds(85.9), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+                lyrics.Update();
+                await Task.Delay(330);
+                Save(lyrics, "lirik-melayang-geser", Native.Line(Color.FromRgb(0xF2, 0xB2, 0x6B), Color.FromRgb(0x3B, 0x5B, 0x92), 35));
+            }
+            lyrics.Close();
         }
+        app.Settings.Replace(before);
+        app.Media.ShowLyrics(SampleData.Lyrics, LyricsState.Found);
+        }
+
+        // Jendela sungguhan, jadi hanya di desktop Windows terpisah yang tidak terlihat.
+        if (Wanted("lirik-layar") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1") File.WriteAllLines(Path.Combine(folder, "periksa-lirik.txt"), await FloatingAsync());
 
         await Docking.DockSamples.RunAsync(app, Wanted, Save);
         await DeskAsync();
@@ -293,10 +327,10 @@ public static class Diagnostics
             {
                 app.Settings.Update(s => s.Theme = theme);
                 await Task.Delay(300);
-                if (await Task.Run(() => Windows.WindowPicture.Read(hwnd, 2000)) is not { } shot) continue;
+                if (await Task.Run(() => Platform.WindowPicture.Read(hwnd, 2000)) is not { } shot) continue;
                 var frame = Images.FromPixels(shot.Data, shot.Width, shot.Height);
                 var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(new CroppedBitmap(frame, new Int32Rect(0, 0, shot.Width, Math.Min(shot.Height, 142)))));
+                encoder.Frames.Add(BitmapFrame.Create(Images.Crop(frame, 0, 0, shot.Width, Math.Min(shot.Height, 142))));
                 using var file = File.Create(Path.Combine(folder, $"judul-pengaturan-{theme}.png"));
                 encoder.Save(file);
             }
@@ -310,13 +344,200 @@ public static class Diagnostics
             Save(settings, $"atur-{i:00}");
         }
         if (Wanted("periksa")) File.WriteAllLines(Path.Combine(folder, "periksa.txt"), await CheckAsync());
+        if (Wanted("data-baru")) File.WriteAllLines(Path.Combine(folder, "periksa-data.txt"), await NewerAsync());
         settings.Close();
+
+        // Tugas berulang, pengingat terlewat, unduhan, dan cadangan.
+        async Task<List<string>> NewerAsync()
+        {
+            var lines = new List<string>();
+            void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
+
+            settings.Select("Umum");
+            await Task.Delay(300);
+            settings.UpdateLayout();
+            settings.Scroll.ScrollToEnd();
+            await Task.Delay(300);
+            Save(settings, "data-baru-cadangan");
+            bool made = await app.Backup.CreateAsync();
+            string? wrong = await app.Backup.RestoreAsync(Path.Combine(folder, "contoh.ics")), right = await app.Backup.RestoreAsync(app.Backup.Last!.Path);
+            Check("cadangan dibuat, berkas lain ditolak, dan pemulihan menunggu dimulai ulang", made && wrong is not null && right is null && File.Exists(Path.Combine(folder, "pulihkan", "siap")), $"{app.Backup.Last.Size} byte, {wrong}, {right}");
+            Core.Daily.Backups.Discard(folder);
+
+            app.Settings.Update(s => (s.ShowMusicInBar, s.ShowAiInBar, s.ShowTimerInBar, s.PrayerInBar) = (false, false, false, false));
+            window.Controller.ForceClose();
+            app.Alerts.SeeAll();
+            await Task.Delay(500);
+            // Tidak dilihat sampai waktunya habis.
+            app.Alerts.Show(new(T("Timer selesai"), "", "\uE916") { Sound = AlertSound.None, Persistent = true, Pulse = true });
+            await Task.Delay(700);
+            Save(window, "data-baru-denyut");
+            window.OnAlertTimeout();
+            await Task.Delay(500);
+            int missed = app.Alerts.Missed;
+            app.Settings.Update(s => s.QuietMode = true);
+            app.Alerts.Show(new(T("Contoh peringatan")) { Persistent = true });
+            app.Alerts.Show(new(T("Contoh peringatan")));
+            window.TickNow();
+            Check("pengingat penting yang tidak dilihat atau datang saat mode tenang ditandai", (missed, app.Alerts.Missed, window.Idle.MissedText.Text) == (1, 2, "2"), $"{missed} {app.Alerts.Missed} {window.Idle.MissedText.Text}");
+            await Task.Delay(300);
+            Save(window, "data-baru-terlewat");
+
+            app.Settings.Update(s => s.PeekWhenDone = true);
+            var session = app.Ai.Sessions.Ordered().First(x => x.State == AiState.Done);
+            window.OnAiChanged(session);
+            bool silent = !window.Controller.IsOpen;
+            app.Settings.Update(s => s.QuietMode = false);
+            window.OnAiChanged(session);
+            Check("notch tidak terbuka sendiri dalam mode tenang", silent && window.Controller.IsOpen == !app.IsFullscreen, $"{silent} {window.Controller.IsOpen}, layar penuh {app.IsFullscreen}");
+            if (!window.Controller.IsPinned) window.Reveal();
+
+            window.SelectPage(NotchPage.Tasks);
+            await Task.Delay(500);
+            bool bell = window.MissedButton.IsVisible;
+            window.SelectPage(NotchPage.Notifications);
+            await Task.Delay(400);
+            bool kept = app.Alerts.Missed == 2 && !window.MissedButton.IsVisible;
+            Save(window, "data-baru-daftar");
+            window.SelectPage(NotchPage.Tasks);
+            await Task.Delay(60);
+            Save(window, "data-baru-geser");
+            Check("lonceng hilang setelah daftarnya dilihat", bell && kept && app.Alerts.Missed == 0 && !window.MissedButton.IsVisible, $"{bell} {kept} {app.Alerts.Missed}");
+
+            var tasks = window.PageHost.Children.OfType<Pages.TasksPage>().Single();
+            app.Tasks.Change((b, _) => { foreach (var t in b.Open.ToList()) if (t.Repeat is null) b.Delete(t.Id); });
+            await Task.Delay(300);
+            Save(window, "data-baru-tugas");
+            var repeating = app.Tasks.Book.Open.Single();
+            var line = (FrameworkElement)tasks.List.Children[1];
+            var tick = Find(line)!;
+            tick.IsChecked = true;
+            var next = app.Tasks.Book.Open.Single();
+            bool held = tasks.List.Children.Contains(line);
+            await Task.Delay(430);
+            double closing = line.ActualHeight;
+            Save(window, "data-baru-selesai");
+            await Task.Delay(600);
+            Check("baris yang selesai menutup dulu, lalu jadwal berikutnya muncul", held && closing > 0 && closing < 38 && !tasks.List.Children.Contains(line) && next.When > repeating.When && next.Repeat == repeating.Repeat && app.Tasks.Book.DoneToday > 0,
+                $"tinggi {closing:0}, {repeating.When:ddd dd/MM HH:mm} -> {next.When:ddd dd/MM HH:mm}");
+            Save(window, "data-baru-berikutnya");
+
+            window.Controller.ForceClose();
+            await Task.Delay(500);
+            app.Updates.SetPercent(42);
+            await Task.Delay(400);
+            Save(window, "data-baru-unduh");
+            Check("persentase unduhan tampil di notch tertutup", window.Idle.Center.Text.Contains("42"), window.Idle.Center.Text);
+            app.Updates.SetPercent(null);
+
+            // Widget sungguhan muncul di desktop, jadi hanya diperiksa di desktop Windows terpisah yang tidak terlihat.
+            if (Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1")
+            {
+                int Open() => Application.Current.Windows.OfType<Widgets.WidgetWindow>().Count();
+                app.Settings.Update(s => (s.WidgetsOn, s.Widgets) = (true, []));
+                using var host = new Widgets.WidgetHost(app);
+                foreach (var kind in new[] { WidgetKind.Tasks, WidgetKind.Music, WidgetKind.Overview }) Widgets.WidgetHost.Add(app, kind, WidgetSize.Small);
+                await Task.Delay(500);
+                int opened = Open();
+                Widgets.WidgetHost.Remove(app, app.Settings.Current.Widgets[1].Id);
+                int during = Open();
+                await Task.Delay(450);
+                int after = Open();
+                app.Settings.Update(s => s.WidgetsOn = false);
+                app.Settings.Update(s => s.WidgetsOn = true); // dinyalakan lagi selagi yang lama masih menutup
+                await Task.Delay(600);
+                Check("widget muncul dan menutup dengan gerakan, tanpa jendela yang tertinggal", (opened, during, after, Open()) == (3, 3, 2, 2), $"{opened} {during} {after} {Open()}");
+
+                window.OnAiChanged(session);
+                Check("di luar mode tenang notch tetap mengintip", window.Controller.IsOpen || app.IsFullscreen, $"layar penuh {app.IsFullscreen}");
+            }
+            return lines;
+
+            static CheckBox? Find(DependencyObject root)
+            {
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+                    if (VisualTreeHelper.GetChild(root, i) is var child && (child as CheckBox ?? Find(child)) is { } found) return found;
+                return null;
+            }
+        }
+
+        async Task<List<string>> FloatingAsync()
+        {
+            var lines = new List<string>();
+            void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
+            app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked, s.LyricsBack) = (true, true, LyricsBack.Song));
+            app.Media.Set(app.Media.Current! with { IsPlaying = true, Position = TimeSpan.FromSeconds(84), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+            app.Media.ShowLyrics(SampleData.Song, LyricsState.Found);
+            (int X, int Y) mouse = (1, 1);
+            var lyrics = new FloatingLyrics(app) { Mouse = () => mouse };
+            lyrics.Update();
+            nint handle = new System.Windows.Interop.WindowInteropHelper(lyrics).Handle;
+            var unlock = (Button)Probe.Named(lyrics, "Unlock");
+            string State() => $"{Platform.OverlayWindow.IsClickThrough(handle)} {unlock.Opacity:0}";
+            (int X, int Y) At(FrameworkElement on) { var p = Native.ToScreen(on, new Point(on.ActualWidth / 2, on.ActualHeight / 2)); return ((int)p.X, (int)p.Y); }
+            (int, int, int, int) Area() { var (from, to) = (Native.ToScreen(lyrics, default), Native.ToScreen(lyrics, new Point(lyrics.ActualWidth, lyrics.ActualHeight))); return ((int)from.X, (int)from.Y, (int)Math.Round(to.X - from.X), (int)Math.Round(to.Y - from.Y)); }
+            var usual = Area();
+            foreach (bool full in new[] { false, true })
+            {
+                app.Settings.Update(s => s.LyricsFull = full);
+                mouse = (1, 1);
+                await Task.Delay(700);
+                string away = State();
+                mouse = At(unlock) is var button && full ? (button.X, button.Y - 60) : At(lyrics);
+                await Task.Delay(500);
+                string near = State();
+                mouse = button;
+                await Task.Delay(300);
+                string on = State();
+                Check($"tombol buka kunci muncul di dekat mouse dan bisa diklik{(full ? ", layar penuh" : "")}", (away, near, on) == ("True 0", "True 1", "False 1"), $"{away} | {near} | {on}");
+            }
+            var main = Platform.DisplayInfo.Primary();
+            Check("lirik menutupi seluruh layar", Area() == (main.Left, main.Top, main.Width, main.Height), $"{Area()} {main}");
+            Check("lirik layar penuh di belakang notch", Platform.OverlayWindow.IsAbove(new System.Windows.Interop.WindowInteropHelper(window).Handle, handle));
+            Save(lyrics, "lirik-layar-penuh");
+
+            mouse = (1, 1);
+            var self = Process.GetCurrentProcess();
+            foreach (var back in new[] { LyricsBack.Song, LyricsBack.None, LyricsBack.Glass })
+            {
+                app.Settings.Update(s => s.LyricsBack = back);
+                await Measure($"layar penuh {back}");
+            }
+            app.Settings.Update(s => (s.LyricsFull, s.LyricsBack) = (false, LyricsBack.None));
+            await Task.Delay(300);
+            Check("letak semula kembali", Area() == usual, $"{usual} {Area()}");
+            await Measure("ukuran biasa None");
+            app.Settings.Update(s => s.FloatingLyrics = false);
+            await Measure("mati");
+            lyrics.Close();
+            return lines;
+
+            async Task Measure(string name)
+            {
+                app.Media.Set(app.Media.Current! with { Position = TimeSpan.FromSeconds(80), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+                lyrics.Update();
+                await Task.Delay(800);
+                self.Refresh();
+                var (cpu, clock) = (self.TotalProcessorTime, Stopwatch.StartNew());
+                await Task.Delay(5000);
+                self.Refresh();
+                lines.Add($"CPU   {name}: {(self.TotalProcessorTime - cpu) / clock.Elapsed * 100:0.0}% dari satu inti");
+            }
+        }
 
         // Hal yang tidak terlihat di gambar.
         async Task<List<string>> CheckAsync()
         {
             var lines = new List<string>();
             void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
+            var sizes = Enum.GetValues<ControlSize>().SelectMany(size =>
+            {
+                app.Settings.Update(s => s.ControlSize = size);
+                return app.Settings.Current.Pages.Select(page => { window.SelectPage(page); return (page, window.OpenContent.Width); });
+            }).ToList();
+            app.Settings.Update(s => s.ControlSize = new AppSettings().ControlSize);
+            Check("semua halaman notch selebar yang sama", sizes.All(x => x.Width == NotchRules.PanelWidth), string.Join(' ', sizes.Where(x => x.Width != NotchRules.PanelWidth).Distinct()));
+
             string[] Labels() => [.. settings.RowLabels];
             DockItem[] three = [new(DockKind.App, "Satu", "1.exe"), new(DockKind.App, "Dua", "2.exe"), new(DockKind.App, "Tiga", "3.exe")];
             app.Settings.Update(s => (s.DockSeeded, s.DockItems) = (true, three));
@@ -327,6 +548,93 @@ public static class Diagnostics
             await Task.Delay(250);
             string after = string.Join(' ', Labels().Where(l => l is "Satu" or "Dua" or "Tiga"));
             Check("daftar di pengaturan mengikuti perubahan dari luar", (before, after) == ("Satu Dua Tiga", "Tiga Satu"), $"{before} -> {after}");
+
+            app.Settings.Update(s => s.DockItems = three);
+            await Task.Delay(250);
+            settings.UpdateLayout();
+            settings.Scroll.ScrollToEnd();
+            string Names() => string.Join(' ', app.Settings.Current.DockItems.Select(i => i.Name));
+            var sorter = settings._sorter!;
+            sorter.Hold(0);
+            sorter.Drag(8);
+            sorter.Drag(70);
+            await Task.Delay(260);
+            if (Wanted("geser-urutan")) Save(settings, "geser-urutan");
+            sorter.Drop(false);
+            await Task.Delay(300);
+            string cancelled = Names();
+            sorter.Hold(0);
+            sorter.Drag(70);
+            sorter.Drop(true);
+            await Task.Delay(500);
+            string dropped = Names();
+            settings._sorter!.Hold(2);
+            settings._sorter.Drag(-400);
+            settings._sorter.Drop(true);
+            await Task.Delay(500);
+            Check("baris digeser ke urutan baru, dan batal mengembalikannya", (cancelled, dropped, Names()) == ("Satu Dua Tiga", "Dua Satu Tiga", "Tiga Dua Satu"), $"{cancelled} | {dropped} | {Names()}");
+
+            var earlier = app.Media.Current;
+            app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked) = (true, true));
+            app.Media.Set(earlier! with { IsPlaying = true, Position = TimeSpan.FromSeconds(84), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+            app.Media.ShowLyrics(SampleData.Song, LyricsState.Found);
+            var floating = new FloatingLyrics(app) { IsOffscreen = true };
+            floating.Update();
+            bool Through() => Platform.OverlayWindow.IsClickThrough(new System.Windows.Interop.WindowInteropHelper(floating).Handle);
+            var (label, press, shown) = Probe.LyricsLock(app.Settings);
+            string locked = $"{label()} {Through()}";
+            press();
+            await Task.Delay(300);
+            string freed = $"{label()} {Through()}";
+            app.Settings.Update(s => s.FloatingLyricsLocked = true);
+            bool again = Through();
+            Probe.Click((Button)Probe.Named(floating, "Unlock"));
+            Check("kunci lirik melayang dibuka dari tombolnya sendiri", again && !Through() && !app.Settings.Current.FloatingLyricsLocked, $"{again} {Through()}");
+            double usual = floating.Width;
+            app.Settings.Update(s => s.LyricsFull = true);
+            double whole = floating.Width;
+            app.Settings.Update(s => s.LyricsFull = false);
+            Check("lirik layar penuh kembali ke ukuran semula", (whole, floating.Width) == (1280, usual), $"{usual} {whole} {floating.Width}");
+            app.Settings.Update(s => s.FloatingLyrics = false);
+            Check("kunci lirik melayang dibuka dari menu ikon", (locked, freed, shown()) == (T("Buka kunci lirik melayang") + " True", T("Kunci lirik melayang") + " False", false), $"{locked} | {freed} | {shown()}");
+            floating.Close();
+            app.Media.Set(earlier, SampleData.Cover());
+            app.Media.ShowLyrics(SampleData.Lyrics, LyricsState.Found);
+
+            // Tulisan sekecil teks aplikasi biasa, diperbesar seperti saat dibaca dari layar.
+            var page = new DrawingVisual();
+            using (var dc = page.RenderOpen())
+            {
+                dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, 420, 70));
+                dc.DrawText(new FormattedText("Rapat dimulai pukul 10.30\nBawa laporan 2026", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 15, Brushes.Black, 1), new Point(12, 12));
+            }
+            var paper = Probe.Paper(420, 70, 2);
+            paper.Render(page);
+            string words = Platform.ScreenText.IsMissing ? "tidak terpasang" : (await Platform.ScreenText.ReadAsync(Images.Pixels(paper), 840, 140)).ReplaceLineEndings("|");
+            Check("teks di gambar terbaca", words is "Rapat dimulai pukul 10.30|Bawa laporan 2026" or "tidak terpasang", words);
+
+            bool Typing() { app.Passwords.Set(true); window.TickNow(); return window.Idle.Eyes is { IsVisible: true, IsShut: true } && window.Idle.Center.Visibility != Visibility.Visible; }
+            app.Settings.Update(s => (s.IdleEyes, s.CenterSlot, s.ShowMusicInBar, s.ShowTimerInBar, s.ShowAiInBar, s.PrayerInBar) = (true, IdleSlot.Date, false, false, false, false));
+            window.Controller.ForceClose();
+            window.TickNow();
+            bool hidden = !window.Idle.Eyes.IsVisible, shut = Typing();
+            app.Passwords.Set(false);
+            window.TickNow();
+            Check("mata terpejam menggantikan isi tengah selama kata sandi, lalu isinya kembali", hidden && shut && !window.Idle.Eyes.IsVisible && window.Idle.Center is { IsVisible: true, Text.Length: > 3 }, $"{hidden} {shut}");
+            app.Settings.Update(s => (s.IdleEyes, s.CenterSlot, s.ShowMusicInBar, s.ShowTimerInBar, s.ShowAiInBar, s.PrayerInBar) = (false, IdleSlot.Empty, true, true, true, true));
+
+            app.Settings.Update(s => (s.Backdrop, s.GlassTint) = (NotchBackdrop.Glass, 20));
+            var least = new List<double>();
+            foreach (bool bright in new[] { true, false })
+            {
+                Docking.Glass.Sample = SampleData.Wall(bright);
+                app.Settings.Update(_ => { });
+                await Task.Delay(500);
+                least.Add(window.Glassy.Tint);
+            }
+            Check("kaca di wallpaper terang dipekatkan, di wallpaper gelap mengikuti pilihan", least[0] > least[1] + 0.05 && least[0] < 0.95, $"{least[0]:0.00} {least[1]:0.00}");
+            Docking.Glass.Sample = null;
+            app.Settings.Update(s => (s.Backdrop, s.GlassTint) = (NotchBackdrop.Plain, 45));
 
             settings.Select("Kalender");
             settings.UpdateLayout();
@@ -402,14 +710,13 @@ public static class Diagnostics
             {
                 var items = Descendants(settings.RowsPanel).ToList();
                 var box = items.OfType<ComboBox>().First();
-                var opener = (ToggleButton)box.Template.FindName("Opener", box);
+                var opener = Probe.Opener(box);
                 Check($"bidang klik pilihan, {app.Settings.Current.Theme}", opener.ActualWidth >= box.ActualWidth - 1 && opener.ActualHeight >= 30,
                     $"{opener.ActualWidth:F0} × {opener.ActualHeight:F0}");
                 var slider = items.OfType<Slider>().First(t => t.Minimum == 40 && t.Maximum == 100);
                 slider.Value = 100;
                 settings.UpdateLayout();
-                var track = (Track)slider.Template.FindName("PART_Track", slider);
-                Check($"isian penggeser, {app.Settings.Current.Theme}", track.DecreaseRepeatButton.ActualWidth > slider.ActualWidth * 0.8);
+                Check($"isian penggeser, {app.Settings.Current.Theme}", Probe.Filled(slider).ActualWidth > slider.ActualWidth * 0.8);
                 var offset = items.OfType<Slider>().Single(t => t.Minimum < 0 && t.Maximum == -t.Minimum || t.Minimum == 0 && t.Maximum == 0);
                 app.Settings.Update(s => s.NotchOffset = 20);
                 Check("geser notch memperbarui nilai posisi", offset.Value == Math.Min(20, offset.Maximum));
@@ -430,7 +737,7 @@ public static class Diagnostics
             Directory.CreateDirectory(notes);
             int restarts = 0;
             new ErrorLog(notes).Watch(Application.Current, () => restarts++);
-            _ = Application.Current.Dispatcher.BeginInvoke((Action)(() => throw new InvalidOperationException("galat contoh")));
+            Probe.Crash("galat contoh");
             await Task.Delay(300);
             Check("galat dicatat dan aplikasi tetap berjalan", ErrorLog.FileIn(notes) is { } log && File.ReadAllText(log).Contains("galat contoh") && restarts == 0);
             return lines;
@@ -442,6 +749,39 @@ public static class Diagnostics
             app.Timers.Change((s, _) => s.Pomodoro.Reset(app.Timers.Plan));
             app.Settings.Update(s => (s.NotchMinimal, s.ThinOnSplit, s.IdleEyes, s.ShowMusicInBar, s.ShowAiInBar, s.PrayerInBar) = (false, true, true, false, false, false));
             await Look("mata", default);
+            if (only.Contains("mata-beban"))
+            {
+                // Mouse tiruan yang berputar terus adalah keadaan terberat; yang diam seharusnya hampir nol.
+                var costs = new List<string>();
+                var self = Process.GetCurrentProcess();
+                var time = Stopwatch.StartNew();
+                foreach (var (name, eyes, moving) in new[] { ("tanpa mata", false, false), ("diam", true, false), ("bergerak", true, true), ("tanpa mata", false, false), ("diam", true, false), ("bergerak", true, true) })
+                {
+                    app.Settings.Update(s => s.IdleEyes = eyes);
+                    window.Idle.Eyes.Mouse = () => moving ? ((int)(700 + 600 * Math.Cos(time.Elapsed.TotalSeconds * 3)), (int)(300 + 250 * Math.Sin(time.Elapsed.TotalSeconds * 2))) : (400, 400);
+                    await Task.Delay(1500);
+                    self.Refresh();
+                    var (cpu, clock) = (self.TotalProcessorTime, Stopwatch.StartNew());
+                    await Task.Delay(5000);
+                    self.Refresh();
+                    costs.Add($"{name}: {(self.TotalProcessorTime - cpu) / clock.Elapsed * 100:0.00}% satu inti");
+                }
+                window.Idle.Eyes.Mouse = null;
+                File.WriteAllLines(Path.Combine(folder, "mata-beban.txt"), costs);
+            }
+            window.Idle.Eyes.Follows = false;
+            foreach (var (name, x, y) in new[] { ("kiri", -0.8, 0.5), ("kanan", 0.85, 0.7) }) { window.Idle.Eyes.Face(x, y); await Task.Delay(60); Save(window, $"bentuk-mata-{name}"); }
+            app.Passwords.Set(true);
+            await Task.Delay(500);
+            Save(window, "bentuk-mata-sandi");
+            app.Passwords.Set(false);
+            app.Settings.Update(s => s.EyeStyle = EyeStyle.Classic);
+            await Task.Delay(400);
+            window.Idle.Eyes.Face(0.7, 0.6);
+            Save(window, "bentuk-mata-klasik");
+            app.Settings.Update(s => (s.EyeStyle, s.Theme) = (EyeStyle.Glow, NotchTheme.Light));
+            await Look("mata-terang", default);
+            app.Settings.Update(s => s.Theme = NotchTheme.Dark);
             await Look("tipis", new(false, false, true, false));
             app.Settings.Update(s => s.NotchMinimal = true);
             await Look("minimal", default);
@@ -463,6 +803,26 @@ public static class Diagnostics
                 app.Settings.Update(change);
                 await Page(NotchPage.Tasks, name);
                 await Page(NotchPage.Home, name);
+            }
+            if (Wanted("kaca-notch"))
+            {
+                foreach (var (kind, bright) in new[] { ("gelap", false), ("cerah", true) })
+                {
+                    Docking.Glass.Sample = SampleData.Wall(bright);
+                    app.Settings.Update(s => (s.Theme, s.SurfaceFill, s.SurfaceGrain, s.Backdrop, s.Style, s.CenterSlot) = (NotchTheme.Dark, SurfaceFill.Plain, 0, NotchBackdrop.Glass, bright ? NotchStyle.Floating : NotchStyle.Attached, IdleSlot.Date));
+                    foreach (var page in new[] { NotchPage.Today, NotchPage.Home, NotchPage.Music })
+                    {
+                        window.SelectPage(page);
+                        if (!window.Controller.IsPinned) window.Reveal();
+                        await Task.Delay(800);
+                        Save(window, $"kaca-notch-{kind}-{page}", new ImageBrush(SampleData.Wall(bright)) { Stretch = Stretch.UniformToFill });
+                    }
+                    window.Controller.ForceClose();
+                    await Task.Delay(700);
+                    Save(window, $"kaca-notch-{kind}-tutup", new ImageBrush(SampleData.Wall(bright)) { Stretch = Stretch.UniformToFill });
+                }
+                Docking.Glass.Sample = null;
+                app.Settings.Update(s => (s.Backdrop, s.Style, s.CenterSlot) = (NotchBackdrop.Plain, NotchStyle.Attached, IdleSlot.Empty));
             }
             app.Settings.Update(s => (s.Theme, s.SurfaceFill, s.SurfaceGrain, s.IdleEyes, s.ThinOnSplit) = (NotchTheme.Dark, SurfaceFill.Plain, 0, false, false));
 
@@ -505,7 +865,7 @@ public static class Diagnostics
             all.AddRange(all.Where(w => WidgetGrid.TakesColor(w.Kind) && w.Size != WidgetSize.Large).Select((w, i) => w with { Color = AppSettings.CardColors[1 + i % 6] }).ToList());
             for (int part = 0; part * 11 < all.Count; part++)
             {
-                var panel = new System.Windows.Controls.WrapPanel { Width = 1440, Margin = new Thickness(12), VerticalAlignment = VerticalAlignment.Top };
+                var panel = new WrapPanel { Width = 1440, Margin = new Thickness(12), VerticalAlignment = VerticalAlignment.Top };
                 foreach (var widget in all.Skip(part * 11).Take(11))
                 {
                     var (width, height) = WidgetGrid.Size(widget.Size);
@@ -513,8 +873,8 @@ public static class Diagnostics
                     card.Show(widget);
                     panel.Children.Add(card);
                 }
-                var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, Width = 1464, SizeToContent = SizeToContent.Height, Content = panel, ResizeMode = ResizeMode.NoResize, Background = new LinearGradientBrush(Color.FromRgb(0x6B, 0x84, 0xA3), Color.FromRgb(0x47, 0x5A, 0x78), 60) };
-                sheet.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "TextFont");
+                var sheet = new Window { WindowStyle = WindowStyle.None, ShowInTaskbar = false, ShowActivated = false, Left = -9000, Top = 0, Width = 1464, SizeToContent = SizeToContent.Height, Content = panel, ResizeMode = ResizeMode.NoResize, Background = Native.Line(Color.FromRgb(0x6B, 0x84, 0xA3), Color.FromRgb(0x47, 0x5A, 0x78), 60) };
+                sheet.SetResourceReference(Control.FontFamilyProperty, "TextFont");
                 sheet.Show();
                 await Task.Delay(900);
                 foreach (var card in panel.Children.OfType<Widgets.WidgetCard>()) card.View!.Refresh();
@@ -527,7 +887,7 @@ public static class Diagnostics
         async Task OverlayAsync(BitmapSource image)
         {
             // Hanya gambar contoh; layar pengguna tidak ditangkap.
-            Windows.ScreenRect? chosen = null;
+            Platform.ScreenRect? chosen = null;
             var overlay = new CaptureOverlay(image, new(-4000, 0, 1000, 625), [new(-3900, 100, 400, 300)], r => chosen = r) { ShowActivated = false };
             overlay.Show();
             await Task.Delay(300);
@@ -564,17 +924,15 @@ public static class Diagnostics
         {
             if (target is not SettingsWindow && !Wanted(name)) return;
             var dpi = VisualTreeHelper.GetDpi(target);
-            int width = (int)(target.ActualWidth * dpi.DpiScaleX), height = (int)(target.ActualHeight * dpi.DpiScaleY);
             // Latar pengganti: tampilan aslinya tembus pandang.
             var back = new DrawingVisual();
             using (var dc = back.RenderOpen())
             {
-                var color = target is SettingsWindow or IntroWindow ? (Windows.WindowsTheme.AppsUseLight() ? Color.FromRgb(0xF3, 0xF3, 0xF3) : Color.FromRgb(0x20, 0x20, 0x20)) : Color.FromRgb(0x5A, 0x82, 0xAA);
+                var color = target is SettingsWindow or IntroWindow ? (Platform.WindowsTheme.AppsUseLight() ? Color.FromRgb(0xF3, 0xF3, 0xF3) : Color.FromRgb(0x20, 0x20, 0x20)) : Color.FromRgb(0x5A, 0x82, 0xAA);
                 dc.DrawRectangle(behind ?? new SolidColorBrush(color), null, new Rect(0, 0, target.ActualWidth, target.ActualHeight));
             }
-            var image = new RenderTargetBitmap(width, height, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-            image.Render(back);
-            image.Render(target);
+            var image = Probe.Paper(target.ActualWidth, target.ActualHeight, dpi.DpiScaleX);
+            Probe.Stack(image, back, target);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(image));
             using var stream = File.Create(Path.Combine(folder, name + ".png"));
@@ -656,6 +1014,7 @@ internal static class SampleData
         app.Stats.Set(new HardwareState(68, 3.9, [new("NVIDIA GeForce RTX 4050 Laptop GPU", true, 42, 61, null, 2.1), new("AMD Radeon 780M Graphics", false, 7, 58, null, 0.4)]) { Fans = [4200, 4500] });
         Ai(app.Ai);
         app.Chat.Set([ChatProvider.Claude, ChatProvider.OpenRouter], [new("claude-fable-5-2", "Claude Fable 5.2"), new("claude-opus-5-6", "Claude Opus 5.6"), new("claude-sonnet-5-6", "Claude Sonnet 5.6"), new("claude-haiku-5-5", "Claude Haiku 5.5")]);
+        app.Rates.Set(new(DateTimeOffset.Now, new() { ["USD"] = 1, ["IDR"] = 16250, ["MYR"] = 4.05m, ["EUR"] = 0.86m }));
         app.System.Set(new(0.64f, false, new("a", "Speaker", false)), 70, new(true, "Rumah 5G", true, 4), new(true, false), false);
         app.Notices.Set([
             new(1, "WhatsApp", "", "Rani", "Jadi ketemu jam 7 malam ini?", DateTimeOffset.Now.AddMinutes(-4)),
@@ -664,6 +1023,7 @@ internal static class SampleData
         app.Settings.Update(s => s.WindowsNotifications = true);
         app.Settings.Update(s => s.QuietMode = true); // hanya dicatat, tidak dimunculkan
         app.Alerts.Show(new(T("Waktunya minum"), "1.250 / 2.000 ml", "\uEB42"));
+        app.Alerts.Show(new(T("Timer selesai"), T("{0} sudah berlalu.", "10 menit"), "\uE916") { Persistent = true });
         app.Settings.Update(s => s.QuietMode = false);
         var now = DateTimeOffset.Now;
         Daily(app);
@@ -671,6 +1031,9 @@ internal static class SampleData
         app.Shelf.History.Add("Halo tim, rapat besok dipindah ke pukul 10.00 di ruang Melati. Tolong bawa catatan minggu lalu ya.", now.AddMinutes(-9));
         app.Shelf.History.Add("SELECT nama, total FROM pesanan WHERE status = 'lunas'", now);
         app.Shelf.History.TogglePin(app.Shelf.History.Items[^1].Id);
+        if (Images.Decode(Cover(), 1600) is { } picture) _ = AddPicture();
+
+        async Task AddPicture() { if (await ClipPicture.MakeAsync(picture) is { } image) app.Shelf.History.Add(image, now.AddMinutes(-1)); }
         app.Shelf.AddFiles([Environment.GetFolderPath(Environment.SpecialFolder.Windows), Path.Combine(Environment.SystemDirectory, "notepad.exe"), Path.Combine(Environment.SystemDirectory, "drivers\\etc\\hosts")]);
         app.Media.Set(new MediaInfo("Spotify.exe", "Lagu Contoh yang Judulnya Cukup Panjang", "Penyanyi Contoh", "Album Contoh")
         {
@@ -695,7 +1058,9 @@ internal static class SampleData
             b.Add(new("Kirim proposal ke klien", null, now.AddHours(-3)), now);
             b.Add(read.Task("rapat tim 23.55", now), now);
             b.Add(read.Task("bayar listrik besok", now), now);
+            b.Add(read.Task("buang sampah setiap senin dan kamis jam 6 pagi", now), now);
             b.Add(read.Task("servis motor sabtu 09.00-11.00", now), now);
+            b.Add(read.Task("liburan ke Yogyakarta " + now.AddDays(1).ToString("d/M/yyyy") + " - " + now.AddDays(4).ToString("d/M/yyyy"), now), now);
             b.Add(new("Cari ide kado"), now);
             b.SetDone(b.Add(new("Balas email Rani"), now), true, now);
         });
@@ -725,7 +1090,10 @@ internal static class SampleData
             b.Add(new("Berdiri dan regangkan badan", 30, null), t);
             b.Add(new("Minum vitamin", 0, new TimeOnly(7, 0)), t);
             b.Add(new("Cek pesan masuk", 120, null), t);
+            b.Add(read.Reminder("senam setiap jumat jam 6")!, t);
             b.Change(3, r => r with { Enabled = false });
+            b.Add(read.Reminder("les piano setiap senin dan kamis jam 4 sore")!, t);
+            b.Add(read.Reminder("minum obat 3 kali sehari")!, t);
         });
         app.Data.Run("DELETE FROM money");
         app.Money.Change(b => { foreach (string text in new[] { "+7,5jt gaji", "sewa kos 1,8jt", "belanja bulanan 640rb", "bensin 85rb", "makan siang 32.000", "kopi 25rb", "obat 48rb", "bioskop 100rb", "kado 150rb" }) b.Add(read.Money(text)!, now); });
@@ -746,19 +1114,38 @@ internal static class SampleData
         """;
 
     /// <summary>Gambar buatan pengganti kamera: benda jingga di atas meja.</summary>
-    public static Lekuk.Windows.CameraFrame Camera()
+    public static Lekuk.Platform.CameraFrame Camera()
     {
         const int width = 640, height = 426;
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0xCF, 0xD6, 0xDC), Color.FromRgb(0x8C, 0x96, 0xA0), 90), null, new Rect(0, 0, width, height));
+            dc.DrawRectangle(Native.Line(Color.FromRgb(0xCF, 0xD6, 0xDC), Color.FromRgb(0x8C, 0x96, 0xA0), 90), null, new Rect(0, 0, width, height));
             dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x7A, 0x5A, 0x40)), null, new Rect(0, 300, width, 126));
-            dc.DrawEllipse(new RadialGradientBrush(Color.FromRgb(0xFF, 0x9A, 0x2E), Color.FromRgb(0xD9, 0x68, 0x0C)), null, new Point(320, 220), 120, 116);
+            dc.DrawEllipse(Native.Glow([new(Color.FromRgb(0xFF, 0x9A, 0x2E), 0), new(Color.FromRgb(0xD9, 0x68, 0x0C), 1)]), null, new Point(320, 220), 120, 116);
         }
-        var image = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        var image = Probe.Paper(width, height, 1);
         image.Render(visual);
         return new(width, height, Images.Pixels(image));
+    }
+
+    /// <summary>Pemandangan buatan pengganti wallpaper.</summary>
+    public static BitmapSource Wall(bool bright)
+    {
+        const int width = 1536, height = 960;
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            var (top, low, sun, hill) = bright ? (Color.FromRgb(0x9F, 0xD8, 0xFF), Color.FromRgb(0xFF, 0xF1, 0xD6), Colors.White, Color.FromRgb(0x5F, 0xA8, 0x6E)) : (Color.FromRgb(0x2A, 0x1B, 0x5E), Color.FromRgb(0xE0, 0x5A, 0x8C), Color.FromRgb(0xFF, 0xB3, 0x5C), Color.FromRgb(0x1D, 0x24, 0x4A));
+            dc.DrawRectangle(Native.Line(top, low, 90), null, new Rect(0, 0, width, height));
+            dc.DrawEllipse(new SolidColorBrush(sun), null, new Point(930, 210), 130, 130);
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x35, 0x9D, 0xE8)), null, new Point(470, 120), 150, 90);
+            dc.DrawEllipse(new SolidColorBrush(hill), null, new Point(500, 1000), 900, 380);
+        }
+        var image = Probe.Paper(width, height, 1);
+        image.Render(visual);
+        image.Freeze();
+        return image;
     }
 
     public static string[] Files(AppServices app)
@@ -855,10 +1242,10 @@ internal static class SampleData
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen())
         {
-            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0xE8, 0x6A, 0x4A), Color.FromRgb(0x2D, 0x3A, 0x8C), 60), null, new Rect(0, 0, 300, 300));
+            dc.DrawRectangle(Native.Line(Color.FromRgb(0xE8, 0x6A, 0x4A), Color.FromRgb(0x2D, 0x3A, 0x8C), 60), null, new Rect(0, 0, 300, 300));
             dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0xF7, 0xD9, 0x8B)), null, new Point(190, 120), 62, 62);
         }
-        var image = new RenderTargetBitmap(300, 300, 96, 96, PixelFormats.Pbgra32);
+        var image = Probe.Paper(300, 300, 1);
         image.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(image));

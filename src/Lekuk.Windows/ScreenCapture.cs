@@ -1,15 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <summary>Persegi dalam piksel fisik di layar.</summary>
-public readonly record struct ScreenRect(int Left, int Top, int Width, int Height)
-{
-    public bool Contains(int x, int y) => x >= Left && y >= Top && x < Left + Width && y < Top + Height;
-}
-
-/// <param name="Pixels">BGRX, 4 byte per piksel, baris dari atas.</param>
-public sealed record ScreenImage(ScreenRect Bounds, byte[] Pixels);
+namespace Lekuk.Platform;
 
 public static class ScreenCapture
 {

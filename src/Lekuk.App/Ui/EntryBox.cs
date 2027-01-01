@@ -13,7 +13,7 @@ public sealed class EntryBox : Grid
     public EntryBox()
     {
         Box = new TextBox { Padding = new Thickness(12, 10, 42, 10) };
-        Box.SetResourceReference(StyleProperty, "Field");
+        Box.SetResourceReference(FrameworkElement.StyleProperty, "Field");
         _send = Make.IconButton("\uE710", T("Tambah"), () => Submitted?.Invoke());
         _send.HorizontalAlignment = HorizontalAlignment.Right;
         _send.Margin = new Thickness(0, 0, 4, 0);

@@ -9,7 +9,7 @@ using System.Windows.Shapes;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -54,9 +54,9 @@ public sealed class DockWindow : Window
         (_app, _host, _monitor) = (app, host, monitor);
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = (T("Dock"), WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, false, false, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(FontFamilyProperty, "TextFont");
-        AllowDrop = true;
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
+        this.AllowDrop = true;
 
         _bubble.Child = _name;
         _bubble.SetResourceReference(Border.BackgroundProperty, "Panel");
@@ -78,36 +78,36 @@ public sealed class DockWindow : Window
         root.Children.Add(_edge);
         Content = root;
 
-        MouseMove += (_, e) => PointerMove(e.GetPosition(this), e.LeftButton == MouseButtonState.Pressed);
-        MouseEnter += (_, _) => { _leaveDelay.Stop(); PointerMove(Mouse.GetPosition(this), false); };
-        MouseLeave += (_, _) => { if (_dragged is null) _leaveDelay.Start(); };
+        this.MouseMove += (_, e) => PointerMove(e.GetPosition(this), e.LeftButton == MouseButtonState.Pressed);
+        this.MouseEnter += (_, _) => { _leaveDelay.Stop(); PointerMove(Mouse.GetPosition(this), false); };
+        this.MouseLeave += (_, _) => { if (_dragged is null) _leaveDelay.Start(); };
         _leaveDelay.Tick += (_, _) =>
         {
             _leaveDelay.Stop();
-            if (!IsMouseOver && _dragged is null) Leave();
+            if (!this.IsMouseOver && _dragged is null) Leave();
         };
         // Ditandai selesai: tombol bawaan akan menahan mouse sendiri dan menghalangi geseran.
         // Ikon sistem di ujungnya tetap tombol biasa.
-        PreviewMouseLeftButtonDown += (_, e) =>
+        this.PreviewMouseLeftButtonDown += (_, e) =>
         {
             if (Find<StatusStrip>(e.OriginalSource) is not null) { _pressed = null; return; }
             PointerDown(TileAt(e.OriginalSource), e.GetPosition(this));
             e.Handled = true;
         };
         // Klik yang menutup menu Dock hanya sampai ke sini, dan tetap berlaku untuk ikon di bawahnya.
-        MouseLeftButtonDown += (_, e) => { if (Find<StatusStrip>(e.OriginalSource) is null) PointerDown(TileAt(e.OriginalSource), e.GetPosition(this)); };
-        PreviewMouseLeftButtonUp += (_, e) =>
+        this.MouseLeftButtonDown += (_, e) => { if (Find<StatusStrip>(e.OriginalSource) is null) PointerDown(TileAt(e.OriginalSource), e.GetPosition(this)); };
+        this.PreviewMouseLeftButtonUp += (_, e) =>
         {
             if (_dragged is null && Find<StatusStrip>(e.OriginalSource) is not null) { _pressed = null; return; }
             e.Handled = true;
             PointerUp(TileAt(e.OriginalSource), Keyboard.Modifiers);
         };
-        LostMouseCapture += (_, _) => { if (_dragged is not null) EndDrag(false); };
-        MouseUp += (_, e) => { if (e.ChangedButton == MouseButton.Middle && TileAt(e.OriginalSource) is { } tile) _host.Actions.Launch(this, tile); };
-        MouseRightButtonUp += (_, e) => { e.Handled = true; var tile = TileAt(e.OriginalSource); Leave(); _host.Menus.Open(this, tile); };
-        DragOver += OnFilesOver;
-        Drop += OnFiles;
-        DragLeave += (_, _) => Leave();
+        this.LostMouseCapture += (_, _) => { if (_dragged is not null) EndDrag(false); };
+        this.MouseUp += (_, e) => { if (e.ChangedButton == MouseButton.Middle && TileAt(e.OriginalSource) is { } tile) _host.Actions.Launch(this, tile); };
+        this.MouseRightButtonUp += (_, e) => { e.Handled = true; var tile = TileAt(e.OriginalSource); Leave(); _host.Menus.Open(this, tile); };
+        this.DragOver += OnFilesOver;
+        this.Drop += OnFiles;
+        this.DragLeave += (_, _) => Leave();
     }
 
     public string Device => _monitor.Device;
@@ -136,7 +136,7 @@ public sealed class DockWindow : Window
     {
         if (_hwnd == 0) return;
         var s = Settings;
-        Theme.Fill(Resources, s, s.DockTheme);
+        Ui.Theme.Fill(Resources, s, s.DockTheme);
         _dpi = Fixed is not null ? VisualTreeHelper.GetDpi(this).DpiScaleX : DisplayInfo.ScaleOf(_monitor);
         _place = s.DockPlace;
         _largest = IsBar ? 1 : s.DockMagnify / 100.0;
@@ -188,13 +188,29 @@ public sealed class DockWindow : Window
     private async Task DressAsync()
     {
         var s = Settings;
-        bool light = Theme.IsLightFor(s.DockTheme);
+        bool light = Ui.Theme.IsLightFor(s.DockTheme);
         var glass = s.DockMaterial == DockMaterial.Glass ? await _host.Glass.GetAsync(_monitor, s.DockBlur) : null;
         _plate.Dress(glass, light, s.DockOpacity, s.DockLayout == DockLayout.Taskbar ? 0 : s.DockCorner, s.DockBorder);
     }
 
     /// <summary>Menyamakan ikon dengan isi Dock dan aplikasi yang berjalan.</summary>
     public void Sync()
+    {
+        // Selama satu penataan, Windows bisa menyela dengan kabar lain, misalnya layar yang berubah; susulannya menunggu yang ini selesai.
+        if (_syncing) { _again = true; return; }
+        _syncing = true;
+        try
+        {
+            int most = 4;
+            do { _again = false; SyncOnce(); } while (_again && --most > 0);
+        }
+        finally { _syncing = false; }
+        if (_again) Dispatcher.BeginInvoke(Sync);
+    }
+
+    private bool _syncing, _again;
+
+    private void SyncOnce()
     {
         if (_hwnd == 0) return;
         var s = Settings;
@@ -232,9 +248,9 @@ public sealed class DockWindow : Window
         _tiles.AddRange(next);
         _stage.Children.Remove(_bubble);
         _stage.Children.Add(_bubble);
-        foreach (var tile in _tiles)
+        foreach (var tile in next)
         {
-            tile.Build(_size, _largest, _dpi, s.DockIconFolder, Theme.IsLightFor(s.DockTheme), _host.IsTrashEmpty);
+            tile.Build(_size, _largest, _dpi, s.DockIconFolder, Ui.Theme.IsLightFor(s.DockTheme), _host.IsTrashEmpty);
             tile.Label.Visibility = _names && tile.Kind != DockKind.Separator ? Visibility.Visible : Visibility.Collapsed;
             if (tile.Label.Text != tile.Title) tile.Label.Text = tile.Title;
             if (tile.Running is not null) tile.BounceFrom = null; // sudah terbuka
@@ -245,7 +261,7 @@ public sealed class DockWindow : Window
 
     public void Mark()
     {
-        foreach (var tile in _tiles)
+        foreach (var tile in _tiles.ToArray())
             tile.Mark(tile.Running?.Windows.Any(w => w.Handle == _host.Running.Active) == true, tile.Running is { } app && _host.Running.IsFlashing(app));
         Wake();
     }
@@ -264,7 +280,7 @@ public sealed class DockWindow : Window
     public ScreenRect? PlaceOf(DockTile tile)
     {
         if (!IsVisible || _hidden > 0.5) return null;
-        var at = tile.TransformToAncestor(this).TransformBounds(new Rect(0, 0, tile.Width, tile.Height));
+        var at = Native.AreaIn(tile, this);
         var (x, y) = OverlayWindow.Position(_hwnd);
         return new(x + (int)(at.X * _dpi), y + (int)(at.Y * _dpi), (int)(at.Width * _dpi), (int)(at.Height * _dpi));
     }
@@ -557,7 +573,7 @@ public sealed class DockWindow : Window
         }
         if (tile is null) return;
         _name.MaxWidth = 320;
-        _bubble.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        Native.Measure(_bubble, new Size(double.PositiveInfinity, double.PositiveInfinity));
         double width = _bubble.DesiredSize.Width, center = left + slots[index].Left + slots[index].Width / 2;
         Canvas.SetLeft(_bubble, Math.Clamp(center - width / 2, 6, Math.Max(6, Wide - width - 6)));
         Canvas.SetTop(_bubble, icons - _size * slots[index].Scale - _bubble.DesiredSize.Height - 8);
@@ -639,7 +655,7 @@ public sealed class DockWindow : Window
         _dragged = _pressed;
         _gapAt = _tiles.IndexOf(_dragged!); // celahnya mulai dari tempat asalnya, jadi isi lain belum bergerak
         Panel.SetZIndex(_dragged!, 5);
-        if (Fixed is null) CaptureMouse();
+        if (Fixed is null) this.CaptureMouse();
     }
 
     private void EndDrag(bool keep)
@@ -647,11 +663,11 @@ public sealed class DockWindow : Window
         var dragged = _dragged!;
         (int place, var into, _dragged, _pressed, _gapAt) = (_gapAt, _into, null, null, -1);
         Target(null);
-        ReleaseMouseCapture();
+        this.ReleaseMouseCapture();
         Panel.SetZIndex(dragged, 0);
         if (keep) _host.Actions.Drop(_tiles, dragged, place, into);
         Sync();
-        _inside = IsMouseOver;
+        _inside = this.IsMouseOver;
         Wake();
     }
 

@@ -2,13 +2,7 @@ using global::Windows.Devices.Radios;
 using global::Windows.Networking.Connectivity;
 using global::Windows.Networking.NetworkOperators;
 
-namespace Lekuk.Windows;
-
-/// <param name="Bars">Kekuatan sinyal Wi-Fi 0 sampai 5, null bila bukan Wi-Fi.</param>
-public sealed record NetworkState(bool Online, string Name, bool IsWifi, int? Bars);
-
-/// <summary>Null berarti perangkatnya tidak ada.</summary>
-public sealed record RadioStates(bool? Wifi, bool? Bluetooth);
+namespace Lekuk.Platform;
 
 /// <summary>Wi-Fi, Bluetooth, dan hotspot. Semua event datang dari thread latar belakang.</summary>
 public sealed class Connections : IDisposable

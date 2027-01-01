@@ -1,0 +1,57 @@
+**Versi percobaan untuk Linux.** Sekarang tampilan dan fiturnya mengikuti versi Windows: semua halaman, Pengaturan, Pusat Kontrol, widget, Dock, bar atas, dan pembaruan otomatis. Beberapa hal tetap berbeda karena diatur desktop Linux, dan ditulis di bawah. Baru diuji otomatis di Ubuntu dengan layar tiruan, belum di desktop asli, jadi masukan sangat membantu.
+
+Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/hanzhighmekaniq/Lekuk/releases/latest).
+
+## Pasang
+
+Butuh Linux 64-bit (x86-64) dengan X11, atau Wayland dengan XWayland. Tidak perlu .NET dan tidak perlu `sudo`. Bila beta sebelumnya masih terbuka, tutup dulu.
+
+```sh
+sha256sum -c HanzDeck-@VERSI@-linux-x64.tar.gz.sha256
+tar -xzf HanzDeck-@VERSI@-linux-x64.tar.gz
+cd HanzDeck-@VERSI@-linux-x64
+./pasang.sh
+~/.local/bin/hanzdeck
+```
+
+Setelah itu HanzDeck ada di menu aplikasi. Mulai otomatis dinyalakan dari Pengaturan, bagian Umum. Untuk menutup, pakai ikon tray, atau jalankan `~/.local/bin/hanzdeck --tutup`. Untuk mencopot, jalankan `./copot.sh`; catatan dan pengaturan Anda tidak ikut dihapus.
+
+Bila tidak mau terbuka di Debian atau Ubuntu: `sudo apt install libice6 libsm6 libfontconfig1`.
+
+## Agar semua fitur jalan
+
+Semuanya opsional. Tanpa program ini, HanzDeck tetap jalan dan hanya fitur itu yang tidak aktif.
+
+| Fitur | Paket di Debian atau Ubuntu |
+| --- | --- |
+| Volume dan pilihan speaker | `pulseaudio-utils` |
+| Wi-Fi dan hotspot | `network-manager` |
+| Baca teks dari layar | `tesseract-ocr`, ditambah `tesseract-ocr-ind` untuk bahasa Indonesia |
+| Pratinjau PDF | `poppler-utils` |
+| Putar berkas suara | `mpv` atau `ffmpeg` |
+| Ucapan | `espeak-ng` |
+| API key untuk Tanya AI dan Terjemahan | GNOME Keyring atau KWallet, biasanya sudah ada |
+
+## Yang memang berbeda dari Windows
+
+- Di GNOME dan desktop lain yang panelnya di atas, notch menempel tepat di bawah panel itu, bukan di tepi layar
+- Pencarian dibuka dengan Ctrl+Alt+F, karena Alt+Spasi sudah dipakai desktopnya
+- Panel atau taskbar bawaan desktop tidak bisa disembunyikan, dan menu aplikasi lain tidak tampil di bar atas
+- Di Wayland, pintasan global, daftar jendela, dan Dock hanya melihat aplikasi X11. Paling lengkap di sesi X11
+- Di Wayland, tombol Buka kunci pada lirik melayang bisa tidak muncul. Kuncinya tetap bisa dibuka dari halaman Musik di notch atau Pengaturan
+- Ikon tray di GNOME butuh ekstensi AppIndicator, yang sudah ada di Ubuntu
+
+Daftar lengkapnya di [LINUX.md](https://github.com/hanzhighmekaniq/Lekuk/blob/@TAG@/LINUX.md).
+
+## Tolong dicoba
+
+1. Notch menempel di tepi atas atau tepat di bawah panel desktop, tetap di depan jendela lain, dan tidak merebut fokus saat mengetik
+2. Area kosong di kiri dan kanan notch tetap bisa diklik
+3. Lagu di pemutar yang biasa dipakai: judul, sampul, jeda, lirik
+4. Volume, kecerahan, Wi-Fi, dan Bluetooth di Pusat Kontrol
+5. Dock, bar atas, dan widget dari Pengaturan
+6. Pintasan, misalnya Ctrl+Alt+N dan Ctrl+Shift+A untuk tangkapan layar
+7. Lirik melayang: dikunci, dibuka lagi dengan menunjuk liriknya atau Ctrl+Alt+K, dan diklik dua kali untuk layar penuh
+8. Layar penuh, dua monitor, atau skala layar selain 100%
+
+[**Laporkan di sini**](https://github.com/hanzhighmekaniq/Lekuk/issues/new?title=Linux%3A%20&body=Distro%20dan%20versi%3A%0ADesktop%20%28GNOME%2FKDE%2Flainnya%29%3A%0AX11%20atau%20Wayland%20%28echo%20%24XDG_SESSION_TYPE%29%3A%0ASkala%20layar%20dan%20jumlah%20monitor%3A%0A%0AYang%20terjadi%3A%0A%0AYang%20diharapkan%3A%0A%0AIsi%20~%2F.local%2Fshare%2Fhanzdeck%2Fgalat.txt%20bila%20ada%3A%0A). Sertakan tangkapan layar bila bisa.

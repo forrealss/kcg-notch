@@ -8,8 +8,9 @@ using System.Windows.Input;
 using Lekuk.App.Docking;
 using Lekuk.App.Ui;
 using Lekuk.Core;
+using Lekuk.Core.Daily;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;
@@ -33,7 +34,7 @@ public partial class SettingsWindow
         Choice("Bahasa", [("Ikuti Windows", AppLanguage.Windows), .. L.Available.Select(l => (l.Name, l.Id))], s.Language, (x, v) => { x.Language = v; Dispatcher.BeginInvoke(Build); });
         if (L.Resolve(s.Language, CultureInfo.CurrentUICulture) != L.Current)
         {
-            var restart = new Button { Content = T("Mulai ulang HanzDeck"), Style = (Style)FindResource("PrimaryAction") };
+            var restart = new Button { Content = T("Mulai ulang HanzDeck"), Style = (Style)this.FindResource("PrimaryAction") };
             restart.Click += (_, _) => { _settings.Flush(); _app.Restart("Umum"); };
             Row("Bahasa berganti setelah HanzDeck dimulai ulang", restart, restart);
         }
@@ -49,23 +50,72 @@ public partial class SettingsWindow
         Note("Kirim kodenya lewat obrolan, lalu teman Anda menempelnya di sini. Wallpaper, lokasi, kalender, catatan, API key, dan berkas pribadi tidak ikut.");
 
         Header("Putaran kipas");
-        if (!SensorService.IsOffered) Note("Belum didukung di komputer ini. Untuk sekarang, putaran kipas hanya bisa dibaca di laptop Lenovo.");
+        if (!SensorService.IsOffered) Note("Belum didukung di komputer ini. Untuk sekarang, putaran kipas hanya bisa dibaca di sebagian laptop Lenovo, Acer, dan ASUS.");
         else
         {
             var fans = new SettingsSwitch { IsChecked = SensorService.IsInstalled, MinWidth = 0, IsEnabled = _app.Folder == AppServices.DefaultFolder };
             fans.WhenToggled(on => _ = SetFansAsync(fans, on));
             Row("Baca putaran kipas (RPM)", fans, fans);
-            Note("Lenovo hanya membuka putaran kipas untuk administrator, jadi HanzDeck memasang pembaca kecil terpisah. Pembaca ini hanya membaca, dan Windows meminta izin sekali saja.");
+            Note("Laptop hanya membuka putaran kipas untuk administrator, jadi HanzDeck memasang pembaca kecil terpisah. Pembaca ini hanya membaca, dan Windows meminta izin sekali saja.");
         }
 
         Header("Pindahkan tata letak");
         Action("Simpan tata letak ini ke berkas", "Ekspor", Export);
         Action("Pakai tata letak dari berkas", "Impor", Import);
         Note("Berkasnya tidak memuat kalender, lokasi, catatan, API key, atau data pribadi lain.");
+        BuildBackup();
 
         Header("Pengenalan");
         Action("Pilihan awal, langkah demi langkah", "Ulangi", () => _app.ShowIntro());
         Action("Tur singkat di notch", "Mulai", () => { Close(); _app.ShowTour(); });
+    }
+
+    private void BuildBackup()
+    {
+        var backup = _app.Backup;
+        Header("Cadangan data");
+        Toggle("Cadangkan otomatis setiap hari", _settings.Current.BackupOn, (x, v) => x.BackupOn = v);
+
+        var now = new Button { Content = T("Cadangkan") };
+        now.Click += async (_, _) => Say(await backup.CreateAsync() ? T("Cadangan dibuat.") : T("Cadangan belum bisa dibuat. {0}", backup.Problem ?? ""));
+        var state = Make.Text("", "Dim", 12.5);
+        (state.VerticalAlignment, state.Margin) = (VerticalAlignment.Center, new Thickness(0, 0, 12, 0));
+        var line = new StackPanel { Orientation = Orientation.Horizontal, Children = { state, now } };
+        Row("Cadangkan sekarang", line, now);
+        line.Loaded += (_, _) => { backup.Changed += Show; _ = backup.FindLastAsync(); };
+        line.Unloaded += (_, _) => backup.Changed -= Show;
+        Show();
+
+        var folder = new Button { Content = T("Ganti folder") };
+        folder.Click += (_, _) =>
+        {
+            var dialog = new OpenFolderDialog { Title = T("Pilih folder cadangan") };
+            if (dialog.ShowDialog(this) != true) return;
+            _settings.Update(x => x.BackupFolder = dialog.FolderName);
+            Build();
+        };
+        var open = new Button { Content = T("Buka folder"), Margin = new Thickness(0, 0, 8, 0) };
+        open.Click += (_, _) => { if (Directory.Exists(backup.Folder)) Shell.Open(backup.Folder); else Say(T("Belum ada cadangan.")); };
+        Row("Folder cadangan", new StackPanel { Orientation = Orientation.Horizontal, Children = { open, folder } }, folder, _settings.Current.BackupFolder.Length > 0 ? backup.Folder : null);
+        if (_settings.Current.BackupFolder.Length > 0) Action("Simpan lagi di folder bawaan", "Kembalikan", () => { _settings.Update(x => x.BackupFolder = ""); Build(); });
+
+        Action("Pulihkan dari cadangan", "Pilih cadangan", () => _ = RestoreAsync());
+        Note("Berisi catatan, tugas, keuangan, pengingat, kalender, dan pengaturan. API key tidak ikut. Empat belas cadangan terakhir disimpan; pilih folder OneDrive atau disk lain supaya tetap aman bila disk ini rusak.");
+
+        void Show()
+        {
+            now.IsEnabled = !backup.IsBusy;
+            state.Text = backup.IsBusy ? T("Sedang mencadangkan") : backup.Last is { } last ? T("Terakhir {0}", $"{TaskText.DayInline(last.At, DateTime.Now)} {TaskText.Clock(last.At)}") : T("Belum ada cadangan");
+        }
+    }
+
+    private async Task RestoreAsync()
+    {
+        var dialog = new OpenFileDialog { Title = T("Pilih cadangan"), Filter = "ZIP|*.zip" };
+        if (Directory.Exists(_app.Backup.Folder)) dialog.InitialDirectory = _app.Backup.Folder;
+        if (dialog.ShowDialog(this) != true) return;
+        if (Direction.Ask(this, T("Semua catatan, tugas, keuangan, dan pengaturan diganti dengan isi cadangan ini, lalu HanzDeck dimulai ulang. Data sekarang dicadangkan dulu. Lanjutkan?"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (await _app.Backup.RestoreAsync(dialog.FileName) is { } problem) Say(problem);
     }
 
     private async Task SetFansAsync(SettingsSwitch fans, bool on)
@@ -167,10 +217,11 @@ public partial class SettingsWindow
         {
             if (_app.Updates.Found is not null) { await _app.Updates.InstallAsync(); return; }
             await _app.Updates.CheckAsync();
+            if (_app.Updates.Found is { } found) Say(T("HanzDeck {0} tersedia", Updater.Name(found.Version)));
             if (_app.Updates.State == UpdateState.Current) Say(T("HanzDeck sudah versi terbaru."));
             if (_app.Updates.State == UpdateState.Failed) Say(T("Tidak bisa mengecek sekarang. Periksa internet Anda."));
         };
-        Row(T("HanzDeck {0}", UpdateService.Version), update, update);
+        Row(T("HanzDeck {0}", Updater.Name(Updater.Version)), update, update);
         Toggle("Beri tahu bila ada versi baru", _settings.Current.UpdateCheck, (x, v) => x.UpdateCheck = v);
         Action("Pengaturan, tugas, dan catatan tersimpan di folder ini", "Buka folder", () => Shell.Open(_app.Folder));
         if (ErrorLog.FileIn(_app.Folder) is { } errors) Action("Catatan galat, hanya tersimpan di komputer ini", "Buka", () => Shell.Open(errors));
@@ -185,6 +236,8 @@ public partial class SettingsWindow
             ("Lirik", "Judul, artis, album, dan durasi lagu dikirim ke lrclib.net. Bisa dimatikan di Musik dan lirik."),
             ("Kalender", "Alamat langganan yang Anda tambahkan dibaca tiap 30 menit."),
             ("Tanya AI", "Pertanyaan dikirim ke penyedia yang Anda pilih, dengan kunci Anda sendiri."),
+            ("Terjemahan", "Teksnya dikirim ke penyedia AI yang Anda pilih, dengan kunci Anda sendiri."),
+            ("Konversi mata uang", "Kurs harian diambil dari exchangerate-api.com setelah Anda mengetik konversi. Angkanya tidak ikut dikirim."),
             ("Pembaruan", "Sekali sehari versi terbaru ditanyakan ke GitHub. Data Anda tidak ikut dikirim."),
         }) Row(name, new TextBlock(), Rows, note);
 
@@ -192,6 +245,7 @@ public partial class SettingsWindow
         {
             var updates = _app.Updates;
             update.Content = T(updates.State switch { UpdateState.Checking => "Sedang mengecek", UpdateState.Downloading => "Sedang mengunduh", _ => updates.Found is null ? "Cek pembaruan" : "Perbarui" });
+            if (updates.Percent is { } percent) update.Content = T("Mengunduh {0}%", percent);
             update.IsEnabled = updates.State is not (UpdateState.Checking or UpdateState.Downloading);
         }
     }
@@ -207,7 +261,7 @@ public partial class SettingsWindow
         var swatches = new WrapPanel { MaxWidth = 356 };
         foreach (var (name, color) in SurfaceColors)
         {
-            var chip = new RadioButton { IsChecked = string.Equals(color, current, StringComparison.OrdinalIgnoreCase), Style = null, Margin = new Thickness(0, 0, 2, 0), ToolTip = T(name), Cursor = Cursors.Hand, Template = SwatchTemplate([color, color]) };
+            var chip = new RadioButton { IsChecked = string.Equals(color, current, StringComparison.OrdinalIgnoreCase), Style = null, Margin = new Thickness(0, 0, 2, 0), ToolTip = T(name), Cursor = Cursors.Hand, Template = Swatch.Template([color, color]) };
             AutomationProperties.SetName(chip, T(name));
             chip.Checked += (_, _) => { _settings.Update(x => set(x, color)); Build(); };
             swatches.Children.Add(chip);

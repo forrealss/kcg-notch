@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Membuka berkas dengan aplikasi Microsoft Store tertentu, yang tidak punya berkas program untuk dijalankan langsung.</summary>
 public static class StoreApps

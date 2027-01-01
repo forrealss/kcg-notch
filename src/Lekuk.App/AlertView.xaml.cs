@@ -38,7 +38,7 @@ public partial class AlertView : UserControl
         Icon.Text = alert.IconTarget is null ? alert.Icon : "";
         if (alert.IconTarget is { } target) Make.LoadIcon(AppIcon, target, 56);
         Icon.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
-        if (alert.Warn) Icon.Foreground = Theme.Orange;
+        if (alert.Warn) Icon.Foreground = Ui.Theme.Orange;
         Picture.ImageSource = alert.Picture ?? (alert.ImagePath is { } path && File.Exists(path) ? Images.Decode(File.ReadAllBytes(path), 120) : null);
         Title.Text = line && alert.Body.Length > 0 ? $"{alert.Title}  ·  {alert.Body}" : alert.Title;
         Body.Text = alert.Body;
@@ -53,12 +53,12 @@ public partial class AlertView : UserControl
         foreach (var action in alert.Actions)
         {
             var button = new Button { Content = action.Label, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(12, 6, 12, 6) };
-            button.SetResourceReference(StyleProperty, Actions.Children.Count == 0 ? "PrimaryButton" : "SoftButton");
+            button.SetResourceReference(FrameworkElement.StyleProperty, Actions.Children.Count == 0 ? "PrimaryButton" : "SoftButton");
             button.Click += (_, _) => { action.Run(); _done?.Invoke(); };
             Actions.Children.Add(button);
         }
 
-        Measure(new Size(460, double.PositiveInfinity));
-        PageSize = new(460, Math.Ceiling(Math.Max(line ? 58 : 76, DesiredSize.Height)));
+        Measure(new Size(NotchRules.PanelWidth, double.PositiveInfinity));
+        PageSize = new(NotchRules.PanelWidth, Math.Ceiling(Math.Max(line ? 58 : 76, DesiredSize.Height)));
     }
 }

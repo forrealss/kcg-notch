@@ -1,10 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <param name="Id">AppUserModelID jendela atau programnya; kosong bila tidak ada.</param>
-/// <param name="Path">Berkas program; kosong bila Windows menolak menunjukkannya.</param>
-public sealed record AppWindow(nint Handle, string Id, string Path, string Title, bool IsMinimized, string Monitor);
+namespace Lekuk.Platform;
 
 /// <summary>Jendela yang juga akan muncul di taskbar.</summary>
 public sealed class AppWindows

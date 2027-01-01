@@ -1,6 +1,6 @@
 using Lekuk.Core.Control;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -9,7 +9,7 @@ namespace Lekuk.App.Docking;
 /// <param name="FromTop">Tombolnya di bar atas, jadi menunya turun dari sana.</param>
 public sealed record StartAnchor(string Device, double Center, bool FromTop);
 
-/// <summary>Membuka Menu Mulai dari Dock, bar atas, pintasan, atau tombol Windows.</summary>
+/// <summary>Membuka Menu Mulai dari Dock, bar atas, atau pintasan. Tombol Windows membuka Spotlight.</summary>
 public sealed class StartHost : IDisposable
 {
     private readonly AppServices _app;
@@ -23,11 +23,9 @@ public sealed class StartHost : IDisposable
         app.ToggleStart = Toggle;
         app.StartOnTop = () => _window is { IsOpen: true } menu ? menu.TopDevice : null;
         app.Input.Pressed += OnHotkey;
-        app.Input.WindowsKey += OnWindowsKey;
     }
 
     private void OnHotkey(HotkeyAction action) { if (action == HotkeyAction.Launcher) Toggle(null); }
-    private void OnWindowsKey() => Toggle(null);
 
     public async void Toggle(StartAnchor? anchor)
     {
@@ -79,7 +77,6 @@ public sealed class StartHost : IDisposable
     public void Dispose()
     {
         _app.Input.Pressed -= OnHotkey;
-        _app.Input.WindowsKey -= OnWindowsKey;
         _window?.Close();
     }
 }

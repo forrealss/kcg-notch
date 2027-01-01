@@ -1,6 +1,6 @@
 using global::Windows.Devices.Geolocation;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 public static class LocationReader
 {

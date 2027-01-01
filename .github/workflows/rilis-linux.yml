@@ -1,0 +1,40 @@
+name: Rilis Linux
+
+# Dijalankan dengan mendorong tag linux-vX.Y.Z-beta.N. Yang dirilis adalah paket yang baru saja lulus pemeriksaan.
+on:
+  push:
+    tags: ['linux-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  periksa:
+    uses: ./.github/workflows/periksa.yml
+
+  rilis:
+    needs: periksa
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hanzdeck-linux-x64
+          path: paket
+      - name: Rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          versi=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' Directory.Build.props)
+          case "$TAG" in "linux-v$versi-beta."[0-9]*) ;; *) echo "Tag $TAG tidak cocok dengan versi $versi." >&2; exit 1 ;; esac
+          grep -Fxq "Terakhir diperiksa untuk versi $versi" LINUX.md || { echo "LINUX.md belum diperiksa untuk versi $versi." >&2; exit 1; }
+          (cd paket && sha256sum -c ./*.sha256)
+          sed "s|@VERSI@|$versi|g; s|@TAG@|$TAG|g" installer/linux/catatan-rilis.md > catatan.md
+          # Selalu prerelease: versi Windows mencari pembaruannya di rilis "Latest".
+          gh release create "$TAG" paket/* -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false --title "HanzDeck $versi untuk Linux (beta ${TAG##*.})" --notes-file catatan.md

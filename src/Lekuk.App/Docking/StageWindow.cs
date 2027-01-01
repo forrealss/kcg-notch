@@ -8,7 +8,7 @@ using System.Windows.Media.Effects;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -17,15 +17,19 @@ public sealed class StageWindow : Window
 {
     private const double CardWidth = 152, CardHeight = 96, Gap = 26, Side = 16, Wide = CardWidth + Side + 34;
 
+    private static readonly Brush CloseBack = Frozen(Color.FromArgb(215, 12, 14, 21)), CloseOver = Frozen(Color.FromRgb(196, 43, 28));
+
     private readonly AppServices _app;
     private readonly DockHost _dock;
     private readonly StageHost _host;
     private readonly StackPanel _cards = new();
     private readonly ScrollViewer _scroll = new() { CanContentScroll = false, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
     private readonly DispatcherTimer _leave = new() { Interval = TimeSpan.FromMilliseconds(180) };
-    private sealed record CardView(Button Button, Border Face, TextBlock Caption, KnownApp App);
+    private sealed record CardView(Button Button, Button Close, Border Face, TextBlock Caption, KnownApp App);
     private readonly Dictionary<nint, CardView> _views = [];
     private nint[] _handles = [];
+    /// <summary>Kartu yang sedang menutup: masih terlihat, tetapi tidak lagi dihitung.</summary>
+    private readonly HashSet<UIElement> _leaving = [];
     private HashSet<nint> _visible = [];
     private readonly Border _edge = new() { Width = 3, Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) }, _area;
     private readonly TranslateTransform _slide = new();
@@ -41,8 +45,8 @@ public sealed class StageWindow : Window
         (_app, _dock, _host, _monitor) = (app, dock, host, monitor);
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = ("Stage Manager", WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, false, true, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
         // Celah antar kartu ikut menangkap mouse supaya jajarannya tidak menutup saat mouse melintas.
         _scroll.Content = _cards;
         var glide = new SideScroll(_scroll, vertical: true, step: CardHeight + Gap);
@@ -56,13 +60,16 @@ public sealed class StageWindow : Window
             glide.Wheel(-e.Delta);
             e.Handled = true;
         };
-        MouseEnter += (_, _) => { _leave.Stop(); surface.Background = _edge.Background; _inside = true; Slide(false); RenewVisible(); };
-        MouseLeave += (_, _) => _leave.Start();
-        _leave.Tick += (_, _) => { _leave.Stop(); if (!IsMouseOver) { surface.Background = null; _inside = false; _visible.Clear(); CheckSpace(); } };
+        this.MouseEnter += (_, _) => { _leave.Stop(); surface.Background = _edge.Background; _inside = true; Slide(false); RenewVisible(); };
+        this.MouseLeave += (_, _) => _leave.Start();
+        _leave.Tick += (_, _) => { _leave.Stop(); if (!this.IsMouseOver) { surface.Background = null; _inside = false; _visible.Clear(); CheckSpace(); } };
     }
 
     public string Device => _monitor.Device;
     internal (int X, int Y)? Fixed { get; init; }
+    /// <summary>Kartunya tetap bergerak walau digambar di luar layar, untuk pemeriksa tampilan.</summary>
+    internal bool Moves { get; init; }
+    internal IEnumerable<UIElement> Cards => _cards.Children.Cast<UIElement>();
     private bool OnRight => _app.Settings.Current.StageSide == StageSide.Right;
 
     public void Open()
@@ -93,12 +100,13 @@ public sealed class StageWindow : Window
         if (_layout is { } old && (old.Right != layout.Right || old.Icons != layout.Icons))
         {
             _cards.Children.Clear();
+            _leaving.Clear();
             _views.Clear();
         }
         _layout = layout;
 
         // Pergantian fokus dan judul tidak perlu membuat ulang ikon, efek, atau tombol.
-        bool moved = apps.Count != _handles.Length;
+        bool moved = apps.Count != _handles.Length, animate = _views.Count > 0 && IsVisible && !_hidden && (Fixed is null || Moves) && Motion.IsOn;
         if (moved) _handles = new nint[apps.Count];
         nint active = _dock.Running.Active;
         for (int i = 0; i < apps.Count; i++)
@@ -110,15 +118,16 @@ public sealed class StageWindow : Window
             {
                 if (view is not null) _cards.Children.Remove(view.Button);
                 _views[handle] = view = Card(app);
-                _cards.Children.Insert(i, view.Button);
+                _cards.Children.Insert(Slot(i), view.Button);
+                if (animate) Enter(view.Button);
                 moved = true;
             }
             else
             {
-                if (_cards.Children[i] != view.Button)
+                if (Slot(i) is var slot && (slot >= _cards.Children.Count || _cards.Children[slot] != view.Button))
                 {
                     _cards.Children.Remove(view.Button);
-                    _cards.Children.Insert(i, view.Button);
+                    _cards.Children.Insert(Slot(i), view.Button);
                     moved = true;
                 }
                 if (view.Caption.Text != window.Title)
@@ -136,17 +145,40 @@ public sealed class StageWindow : Window
             _handles[i] = handle;
         }
         _active = active;
-        if (_views.Count != apps.Count) RemoveMissing(_handles.ToHashSet());
+        if (_views.Count != apps.Count) RemoveMissing(_handles.ToHashSet(), animate);
         if (IsVisible != (!_full && apps.Count > 0)) this.Show(!_full && apps.Count > 0);
         if (relocate) Locate();
         if (moved || relocate) RenewVisible();
     }
 
-    private void RemoveMissing(HashSet<nint> remaining)
+    /// <summary>Letak kartu ke-<paramref name="index"/> tanpa menghitung yang sedang menutup.</summary>
+    private int Slot(int index)
+    {
+        int seen = 0;
+        for (int i = 0; i < _cards.Children.Count; i++)
+            if (!_leaving.Contains(_cards.Children[i]) && seen++ == index) return i;
+        return _cards.Children.Count;
+    }
+
+    private static void Enter(FrameworkElement card)
+    {
+        Native.Fold(card, 0, 1, 240, new System.Windows.Media.Animation.CubicEase());
+        card.Play(OpacityProperty, 1, 240, from: 0);
+    }
+
+    private void Leave(FrameworkElement card)
+    {
+        card.IsHitTestVisible = false;
+        _leaving.Add(card);
+        card.Play(OpacityProperty, 0, 160);
+        Native.Fold(card, 1, 0, 220, new System.Windows.Media.Animation.CubicEase(), () => { _cards.Children.Remove(card); _leaving.Remove(card); });
+    }
+
+    private void RemoveMissing(HashSet<nint> remaining, bool animate)
     {
         foreach (var handle in _views.Keys.Where(h => !remaining.Contains(h)).ToArray())
         {
-            _cards.Children.Remove(_views[handle].Button);
+            if (animate) Leave(_views[handle].Button); else _cards.Children.Remove(_views[handle].Button);
             _views.Remove(handle);
             _visible.Remove(handle);
         }
@@ -213,14 +245,22 @@ public sealed class StageWindow : Window
         Load();
         stack.Children.Add(icon);
 
+        // Gambar jendelanya bisa terang atau gelap, jadi tombolnya membawa latar sendiri.
+        var close = Make.IconButton("\uE8BB", T("Tutup jendela ini"), () => _app.CloseWindows(window), true);
+        (close.Width, close.Height, close.FontSize, close.Focusable, close.Foreground, close.Background) = (24, 24, 9, false, Brushes.White, CloseBack);
+        (close.HorizontalAlignment, close.VerticalAlignment, close.Margin, close.Visibility) = (HorizontalAlignment.Right, VerticalAlignment.Top, new Thickness(0, 6, 6, 0), Visibility.Hidden);
+        close.MouseEnter += (_, _) => close.Background = CloseOver;
+        close.MouseLeave += (_, _) => close.Background = CloseBack;
+        stack.Children.Add(close);
+
         var zoom = new ScaleTransform(0.97, 0.97);
-        stack.RenderTransformOrigin = new Point(0.5, 0.5);
+        stack.RenderTransformOrigin = Native.Origin(0.5, 0.5);
         stack.RenderTransform = zoom;
         var button = new Button { Content = stack, Focusable = false, Margin = new Thickness(OnRight ? 18 : Side, Gap / 2, OnRight ? Side : 18, Gap / 2), ToolTip = window.Title };
-        button.Template = new ControlTemplate(typeof(Button)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) };
+        Native.Bare(button);
         AutomationProperties.SetName(button, window.Title);
-        button.MouseEnter += (_, _) => Lean(1.03);
-        button.MouseLeave += (_, _) => Lean(0.97);
+        button.MouseEnter += (_, _) => { Lean(1.03); close.Visibility = Visibility.Visible; };
+        button.MouseLeave += (_, _) => { Lean(0.97); close.Visibility = Visibility.Hidden; };
         button.Click += (_, _) =>
         {
             AppWindows.Activate(window.Handle);
@@ -240,7 +280,7 @@ public sealed class StageWindow : Window
             menu.Item("\uE713", T("Pengaturan Stage Manager"), () => _app.OpenSettings("Stage Manager"));
             menu.OpenAtMouse();
         };
-        return new(button, face, caption, app.App);
+        return new(button, close, face, caption, app.App);
 
         void Lean(double scale)
         {
@@ -268,7 +308,15 @@ public sealed class StageWindow : Window
         }
     }
 
+    private static SolidColorBrush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
     internal bool IsTucked => _hidden;
+    internal (Button Card, Button Close) At(nint window) => (_views[window].Button, _views[window].Close);
 
     /// <summary>Jajarannya menyingkir bila ada jendela di tempatnya atau bila selalu disembunyikan, dan kembali saat mouse menyentuh tepi layar.</summary>
     public void CheckSpace()
@@ -277,7 +325,7 @@ public sealed class StageWindow : Window
         if (_hwnd == 0) return;
         if (Fixed is not null) { Slide(!_inside && tucks); return; }
         bool full = _app.IsFullscreenOn(_monitor);
-        if (full != _full) { _full = full; this.Show(!full && _cards.Children.Count > 0); }
+        if (full != _full) { _full = full; this.Show(!full && _handles.Length > 0); }
         if (!full) Slide(!_inside && (tucks || Covered()));
     }
 

@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core.Widgets;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Widgets;
 
@@ -24,13 +24,13 @@ public sealed class WidgetWindow : Window
         (_app, _widget) = (app, widget);
         (WindowStyle, AllowsTransparency, Background, ResizeMode) = (WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation) = (false, false, true, WindowStartupLocation.Manual);
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
         Content = _card = new WidgetCard(app) { Edit = BeginEdit };
-        MouseLeftButtonDown += OnPress;
-        MouseRightButtonUp += (_, e) => { e.Handled = true; WidgetMenu.Open(_app, this, _widget); };
+        this.MouseLeftButtonDown += OnPress;
+        this.MouseRightButtonUp += (_, e) => { e.Handled = true; WidgetMenu.Open(_app, this, _widget); };
         // Mengetik atau membuka menu membawa widget ke paling depan; sesudahnya kembali ke belakang notch dan panel.
         Deactivated += (_, _) => { EndEdit(); ApplyLevel(); };
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && _editing) { e.Handled = true; EndEdit(); } };
+        this.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && _editing) { e.Handled = true; EndEdit(); } };
         Rebuild();
     }
 
@@ -46,8 +46,28 @@ public sealed class WidgetWindow : Window
         HwndSource.FromHwnd(_hwnd)!.AddHook(OnMessage);
         Guard.Keep(this);
         Place();
+        var grow = new ScaleTransform();
+        (_card.RenderTransform, _card.RenderTransformOrigin) = (grow, Native.Origin(0.5, 0.5));
         UpdateVisibility();
         ApplyLevel();
+        if (!IsVisible || !Motion.IsOn) return;
+        _card.Play(OpacityProperty, 1, 220, from: 0);
+        grow.Play(ScaleTransform.ScaleXProperty, 1, 340, Motion.Spring, from: 0.92);
+        grow.Play(ScaleTransform.ScaleYProperty, 1, 340, Motion.Spring, from: 0.92);
+    }
+
+    /// <summary>Mengecil dan memudar dulu, baru ditutup.</summary>
+    public void Leave()
+    {
+        if (!IsVisible || !Motion.IsOn) { Close(); return; }
+        IsHitTestVisible = false;
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseIn };
+        if (_card.RenderTransform is ScaleTransform shrink)
+        {
+            shrink.Play(ScaleTransform.ScaleXProperty, 0.92, 170, ease);
+            shrink.Play(ScaleTransform.ScaleYProperty, 0.92, 170, ease);
+        }
+        _card.Play(OpacityProperty, 0, 170, done: Close);
     }
 
     /// <summary>Menerapkan pengaturan terbaru; isinya hanya dibangun ulang bila memang berubah.</summary>
@@ -187,9 +207,9 @@ public sealed class WidgetCard : Border
         _app = app;
         CornerRadius = new CornerRadius(22);
         this.Reads();
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(TextBlock.ForegroundProperty, "Fg");
-        SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
+        this.SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
     }
 
     public WidgetView? View { get; private set; }
@@ -211,7 +231,7 @@ public sealed class WidgetCard : Border
         if (View is { HasSurface: false }) Background = Frozen(1, 0, 0, 0); // hampir tembus pandang, tetapi masih bisa dipegang
         else
         {
-            var color = colored ? (Color)ColorConverter.ConvertFromString(widget.Color) : Theme.IsLight ? Color.FromRgb(0xF7, 0xF7, 0xF9) : Color.FromRgb(0x10, 0x10, 0x13);
+            var color = colored ? (Color)ColorConverter.ConvertFromString(widget.Color) : Ui.Theme.IsLight ? Color.FromRgb(0xF7, 0xF7, 0xF9) : Color.FromRgb(0x10, 0x10, 0x13);
             Background = Frozen((byte)Math.Max(1, Math.Round(255 * opacity)), color.R, color.G, color.B);
         }
         if (Resources.Contains("Fg") == colored) return;

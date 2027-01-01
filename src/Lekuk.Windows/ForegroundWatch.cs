@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
+namespace Lekuk.Platform;
 
 /// <summary>Memberi tahu saat pengguna berpindah jendela. Hanya bekerja saat ada perpindahan, bukan memantau terus.</summary>
 public sealed class ForegroundWatch : IDisposable

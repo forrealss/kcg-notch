@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace Lekuk.App.Ui;
 
 /// <summary>Cincin kecil berisi nilai 0 sampai 1.</summary>
-public sealed class RingGauge : FrameworkElement
+public sealed class RingGauge : DrawnElement
 {
     private double _value;
     private Brush _track = Brushes.Gray, _fill = Brushes.White;

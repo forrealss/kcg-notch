@@ -9,7 +9,7 @@ using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Daily;
 using Lekuk.Core.Desk;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;
@@ -107,7 +107,7 @@ public sealed class StandbyWindow : Window
         _app = app;
         (Title, WindowStyle, ResizeMode, ShowInTaskbar, Topmost, Cursor, Background) = (T("Layar siaga"), WindowStyle.None, ResizeMode.NoResize, false, true, Cursors.None, Brushes.Black);
         (WindowStartupLocation, Left, Top, Width, Height) = (WindowStartupLocation.Manual, -32000, -32000, 10, 10);
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
         SourceInitialized += (_, _) => ScreenCapture.Cover(new WindowInteropHelper(this).Handle, monitor);
 
         _clock.Typography.NumeralAlignment = FontNumeralAlignment.Tabular;

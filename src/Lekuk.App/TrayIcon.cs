@@ -20,7 +20,7 @@ public sealed class TrayIcon : IDisposable
         menu.RightToLeft = L.IsRightToLeft ? Forms.RightToLeft.Yes : Forms.RightToLeft.No;
         menu.Items.Add(T("Pengaturan…"), null, (_, _) => app.OpenSettings());
 
-        menu.Items.Add(T("Cari"), null, (_, _) => app.OpenPage(Core.NotchPage.Search));
+        menu.Items.Add(T("Cari"), null, (_, _) => app.ToggleSpotlight());
         menu.Items.Add(T("Tanya AI"), null, (_, _) => app.OpenPage(Core.NotchPage.Chat));
         menu.Items.Add(T("Tangkap layar"), null, (_, _) => _ = app.Capture.AreaAsync());
 
@@ -30,6 +30,7 @@ public sealed class TrayIcon : IDisposable
         var widgets = new Forms.ToolStripMenuItem(T("Tampilkan widget"), null, (_, _) => Widgets.WidgetHost.Enable(app, !settings.Current.WidgetsOn));
         menu.Opening += (_, _) => widgets.Checked = settings.Current.WidgetsOn;
         menu.Items.Add(widgets);
+        AddLyricsLock(menu, settings);
         menu.Items.Add(T("Layar siaga"), null, (_, _) => app.ShowStandby());
 
         var trigger = new Forms.ToolStripMenuItem(T("Buka dengan"));
@@ -60,6 +61,19 @@ public sealed class TrayIcon : IDisposable
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) window.TogglePin(); };
     }
 
+    /// <summary>Lirik yang terkunci tembus klik, jadi kuncinya harus bisa dibuka dari luar jendelanya.</summary>
+    internal static Forms.ToolStripMenuItem AddLyricsLock(Forms.ContextMenuStrip menu, SettingsService settings)
+    {
+        var item = new Forms.ToolStripMenuItem("", null, (_, _) => settings.Update(s => s.FloatingLyricsLocked = !s.FloatingLyricsLocked));
+        menu.Opening += (_, _) =>
+        {
+            item.Available = settings.Current.FloatingLyrics;
+            item.Text = settings.Current.FloatingLyricsLocked ? T("Buka kunci lirik melayang") : T("Kunci lirik melayang");
+        };
+        menu.Items.Add(item);
+        return item;
+    }
+
     private static void AddChoice(Forms.ToolStripMenuItem parent, string text, Func<bool> isChecked, Action select)
     {
         var item = new Forms.ToolStripMenuItem(text, null, (_, _) => select());
@@ -70,7 +84,7 @@ public sealed class TrayIcon : IDisposable
     // Taskbar terang butuh ikon gelap, dan sebaliknya.
     private void Paint()
     {
-        bool light = Lekuk.Windows.WindowsTheme.TaskbarIsLight();
+        bool light = Lekuk.Platform.WindowsTheme.TaskbarIsLight();
         if (light == _light) return;
         _light = light;
         var before = _image;
@@ -101,4 +115,10 @@ public sealed class TrayIcon : IDisposable
         _icon.Dispose();
         _image?.Dispose();
     }
+}
+
+/// <summary>Menu yang isinya bisa disegarkan tanpa muncul di layar, untuk pemeriksa tampilan.</summary>
+internal sealed class ProbeMenu : System.Windows.Forms.ContextMenuStrip
+{
+    public void Probe() => OnOpening(new System.ComponentModel.CancelEventArgs());
 }

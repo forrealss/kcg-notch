@@ -3,7 +3,6 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core;
@@ -16,10 +15,8 @@ public partial class MusicPage : PageView
     // Cukup halus untuk bilah posisi dan pergantian lirik, dan hanya berjalan saat halaman terlihat.
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private bool _dragging, _updating;
-    private Lyrics? _words, _shownOf;
-    private int _shown = -2;
+    private Lyrics? _words;
     private bool _synced;
-    private readonly TranslateTransform _rise = new();
 
     public MusicPage(AppServices app) : base(app)
     {
@@ -31,21 +28,23 @@ public partial class MusicPage : PageView
         Earlier.Click += (_, _) => App.Settings.Update(s => s.LyricsOffsetMs -= 100);
         Later.Click += (_, _) => App.Settings.Update(s => s.LyricsOffsetMs += 100);
         Floating.WhenToggled(on => App.Settings.Update(s => s.FloatingLyrics = on));
+        FloatingLock.WhenToggled(on => App.Settings.Update(s => s.FloatingLyricsLocked = on));
         OpenPlayer.Click += (_, _) => Shell.Open(App.Settings.Current.MusicWebUrl);
 
         Seek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _dragging = true));
         Seek.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => { _dragging = false; Jump(); }));
         Seek.ValueChanged += (_, _) => { if (!_updating && !_dragging) Jump(); };
 
-        Lines.RenderTransform = _rise;
-        // Baris yang tidak muat memudar di bawah, bukan terpotong di tengah huruf.
-        Stage.SizeChanged += (_, e) => Stage.OpacityMask = new LinearGradientBrush([new(Colors.Black, 0), new(Colors.Black, 0.72), new(Colors.Transparent, 1)], new Point(0, 0), new Point(0, Math.Max(1, e.NewSize.Height))) { MappingMode = BrushMappingMode.Absolute };
+        Lines.Dress(21, 1, 2, false, true, false);
+        Lines.Picked = at => { if (App.Media.Current is { CanSeek: true }) _ = App.Media.Seek(at - TimeSpan.FromMilliseconds(App.Settings.Current.LyricsOffsetMs)); };
+        // Baris yang tidak muat memudar di tepinya, bukan terpotong di tengah huruf.
+        Stage.SizeChanged += (_, e) => Stage.OpacityMask = Native.Line([new(Colors.Transparent, 0), new(Colors.Black, 0.12), new(Colors.Black, 0.76), new(Colors.Transparent, 1)], new Point(0, 0), new Point(0, Math.Max(1, e.NewSize.Height)), true);
         _clock.Tick += (_, _) => ShowPosition();
         App.Media.Changed += RefreshIfShown;
         App.Settings.Changed += RefreshIfShown;
     }
 
-    public override Size PageSize => App.Media.Current is null ? new(560, 208) : new(560, _words is not null ? 360 : _synced ? 324 : 270);
+    public override double PageHeight => App.Media.Current is null ? 208 : _words is not null ? 360 : _synced ? 340 : 270;
 
     protected override void OnShown() => UpdateClock();
     protected override void OnHidden() { _clock.Stop(); Cassette.Spin(false); }
@@ -83,7 +82,7 @@ public partial class MusicPage : PageView
         CoverBox.Visibility = cassette ? Visibility.Collapsed : Visibility.Visible;
         Cassette.Visibility = cassette ? Visibility.Visible : Visibility.Collapsed;
         Cassette.Label = media.Title;
-        Cover.ImageSource = App.Media.Cover;
+        Cover.Source = App.Media.Cover;
         Track.Text = media.Title;
         Artist.Text = media.Artist;
         Source.Text = MediaInfo.AppName(media.AppId);
@@ -95,6 +94,12 @@ public partial class MusicPage : PageView
         Total.Text = media.Duration > TimeSpan.Zero ? Format(media.Duration) : "";
         Floating.IsChecked = settings.FloatingLyrics;
         Floating.SetResourceReference(ForegroundProperty, settings.FloatingLyrics ? "Accent" : "Fg");
+        FloatingLock.Show(settings.FloatingLyrics);
+        FloatingLock.IsChecked = settings.FloatingLyricsLocked;
+        FloatingLock.SetResourceReference(ForegroundProperty, settings.FloatingLyricsLocked ? "Accent" : "Fg");
+        string lockName = settings.FloatingLyricsLocked ? T("Buka kunci lirik melayang") : T("Kunci lirik melayang");
+        FloatingLock.ToolTip = lockName;
+        AutomationProperties.SetName(FloatingLock, lockName);
         Offset.Text = settings.LyricsOffsetMs == 0 ? T("Lirik pas") : $"{L.Fixed((settings.LyricsOffsetMs / 1000.0).ToString("+0.0;-0.0", Culture))} {T("dtk")}";
         OffsetPanel.Visibility = App.Media.Lyrics is { IsSynced: true } ? Visibility.Visible : Visibility.Collapsed;
         ShowPosition();
@@ -147,31 +152,14 @@ public partial class MusicPage : PageView
     private void ShowLines(Lyrics lyrics, MediaInfo media)
     {
         var position = App.Media.LyricPosition;
-        int index = lyrics.IndexAt(position);
-        if (index != _shown || lyrics != _shownOf)
-        {
-            // Baris berikutnya naik dari tempatnya sendiri, jadi mata tidak kehilangan jejaknya.
-            double climb = lyrics == _shownOf && index == _shown + 1 && IsShown ? LineNow.ActualHeight + LineNext.Margin.Top : 0;
-            (_shown, _shownOf) = (index, lyrics);
-            LineNow.Text = Line(index);
-            LineNext.Text = index + 1 < lyrics.Lines.Count ? Line(index + 1) : "";
-            LineAfter.Text = index + 2 < lyrics.Lines.Count ? Line(index + 2) : "";
-            LineNext.Wait();
-            LineAfter.Wait();
-            _rise.Play(TranslateTransform.YProperty, 0, climb > 0 ? 380 : 0, new CubicEase { EasingMode = EasingMode.EaseOut }, from: climb);
-        }
         // Tanpa gaya karaoke, baris yang sedang dinyanyikan langsung menyala penuh.
-        if (index < 0) { LineNow.Sing(TimeSpan.Zero, TimeSpan.Zero, 0); return; }
-        var sung = App.Settings.Current.LyricsGlow ? lyrics.SungFor(index) : TimeSpan.Zero;
-        LineNow.Sing(position - lyrics.Lines[index].Time, sung, media.IsPlaying ? media.Rate : 0);
-
-        string Line(int at) => at >= 0 && lyrics.Lines[at].Text.Length > 0 ? lyrics.Lines[at].Text : "♪";
+        Lines.Show(lyrics, lyrics.IndexAt(position), position, media.IsPlaying ? media.Rate : 0, App.Settings.Current.LyricsGlow);
     }
 
     /// <summary>Teks redup disesuaikan supaya tetap terbaca di atas warna sampul.</summary>
     private void Tint(AppSettings settings)
     {
-        var tone = settings.LyricsGlow && App.Media is { Current: not null, CoverTone: { } cover } ? Theme.Tone.Tinted(cover) : null;
+        var tone = settings.LyricsGlow && App.Media is { Current: not null, CoverTone: { } cover } ? Ui.Theme.Tone.Tinted(cover) : null;
         if (tone == _tone) return;
         _tone = tone;
         foreach (var (key, color) in new[] { ("FgDim", tone?.TextDim), ("FgFaint", tone?.TextFaint), ("AccentText", tone?.AccentText) })

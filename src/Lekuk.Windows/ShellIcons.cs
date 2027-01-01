@@ -1,9 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Lekuk.Windows;
-
-/// <summary>Piksel BGRA premultiplied, baris atas lebih dulu.</summary>
-public sealed record IconPixels(int Width, int Height, byte[] Data);
+namespace Lekuk.Platform;
 
 public static class ShellIcons
 {

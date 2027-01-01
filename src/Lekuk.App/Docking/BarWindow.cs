@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Docking;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
@@ -35,8 +35,8 @@ public sealed class BarWindow : Window
         (_app, _host, _monitor) = (app, host, monitor);
         (Title, WindowStyle, AllowsTransparency, Background, ResizeMode) = (T("Bar atas"), WindowStyle.None, true, Brushes.Transparent, ResizeMode.NoResize);
         (ShowInTaskbar, ShowActivated, UseLayoutRounding, WindowStartupLocation, Topmost) = (false, false, true, WindowStartupLocation.Manual, true);
-        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/HanzDeck;component/Ui/Implicit.xaml", UriKind.Relative) });
-        SetResourceReference(FontFamilyProperty, "TextFont");
+        Resources.MergedDictionaries.Add(Native.Dictionary("Ui/Implicit.xaml"));
+        this.SetResourceReference(FontFamilyProperty, "TextFont");
         _left = new(app, host, this, false) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(6, 0, 0, 0) };
         _right = new(app, host, this, false) { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 0) };
         _left.LogoClicked = _right.LogoClicked = area => app.ToggleStart(new(_monitor.Device, (area.X + area.Width / 2) / Math.Max(1, ActualWidth), true));
@@ -48,6 +48,7 @@ public sealed class BarWindow : Window
     }
 
     public string Device => _monitor.Device;
+    internal nint ActiveApp => _host.Running.Active;
     internal (int X, int Y)? Fixed { get; init; }
     /// <summary>Panel Pusat Kontrol, dipakai bersama oleh bar di semua layar.</summary>
     internal BarHost? Owns { get; init; }
@@ -60,7 +61,7 @@ public sealed class BarWindow : Window
         OverlayWindow.MakeOverlay(_hwnd);
         HwndSource.FromHwnd(_hwnd)!.AddHook(OnMessage);
         Guard.Keep(this);
-        if (Owns is { } bars) _left.Shade = _right.Shade = new(() => bars.Shade, () => bars.Finder, () => _monitor, () => Settings.BarHeight, bars.CloseShade);
+        if (Owns is { } bars) _left.Shade = _right.Shade = new(() => bars.Shade, () => _monitor, () => Settings.BarHeight, bars.CloseShade);
         _bar = new(_hwnd);
         Apply();
         Show();
@@ -83,11 +84,11 @@ public sealed class BarWindow : Window
     private async Task DressAsync()
     {
         var s = Settings;
-        var color = (Color)ColorConverter.ConvertFromString(s.BarColor switch { "" => Theme.IsLight ? "#FAFAFC" : "#121215", "aksen" => s.Accent, _ => s.BarColor });
+        var color = (Color)ColorConverter.ConvertFromString(s.BarColor switch { "" => Ui.Theme.IsLight ? "#FAFAFC" : "#121215", "aksen" => s.Accent, _ => s.BarColor });
         var glass = await _host.Glass.GetAsync(_monitor, s.BarMaterial == DockMaterial.Glass ? 70 : 0);
         var behind = glass is BitmapSource image ? await Painter.Run(() => TopColor(image)) : ((byte)0, (byte)0, (byte)0);
         bool dark = BarRules.NeedsDarkText((color.R, color.G, color.B), s.BarOpacity, behind);
-        Theme.Fill(Resources, s, dark ? PartTheme.Light : PartTheme.Dark);
+        Ui.Theme.Fill(Resources, s, dark ? PartTheme.Light : PartTheme.Dark);
         _plate.Dress(s.BarMaterial == DockMaterial.Glass ? glass : null, color, dark, s.BarOpacity, 0, false);
         _plate.Move(new Rect(0, 0, Wide, s.BarHeight), new Rect(0, 0, Wide, _monitor.Height / _dpi));
         _left.Build(s.BarLeft, s.BarHeight);
@@ -122,7 +123,7 @@ public sealed class BarWindow : Window
         if (_hwnd == 0 || Fixed is not null) return;
         bool full = _app.IsFullscreenOn(_monitor);
         if (full != _full) { _full = full; if (full) Hide(); else { Show(); Locate(); Refresh(); } }
-        nint active = _host.Running.Active;
+        nint active = ActiveApp;
         _maximized = !Settings.BarAutoHide && Settings.BarHideMaximized && active != 0 && AppWindows.IsMaximized(active) &&
             _host.Running.Of(active)?.Windows.Any(w => w.Handle == active && w.Monitor == Device) == true;
         CheckEdge(DisplayInfo.Cursor());
@@ -135,7 +136,7 @@ public sealed class BarWindow : Window
         bool hold = _left.Current?.IsOpen == true || _right.Current?.IsOpen == true ||
             Owns?.HasPanelOn(Device) == true || _app.StartOnTop() == Device || (_shared && _app.KeepTopBar()) || (_hover.Revealed && TrayPanel.IsOpen);
         bool hide = (Settings.BarAutoHide || _maximized) && !_hover.Update(Environment.TickCount64,
-            sameScreen ? (cursor.Y - _monitor.Top) / _dpi : -1, Settings.BarHeight, hold);
+            sameScreen ? Math.Max(0, cursor.Y - DisplayInfo.TopOf(_monitor)) / _dpi : -1, Settings.BarHeight, hold);
         if (_shared) _app.HideIdleNotch(hide && Settings.BarAutoHide);
         double y = hide ? -Settings.BarHeight - 1 : 0;
         if (hide == _hide && y == _destination) return;
@@ -148,7 +149,7 @@ public sealed class BarWindow : Window
     {
         if (_hwnd == 0) return;
         if (Fixed is { } at) { OverlayWindow.Move(_hwnd, at.X, at.Y); return; }
-        int top = _monitor.Top;
+        int top = DisplayInfo.TopOf(_monitor);
         // Bila boleh menghilang, jendela maksimal harus bisa memakai tempatnya.
         if (Settings.BarAutoHide || Settings.BarHideMaximized) _bar!.Release();
         else top = _bar!.Reserve(true, _monitor, (int)Math.Round(Settings.BarHeight * _dpi), again).Top;

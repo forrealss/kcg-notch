@@ -17,6 +17,9 @@ if (-not $Catatan) { $Catatan = (Read-Host 'Apa yang baru? (satu kalimat)').Trim
 if (-not $Catatan) { $Catatan = "HanzDeck $Versi" }
 if (gh release list -R $repo --json tagName --jq '.[].tagName' | Where-Object { $_ -eq "v$Versi" }) { throw "Versi $Versi sudah pernah dirilis. Pakai nomor yang lebih baru." }
 
+# Versi Linux boleh tertinggal, tetapi perbedaannya harus sudah diperiksa dan dicatat.
+if ((Get-Content 'LINUX.md' -Raw) -notmatch "(?m)^Terakhir diperiksa untuk versi $([regex]::Escape($Versi))\r?$") { throw "LINUX.md belum diperiksa untuk versi $Versi. Catat dulu perubahan yang belum ada di Linux (skill sinkron-linux), lalu commit." }
+
 Write-Host 'Menjalankan tes...'
 & $Dotnet test 'tests\Lekuk.Tests' --nologo -v q
 if ($LASTEXITCODE) { throw 'Ada tes yang gagal, jadi tidak dirilis.' }

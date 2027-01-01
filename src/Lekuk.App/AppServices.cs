@@ -2,11 +2,12 @@ using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Daily;
-using Lekuk.Windows;
+using Lekuk.Platform;
 using Microsoft.Win32;
 
 namespace Lekuk.App;
@@ -31,7 +32,10 @@ public sealed class AppServices : IDisposable
         Timers = new(Settings, Alerts, folder);
         Shelf = new(Settings, folder);
         Apps = new();
-        Data = new(Path.Combine(folder, "data.db"));
+        string data = Path.Combine(folder, "data.db");
+        Data = new(data, () => Backups.Rescue(data, Settings.Current.BackupFolder, Backups.DefaultFolder(folder)));
+        Data.Failed += OnDataFailed;
+        Backup = new(this);
         Tasks = new(Settings, Alerts, Data);
         Notes = new(Data);
         Battery = new(Data);
@@ -46,8 +50,10 @@ public sealed class AppServices : IDisposable
         Hud = new(Settings, System, Alerts, Media);
         Input = new(Settings) { IsFullscreen = DisplayInfo.IsForegroundFullscreen };
         Notices = new(Settings, Alerts);
-        Capture = new(Settings, Alerts, Shelf);
+        Capture = new(Settings, Alerts, Shelf) { Translate = text => Translate(text) };
         Chat = new(Settings, Secrets, Alerts, folder == DefaultFolder ? null : Environment.GetEnvironmentVariable("LEKUK_AI")) { OpenPage = () => OpenPage(NotchPage.Chat) };
+        Rates = new(Settings, Http, folder);
+        Passwords = new(Settings);
         Search = new(this);
         Wallpaper = new(Settings, folder);
         Prompter = new(Shelf, folder);
@@ -70,6 +76,7 @@ public sealed class AppServices : IDisposable
     public ShelfService Shelf { get; }
     public AppsService Apps { get; }
     public Store Data { get; }
+    public BackupService Backup { get; }
     public TaskService Tasks { get; }
     public WaterService Water { get; }
     public NoteService Notes { get; }
@@ -92,6 +99,10 @@ public sealed class AppServices : IDisposable
     public PrompterService Prompter { get; }
     public PreviewService Preview { get; }
     public UpdateService Updates { get; }
+    public RateService Rates { get; }
+    public PasswordWatch Passwords { get; }
+    /// <summary>Wallpaper buram untuk notch, Dock, dan bar atas.</summary>
+    public Docking.Glass Glass { get; } = new();
     public SystemStats Stats { get; } = new();
 
     /// <summary>Menempel clipboard ke aplikasi yang dipakai pengguna sebelum menyentuh notch.</summary>
@@ -114,11 +125,15 @@ public sealed class AppServices : IDisposable
     public Action<string?> Restart { get; set; } = _ => { };
     /// <summary>Membuka atau menutup Menu Mulai milik Lekuk; null berarti di layar tempat mouse berada.</summary>
     public Action<Docking.StartAnchor?> ToggleStart { get; set; } = _ => { };
+    /// <summary>Membuka atau menutup Spotlight, kolom cari di tengah layar.</summary>
+    public Action ToggleSpotlight { get; set; } = () => { };
     public Func<nint> NotchHandle { get; set; } = () => 0;
     public Action<NotchPage> OpenPage { get; set; } = _ => { };
+    /// <summary>Membuka halaman terjemahan dengan teks ini.</summary>
+    public Action<string> Translate { get; set; } = _ => { };
 
     /// <summary>Memindahkan ketikan ke kolom di halaman notch.</summary>
-    public Action<global::System.Windows.Controls.Control> FocusField { get; set; } = _ => { };
+    public Action<Control> FocusField { get; set; } = _ => { };
 
     /// <summary>Tepat setiap pergantian detik.</summary>
     public event Action? Tick;
@@ -153,6 +168,32 @@ public sealed class AppServices : IDisposable
         Shelf.Start();
         System.Start();
         Input.Start();
+        Passwords.Follow();
+        TellAboutData();
+    }
+
+    private void TellAboutData()
+    {
+        if (Data.IsTemporary) Alerts.Show(new(T("Data HanzDeck tidak bisa dibuka"), T("Mungkin sedang dipakai program lain atau disknya penuh. Catatan dan tugas baru hilang saat HanzDeck ditutup. Coba mulai ulang."), "\uE783")
+            { Warn = true, Persistent = true, Actions = [new(T("Mulai ulang HanzDeck"), () => Restart(null))] });
+        else if (Data.IsRescued) Alerts.Show(new(T("Data dipulihkan dari cadangan"), T("Data yang rusak disimpan sebagai data.db.rusak. Perubahan setelah cadangan terakhir mungkin tidak ada."), "\uE777") { Persistent = true });
+        else if (Data.IsReset) Alerts.Show(new(T("Data HanzDeck rusak"), T("Belum ada cadangan, jadi dimulai dari kosong. Data yang rusak disimpan sebagai data.db.rusak."), "\uE783") { Warn = true, Persistent = true });
+    }
+
+    private DateTime _toldFailure;
+
+    private void OnDataFailed()
+    {
+        if (DateTime.Now - _toldFailure < TimeSpan.FromMinutes(30) && DateTime.Now >= _toldFailure) return;
+        _toldFailure = DateTime.Now;
+        _timer.Dispatcher.BeginInvoke(() => Alerts.Show(new(T("Perubahan tidak tersimpan"), T("Disknya mungkin penuh, atau datanya sedang dipakai program lain."), "\uE783") { Warn = true, Persistent = true }));
+    }
+
+    /// <summary>Data yang sesaat tidak bisa ditulis tidak boleh menghentikan yang lain; pengguna sudah diberi tahu lewat <see cref="Store.Failed"/>.</summary>
+    private static void Guarded(Action step)
+    {
+        try { step(); }
+        catch (Microsoft.Data.Sqlite.SqliteException) { }
     }
 
     public void OpenSettings(string? section = null) => SettingsRequested?.Invoke(section);
@@ -182,16 +223,17 @@ public sealed class AppServices : IDisposable
         }
         Timers.Tick();
         var now = DateTime.Now;
-        Tasks.Tick(now);
-        Water.Tick(now);
+        Guarded(() => Tasks.Tick(now));
+        Guarded(() => Water.Tick(now));
         Reminders.Tick(now);
         Calendar.Tick(now);
         Hud.Tick(Stats.Power);
         Notices.Tick(now);
         Follower.Tick(now);
         Prayer.Tick(DateTimeOffset.Now);
-        Battery.Tick(now, Stats.Power.Percent, Stats.Power.PluggedIn);
+        Guarded(() => Battery.Tick(now, Stats.Power.Percent, Stats.Power.PluggedIn));
         Wallpaper.Tick(now);
+        Backup.Tick(now);
         Tick?.Invoke();
     }
 
@@ -220,6 +262,8 @@ public sealed class AppServices : IDisposable
         Media.Dispose();
         Shelf.Dispose();
         Input.Dispose();
+        Passwords.Dispose();
+        Glass.Dispose();
         Chat.Dispose();
         Foreground.Dispose();
         Prompter.Dispose();

@@ -131,7 +131,7 @@ public class DockTests
         Assert.False(Match.Is(new(DockKind.Trash), chrome));
     }
 
-    [Fact]
+    [WindowsFact]
     public void Aplikasi_yang_memperbarui_diri_tetap_satu_ikon()
     {
         const string telegram = @"C:\Users\U\AppData\Roaming\Telegram Desktop\Telegram.exe", discord = @"C:\Users\U\AppData\Local\Discord\";

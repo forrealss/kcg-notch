@@ -75,7 +75,7 @@ public partial class SettingsWindow
             if (AppPicker.Pick(_app, this) is not { } item) return;
             AddItem(new(DockKind.App, item.Name, item.Target));
         });
-        var special = new ComboBox { Width = 222 };
+        var special = Combo();
         DockKind[] kinds = [.. Enum.GetValues<DockKind>().Where(k => k != DockKind.App && (!DockItem.IsSingle(k) || s.DockItems.All(i => i.Kind != k)))];
         special.Items.Add(T("Pilih"));
         foreach (var kind in kinds) special.Items.Add(T(DockText.Name(kind)));
@@ -153,9 +153,9 @@ public partial class SettingsWindow
     {
         ItemList(get, i => T(BarText.Name(i)), set);
         var s = _settings.Current;
-        BarItem[] free = [.. Enum.GetValues<BarItem>().Except(s.BarLeft).Except(s.BarRight)];
+        BarItem[] free = [.. Enum.GetValues<BarItem>().Except(s.BarLeft).Except(s.BarRight).Where(i => !Ui.Native.Skips(BarText.Name(i)))];
         if (free.Length == 0) return;
-        var box = new ComboBox { Width = 222 };
+        var box = Combo();
         box.Items.Add(T("Pilih"));
         foreach (var item in free) box.Items.Add(T(BarText.Name(item)));
         box.SelectedIndex = 0;
@@ -171,8 +171,6 @@ public partial class SettingsWindow
         var s = _settings.Current;
         Header("Menu Mulai");
         Action("Aplikasi tersemat, semua aplikasi, dan pencarian", "Buka", () => _app.ToggleStart(null));
-        Toggle("Tombol Windows membuka menu ini", s.StartWindowsKey, (x, v) => x.StartWindowsKey = v);
-        Note("Pintasan lain seperti Win+E dan Win+D tetap bekerja. Di aplikasi layar penuh, tombol Windows dibiarkan membuka menu bawaan.");
         Choice("Gaya", [("Klasik", StartStyle.Classic), ("Laci selebar layar", StartStyle.Drawer)], s.StartStyle, (x, v) => x.StartStyle = v);
         Choice("Letak", [("Di dekat tombolnya", StartPlace.Auto), ("Kiri", StartPlace.Left), ("Tengah", StartPlace.Center), ("Kanan", StartPlace.Right)], s.StartPlace, (x, v) => x.StartPlace = v);
         Choice("Ukuran", [("Kecil", StartSize.Small), ("Sedang", StartSize.Medium), ("Besar", StartSize.Large)], s.StartSize, (x, v) => x.StartSize = v);

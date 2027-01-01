@@ -21,11 +21,11 @@ public partial class HudView : UserControl
     {
         bool bar = m.Level is not null;
         Icon.Text = m.Icon;
-        Icon.Foreground = m.Warn ? Theme.Orange : Make.Resource("Fg");
+        Icon.Foreground = m.Warn ? Ui.Theme.Orange : Make.Resource("Fg");
         Message.Text = m.Text;
         Message.Show(!bar);
         Bar.Show(bar);
-        Bar.Set(m.Level ?? 0, Theme.Accent, fps);
+        Bar.Set(m.Level ?? 0, Ui.Theme.Accent, fps);
         Value.Text = m.Value;
         Value.MinWidth = bar ? 38 : 0;
         AutomationProperties.SetName(this, bar ? m.Value : $"{m.Text} {m.Value}".Trim());

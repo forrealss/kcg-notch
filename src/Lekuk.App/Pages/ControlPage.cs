@@ -5,15 +5,21 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Lekuk.App.Ui;
+using Lekuk.Core;
 using Lekuk.Core.Control;
-using Lekuk.Windows;
+using Lekuk.Platform;
 
 namespace Lekuk.App.Pages;
 
 /// <summary>Pusat Kontrol: sakelar perangkat, penggeser, musik, dan menu daya.</summary>
 public sealed class ControlPage : PageView
 {
-    private const double Gap = 8;
+    private const int NotchColumns = 6;
+    /// <summary>Di notch, lebar ubinnya selalu sama; pilihan ukuran hanya mengubah tingginya. Kelipatan empat supaya tepat di piksel pada skala 125, 150, dan 175 persen.</summary>
+    private const double NotchUnit = 100;
+    private const double Gap = 8, NotchSide = (NotchRules.PanelWidth - NotchColumns * NotchUnit - (NotchColumns - 1) * Gap) / 2;
+    /// <summary>Sisa ruang di kanan, supaya pembulatan piksel tidak menurunkan ubin terakhir ke baris berikutnya.</summary>
+    private const double Spare = 6;
     private const ushort Win = 0x5B, K = 0x4B;
 
     private readonly int _columns;
@@ -36,11 +42,12 @@ public sealed class ControlPage : PageView
     /// <param name="columns">6 di notch, 4 untuk panel ramping di pojok layar.</param>
     /// <param name="leave">Menutup tempat halaman ini berada; bawaannya notch.</param>
     /// <param name="focus">Memberi fokus ke kolom ketik di dalam daftarnya.</param>
-    public ControlPage(AppServices app, int columns = 6, Action? leave = null, Action<Control>? focus = null) : base(app)
+    public ControlPage(AppServices app, int columns = NotchColumns, Action? leave = null, Action<Control>? focus = null) : base(app)
     {
-        (_columns, _side, _leave, _focus) = (columns, columns == 6 ? 24 : 16, leave ?? (() => App.CloseNotch()), focus ?? (box => App.FocusField(box)));
+        (_columns, _side, _leave, _focus) = (columns, columns == NotchColumns ? NotchSide : 16, leave ?? (() => App.CloseNotch()), focus ?? (box => App.FocusField(box)));
         var root = _root = new Grid { Margin = new Thickness(_side, 4, _side - Gap, 0) };
         _tiles.VerticalAlignment = _empty.VerticalAlignment = VerticalAlignment.Top;
+        _tiles.Margin = new Thickness(0, 0, -Spare, 0);
         _empty.TextWrapping = TextWrapping.Wrap;
         root.Children.Add(_tiles);
         root.Children.Add(_power);
@@ -56,8 +63,10 @@ public sealed class ControlPage : PageView
         ShowPower(false);
     }
 
-    private (double W, double H) Unit => _size switch { ControlSize.Small => (88, 54), ControlSize.Large => (112, 76), _ => (100, 64) };
-    public override Size PageSize => new(_columns * Unit.W + (_columns - 1) * Gap + 2 * _side, _list is { } list ? 50 + 4 + list.Tall + 10 : _power.IsVisible || _power.Visibility == Visibility.Visible ? 190 : _height);
+    private bool InNotch => _columns == NotchColumns;
+    private (double W, double H) Unit => _size switch { ControlSize.Small => (InNotch ? NotchUnit : 88, 54), ControlSize.Large => (InNotch ? NotchUnit : 112, 76), _ => (InNotch ? NotchUnit : 100, 64) };
+    protected override double PageWidth => _columns * Unit.W + (_columns - 1) * Gap + 2 * _side;
+    public override double PageHeight => _list is { } list ? 50 + 4 + list.Tall + 10 : _power.Visibility == Visibility.Visible ? 190 : _height;
 
     public override void Refresh()
     {
@@ -110,9 +119,8 @@ public sealed class ControlPage : PageView
     private void Shade()
     {
         int share = App.Settings.Current.ControlOpacity;
-        if (share == 100 || Application.Current.Resources["Soft"] is not SolidColorBrush soft) { Resources.Remove("Soft"); return; }
-        var color = soft.Color;
-        color.A = (byte)(color.A * share / 100);
+        if (share == 100 || Application.Current.TryFindResource("Soft") is not SolidColorBrush soft) { Resources.Remove("Soft"); return; }
+        var color = Color.FromArgb((byte)(soft.Color.A * share / 100), soft.Color.R, soft.Color.G, soft.Color.B);
         if (Resources["Soft"] is SolidColorBrush now && now.Color == color) return;
         var brush = new SolidColorBrush(color);
         brush.Freeze();
@@ -128,7 +136,7 @@ public sealed class ControlPage : PageView
         _tiles.Children.Clear();
         foreach (var module in _modules) _tiles.Children.Add(Tile(module));
         _empty.Show(_modules.Length == 0 && _list is null);
-        _tiles.Measure(new Size(_columns * (Unit.W + Gap), double.PositiveInfinity));
+        Native.Measure(_tiles, new Size(_columns * (Unit.W + Gap), double.PositiveInfinity));
         _height = 50 + 4 + Math.Max(_tiles.DesiredSize.Height, 60) + 10;
         Update();
         RequestResize();
@@ -190,8 +198,8 @@ public sealed class ControlPage : PageView
     private StackPanel Face(string icon, string label)
     {
         var glyph = Make.Glyph(icon, _size == ControlSize.Large ? 21 : 18);
-        var text = Make.Text(label, null, _size == ControlSize.Large ? 13 : 12);
-        (text.HorizontalAlignment, text.TextTrimming, text.Margin) = (HorizontalAlignment.Center, TextTrimming.CharacterEllipsis, new Thickness(4, _size == ControlSize.Small ? 5 : 7, 4, 0));
+        var text = Make.Caption(label, _size == ControlSize.Large ? 13 : 12, Unit.W - 8);
+        text.Margin = new Thickness(0, _size == ControlSize.Small ? 5 : 7, 0, 0);
         var face = new StackPanel();
         face.Children.Add(glyph);
         face.Children.Add(text);
@@ -202,7 +210,7 @@ public sealed class ControlPage : PageView
     private ToggleButton Switch(FrameworkElement face, string label, Func<bool?> state, Func<bool, Task<bool>> set, string? tip)
     {
         var button = new ToggleButton { Content = face, Padding = new Thickness(0) };
-        button.SetResourceReference(StyleProperty, "SoftButton");
+        button.SetResourceReference(FrameworkElement.StyleProperty, "SoftButton");
         ToolTipService.SetShowOnDisabled(button, true);
         AutomationProperties.SetName(button, label);
         bool busy = false;
@@ -273,7 +281,7 @@ public sealed class ControlPage : PageView
         (number.Width, number.TextAlignment, number.Margin) = (40, TextAlignment.Right, new Thickness(8, 0, 14, 0));
         number.Typography.NumeralAlignment = FontNumeralAlignment.Tabular;
         var slider = new Slider { Maximum = 100, SmallChange = 2, LargeChange = 10, VerticalAlignment = VerticalAlignment.Center };
-        slider.SetResourceReference(StyleProperty, "NotchSlider");
+        slider.SetResourceReference(FrameworkElement.StyleProperty, "NotchSlider");
         AutomationProperties.SetName(slider, label);
         slider.ValueChanged += (_, e) => { if (!_updating) { set(Math.Round(e.NewValue)); number.Text = $"{Math.Round(e.NewValue)}%"; } };
         slider.PreviewMouseWheel += (_, e) => { slider.Value += Math.Sign(e.Delta) * 2; e.Handled = true; };
@@ -308,7 +316,7 @@ public sealed class ControlPage : PageView
         }
         panel.Children.Add(number);
         panel.Children.Add(slider);
-        return Sized(Card(panel), _columns == 6 ? 3 : _columns);
+        return Sized(Card(panel), InNotch ? 3 : _columns);
     }
 
     private Border Music()
@@ -390,7 +398,7 @@ public sealed class ControlPage : PageView
                 {
                     BuildPowerFace(face, T("Klik lagi"));
                     armed = Environment.TickCount64;
-                    button.Background = Theme.DeepRed;
+                    button.Background = Ui.Theme.DeepRed;
                     button.Foreground = Brushes.White;
                     AutomationProperties.SetName(button, T("Klik lagi untuk {0}", Inline(label)));
                     _armed.Stop();

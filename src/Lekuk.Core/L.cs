@@ -56,6 +56,9 @@ public static class L
     /// <summary>Mencatat setiap teks yang diminta, untuk mencari yang belum diterjemahkan.</summary>
     public static Action<string>? Asked { get; set; }
 
+    /// <summary>Menyesuaikan teks untuk sistem selain Windows, dari teks Indonesianya dan terjemahannya. Kosong di Windows.</summary>
+    public static Func<string, string, string>? Adapt { get; set; }
+
     /// <summary>Bahasa untuk pilihan ini; bahasa Windows yang belum didukung menjadi Inggris.</summary>
     public static LanguageInfo Resolve(AppLanguage language, CultureInfo windows) =>
         All.FirstOrDefault(l => l.Id == language) ?? Available.FirstOrDefault(l => l.Code == windows.TwoLetterISOLanguageName) ?? All.First(l => l.Code == "en");
@@ -90,6 +93,9 @@ public static class L
         return copy;
     }
 
+    /// <summary>"85%", atau "%85" dalam bahasa Turki.</summary>
+    public static string Percent(double value) => Math.Round(value).ToString(Culture) is var n && Current.Code == "tr" ? "%" + n : n + "%";
+
     /// <param name="region">Format wilayah Windows, untuk pilihan otomatis.</param>
     public static void UseClock(ClockStyle style, CultureInfo region) =>
         Is24Hour = style == ClockStyle.Auto ? region.DateTimeFormat.ShortTimePattern.Contains('H') : style == ClockStyle.Hours24;
@@ -97,7 +103,8 @@ public static class L
     public static string T(string text)
     {
         Asked?.Invoke(text);
-        return _map.TryGetValue(text, out var found) ? found : text;
+        string shown = _map.TryGetValue(text, out var found) ? found : text;
+        return Adapt?.Invoke(text, shown) ?? shown;
     }
 
     public static string T(string format, params object?[] values)

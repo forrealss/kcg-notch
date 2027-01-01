@@ -46,10 +46,10 @@ public partial class ChatPage : PageView
 
     private bool HasTalk => App.Chat.Talk.Entries.Count > 0;
 
-    public override Size PageSize => _choosing ? new(600, 424)
-        : HasTalk ? new(640, 430)
-        : !App.Chat.IsReady ? new(560, 218)
-        : new(600, 50 + 2 + 40 + (ClipPart.IsVisible ? 126 : 28) + 10 + Math.Max(45, Box.ActualHeight) + 14);
+    public override double PageHeight => _choosing ? (Filter.Visibility == Visibility.Visible ? 424 : Math.Clamp(50 + 2 + 40 + Tall(Providers) + Math.Max(Tall(ModelList), Tall(ModelNote)) + 14, 208, 424))
+        : HasTalk ? 430
+        : !App.Chat.IsReady ? 218
+        : 50 + 2 + 40 + (ClipPart.IsVisible ? 126 : 28) + 10 + Math.Max(45, Box.ActualHeight) + 14;
 
     protected override void OnShown() { App.Chat.IsWatched = true; _stale = true; }
 
@@ -92,7 +92,7 @@ public partial class ChatPage : PageView
         Box.ScrollToEnd();
     }
 
-    private string? LastCopied() => App.Settings.Current.ClipboardEnabled ? App.Shelf.History.Items.MaxBy(i => i.At)?.Text : null;
+    private string? LastCopied() => App.Settings.Current.ClipboardEnabled ? App.Shelf.History.Items.Where(i => i.Image is null).MaxBy(i => i.At)?.Text : null;
 
     private void OnKey(object sender, KeyEventArgs e)
     {
@@ -122,7 +122,7 @@ public partial class ChatPage : PageView
         ClipPart.Show(copied is not null);
         ClipText.Text = copied is null ? "" : ClipboardHistory.Preview(copied);
         UpdateSend();
-        if (_choosing) { ShowProviders(); _ = ShowModelsAsync(); }
+        if (_choosing) { ShowProviders(); _ = FitModelsAsync(); }
 
         List.Children.Clear();
         _answer = null;
@@ -187,7 +187,7 @@ public partial class ChatPage : PageView
         var panel = new StackPanel { Margin = new Thickness(0, entry.Answer.Length > 0 ? 10 : 0, 0, 0) };
         var line = new DockPanel();
         var icon = Make.Glyph("\uE7BA", 14);
-        (icon.Foreground, icon.Margin, icon.VerticalAlignment) = (Theme.Orange, new Thickness(0, 3, 9, 0), VerticalAlignment.Top);
+        (icon.Foreground, icon.Margin, icon.VerticalAlignment) = (Ui.Theme.Orange, new Thickness(0, 3, 9, 0), VerticalAlignment.Top);
         line.Children.Add(icon);
         line.Children.Add(new TextBlock { Text = ChatText.Explain(entry.Error, provider.Name, entry.Model), FontSize = 14, LineHeight = 20, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(line);
@@ -255,6 +255,15 @@ public partial class ChatPage : PageView
                 Filter.Text = "";
                 App.Chat.Use(provider.Id);
             }));
+    }
+
+    /// <summary>Notch mengikuti panjang daftar modelnya, juga setelah daftarnya selesai diambil.</summary>
+    private async Task FitModelsAsync()
+    {
+        var showing = ShowModelsAsync();
+        RequestResize();
+        await showing;
+        if (_choosing) RequestResize();
     }
 
     private async Task ShowModelsAsync()

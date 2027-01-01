@@ -1,0 +1,126 @@
+name: Periksa
+
+on:
+  push:
+    branches: [master, hanzdeck, linux]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build Lekuk.slnx -c Release --nologo
+      - run: dotnet test tests/Lekuk.Tests -c Release --no-build --nologo
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet test tests/Lekuk.Tests -c Release --nologo
+      # Langkah lain tetap jalan bila tesnya gagal, supaya semua masalah terlihat sekaligus.
+      - name: Tes Linux, dengan penyimpan sandi sungguhan
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-tools dbus dbus-x11
+          dbus-run-session -- sh -c 'printf uji | gnome-keyring-daemon --unlock --components=secrets > /dev/null && LEKUK_RAHASIA=1 dotnet test tests/Lekuk.Linux.Tests -c Release --nologo'
+      - name: Buat paket
+        if: ${{ !cancelled() }}
+        run: |
+          case "$GITHUB_REF_NAME" in linux-v*-beta.*) export BETA="${GITHUB_REF_NAME##*.}" ;; esac
+          sh installer/linux/buat.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: hanzdeck-linux-x64
+          path: artifacts/linux/*.tar.gz*
+          if-no-files-found: error
+
+  # Paket yang sudah jadi dijalankan di layar X11 tiruan.
+  layar:
+    needs: linux
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { uji: uji.sh, isi: paket/hanzdeck }
+          - { uji: uji-musik.sh, isi: paket }
+          - { uji: uji-lengkap.sh, isi: paket/hanzdeck }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: hanzdeck-linux-x64
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth openbox picom imagemagick hsetroot mpv mpv-mpris playerctl dunst libnotify-bin xterm dbus dbus-x11 x11-utils xdotool libx11-6 libxfixes3 libxcursor1 libxi6 libxrandr2 libice6 libsm6 libfontconfig1 fonts-dejavu-core
+          mkdir paket && tar -xzf ./*.tar.gz -C paket --strip-components=1
+      - run: dbus-run-session -- xvfb-run -s "-screen 0 1920x1080x24" sh installer/linux/${{ matrix.uji }} "$PWD/${{ matrix.isi }}" "$PWD/gambar"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: layar-${{ matrix.uji }}
+          path: gambar
+
+  # Semua tampilan digambar tanpa layar, dan aplikasinya memeriksa dirinya sendiri.
+  tampilan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet build tests/Lekuk.Linux.Gambar -c Release --nologo
+      - name: Gambar semua tampilan
+        run: |
+          # Dock butuh beberapa aplikasi terpasang.
+          mkdir -p aplikasi/applications
+          for nama in Firefox Spotify Steam Editor Calculator Files Terminal Gimp Mail Maps; do
+            printf '[Desktop Entry]\nType=Application\nName=%s\nExec=contoh-%s\nIcon=hanzdeck\n' "$nama" "$nama" > "aplikasi/applications/$nama.desktop"
+          done
+          export XDG_DATA_HOME="$PWD/aplikasi" XDG_DATA_DIRS="$PWD/tidak-ada" # tanpa aplikasi bawaan runner
+          hasil=0
+          for bagian in periksa dock-periksa hal-0,hal-1 atur dock-panel,dock-kaca,dock-menu,dock-mulai widget,pesan,kenalan; do
+            folder=gambar/$(echo "$bagian" | tr , +); mkdir -p "$folder"
+            LEKUK_FOTO=$bagian LEKUK_DATA=$(mktemp -d) timeout 300 dotnet tests/Lekuk.Linux.Gambar/bin/Release/net10.0/Lekuk.Linux.Gambar.dll "$folder" > "$folder/keluaran.txt" 2>&1 &
+            echo $! >> tunggu.txt
+          done
+          while read -r satu; do wait "$satu" || hasil=1; done < tunggu.txt
+          tail -n 20 gambar/*/keluaran.txt gambar/*/galat.txt 2>/dev/null || true
+          cat gambar/periksa/periksa.txt gambar/dock-periksa/dock-periksa.txt
+          if grep -v '^OK' gambar/periksa/periksa.txt gambar/dock-periksa/dock-periksa.txt; then hasil=1; fi
+          exit $hasil
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: tampilan
+          path: gambar

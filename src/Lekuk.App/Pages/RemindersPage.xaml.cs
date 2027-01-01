@@ -15,6 +15,7 @@ public partial class RemindersPage : PageView
     public RemindersPage(AppServices app) : base(app)
     {
         InitializeComponent();
+        QuickText.Warm();
         Entry.Changed += ShowPreview;
         Entry.Submitted += () =>
         {
@@ -25,7 +26,7 @@ public partial class RemindersPage : PageView
         App.Reminders.Changed += () => { _stale = true; if (IsShown) Build(); };
     }
 
-    public override Size PageSize => new(560, Ringing.Visibility == Visibility.Visible ? 226 : 320);
+    public override double PageHeight => Ringing.Visibility == Visibility.Visible ? 226 : List.Children.Count == 0 ? 236 : Math.Clamp(50 + 6 + 42 + 26 + Tall(List) + 14, 200, 340);
     public override void Refresh() { if (_stale) Build(); }
 
     public override void Announce(Alert? alert, Action done)
@@ -49,10 +50,12 @@ public partial class RemindersPage : PageView
     private void ShowPreview()
     {
         var reminder = QuickText.Reminder(Entry.Text);
-        Preview.Text = Entry.Text.Trim().Length == 0 ? "" : reminder is null ? T("Tambahkan jaraknya, misalnya: setiap 2 jam")
-            : ReminderBook.Interval(new(0, "", reminder.EveryMinutes, reminder.At, DateTime.Now));
+        Preview.Text = Entry.Text.Trim().Length == 0 ? "" : reminder is null ? T("Tambahkan jaraknya, misalnya: setiap 2 jam") : Describe(Reminder.From(reminder, 0, DateTime.Now));
         Preview.Tint(reminder is null ? "FgDim" : "Fg");
     }
+
+    internal static string Describe(Reminder item) => T("{0}, berikutnya {1}", ReminderBook.Interval(item),
+        item.Next() is var next && next.Date == DateTime.Today ? TaskText.Clock(next) : $"{TaskText.DayInline(next, DateTime.Now)} {TaskText.Clock(next)}");
 
     private void Build()
     {
@@ -60,19 +63,18 @@ public partial class RemindersPage : PageView
         List.Children.Clear();
         foreach (var item in App.Reminders.Book.Items) List.Children.Add(Row(item));
         Empty.Show(List.Children.Count == 0);
+        RequestResize();
     }
 
     private FrameworkElement Row(Reminder item)
     {
         var toggle = new CheckBox { IsChecked = item.Enabled, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
-        toggle.SetResourceReference(StyleProperty, "Switch");
+        toggle.SetResourceReference(FrameworkElement.StyleProperty, "Switch");
         AutomationProperties.SetName(toggle, item.Text);
         toggle.WhenToggled(on => App.Reminders.Change((b, now) => b.Change(item.Id, r => r with { Enabled = on, Last = now })));
-        var next = item.Next();
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 6, 0, 6) };
         text.Children.Add(new TextBlock { Text = item.Text, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis }.Own());
-        text.Children.Add(Make.Text(item.Enabled ? T("{0}, berikutnya {1}", ReminderBook.Interval(item), next.Date == DateTime.Today ? TaskText.Clock(next) : $"{TaskText.DayInline(next, DateTime.Now)} {TaskText.Clock(next)}")
-            : T("{0}, mati", ReminderBook.Interval(item)), "Dim", 12.5));
+        text.Children.Add(Make.Text(item.Enabled ? Describe(item) : T("{0}, mati", ReminderBook.Interval(item)), "Dim", 12.5));
         if (!item.Enabled) text.Opacity = 0.6;
         var main = new DockPanel();
         main.Children.Add(toggle);

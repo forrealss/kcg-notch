@@ -18,7 +18,7 @@
                 <Border x:Name="CoverBox" CornerRadius="14" Background="{DynamicResource Soft}">
                     <Grid>
                         <TextBlock Text="&#xE8D6;" Style="{StaticResource Icon}" FontSize="40" Foreground="{DynamicResource FgFaint}" />
-                        <Border CornerRadius="14" FlowDirection="LeftToRight"><Border.Background><ImageBrush x:Name="Cover" Stretch="UniformToFill" /></Border.Background></Border>
+                        <ui:CoverArt x:Name="Cover" CornerRadius="14" />
                     </Grid>
                 </Border>
                 <ui:CassetteView x:Name="Cassette" Width="136" Height="88" Visibility="Collapsed" />
@@ -45,14 +45,8 @@
                 <ScrollViewer x:Name="Words" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="True" Margin="0,8,0,6" AutomationProperties.Name="{ui:T 'Lirik'}">
                     <TextBlock x:Name="AllWords" FontSize="14" LineHeight="21" TextWrapping="Wrap" Margin="0,0,12,0" ui:Direction.Own="True" />
                 </ScrollViewer>
-                <Grid x:Name="Stage" Grid.Row="1" Margin="0,12,0,6">
-                    <Canvas x:Name="StageCanvas" ClipToBounds="True">
-                        <StackPanel x:Name="Lines" Width="{Binding ActualWidth, ElementName=StageCanvas}">
-                            <ui:SungText x:Name="LineNow" FontSize="21" />
-                            <ui:SungText x:Name="LineNext" FontSize="21" Margin="0,7,0,0" />
-                            <ui:SungText x:Name="LineAfter" FontSize="21" Margin="0,7,0,0" />
-                        </StackPanel>
-                    </Canvas>
+                <Grid x:Name="Stage" Grid.Row="1" Margin="0,8,0,4">
+                    <ui:LyricStack x:Name="Lines" />
                 </Grid>
                 <StackPanel x:Name="Singing" Grid.Row="1" VerticalAlignment="Center" Margin="0,4,0,4">
                     <TextBlock x:Name="LineMessage" Style="{StaticResource Dim}" ui:Direction.Own="True" />
@@ -71,6 +65,7 @@
                             <TextBlock x:Name="Offset" Style="{StaticResource Dim}" FontSize="12" MinWidth="54" TextAlignment="Center" VerticalAlignment="Center" />
                             <Button x:Name="Later" Style="{StaticResource IconButton}" Content="&#xE710;" FontSize="11" Width="26" ToolTip="{ui:T 'Lirik lebih lambat'}" AutomationProperties.Name="{ui:T 'Lirik lebih lambat'}" />
                         </StackPanel>
+                        <ToggleButton x:Name="FloatingLock" Style="{StaticResource IconButton}" Content="&#xE72E;" FontSize="13" Width="30" />
                         <ToggleButton x:Name="Floating" Style="{StaticResource IconButton}" Content="&#xE90A;" ToolTip="{ui:T 'Lirik melayang'}" AutomationProperties.Name="{ui:T 'Lirik melayang'}" />
                     </StackPanel>
                 </Grid>
@@ -91,7 +86,7 @@
 
         <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
             <TextBlock Text="{ui:T 'Belum ada musik yang diputar'}" Style="{StaticResource Title}" HorizontalAlignment="Center" />
-            <TextBlock Text="{ui:T 'Putar lagu di Spotify, browser, atau pemutar lain. Kontrolnya muncul di sini.'}" Style="{StaticResource Dim}" Margin="0,4,0,0" />
+            <TextBlock Text="{ui:T 'Putar lagu di Spotify, browser, atau pemutar lain. Kontrolnya muncul di sini.'}" Style="{StaticResource EmptyNote}" Margin="0,4,0,0" />
             <Button x:Name="OpenPlayer" Style="{StaticResource PrimaryButton}" Margin="0,12,0,0" HorizontalAlignment="Center" Content="{ui:T 'Buka pemutar web'}" />
         </StackPanel>
     </Grid>
