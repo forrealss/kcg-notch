@@ -69,7 +69,7 @@ Status yang dipakai:
 | `HotkeyAction.Capture` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.CaptureFull` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.CaptureArea` | Sebagian | Belum dicoba di desktop asli. |
-| `HotkeyAction.Search` | Sebagian | Bawaannya Ctrl+Alt+F, karena Alt+Spasi sudah dipakai GNOME, KDE, dan lainnya. Belum dicoba di desktop asli. |
+| `HotkeyAction.Search` | Sebagian | Membuka Spotlight. Bawaannya Ctrl+Alt+F, karena Alt+Spasi sudah dipakai GNOME, KDE, dan lainnya. Belum dicoba di desktop asli. |
 | `HotkeyAction.ControlCenter` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.Launcher` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.Shelf` | Sebagian | Belum dicoba di desktop asli. |
@@ -101,6 +101,7 @@ Status yang dipakai:
 | Menyembunyikan taskbar | Tidak berlaku | Tiap desktop punya panel sendiri dan tidak ada cara umum untuk menyembunyikannya. |
 | Bar atas | Sebagian | Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Panel Avalonia sudah memakai `Topmost`. Belum dicoba di desktop asli. |
 | Menu Mulai | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Dock, bar, atau pintasan. Belum dicoba di desktop asli. |
+| Spotlight | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Ctrl+Alt+F, Dock, bar, atau tray. Pengaturan sistem yang bisa dicari hanya yang punya padanan di desktop Linux. Belum dicoba di desktop asli. |
 | Widget desktop | Sebagian | Belum dicoba di desktop asli. |
 | Wallpaper | Sebagian | Satu gambar untuk semua monitor, tanpa riwayat. GNOME, KDE, Xfce, Cinnamon, dan MATE. Belum dicoba di desktop asli. |
 | Layar siaga | Sebagian | Belum dicoba di desktop asli. |

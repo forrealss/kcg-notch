@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Lekuk.App.Ui;
 using Lekuk.Core;
 using Lekuk.Core.Desk;
@@ -81,7 +82,7 @@ internal static class DockSamples
 
     public static async Task RunAsync(AppServices app, Func<string, bool> wanted, Action<Window, string, Brush?> save)
     {
-        if (Environment.GetEnvironmentVariable("LEKUK_FOTO") is { Length: > 0 } only && !only.Contains("dock")) return;
+        if (Environment.GetEnvironmentVariable("LEKUK_FOTO") is { Length: > 0 } only && !only.Contains("dock") && !only.Contains("spotlight")) return;
         var picture = Images.FromPixels(WallpaperPainter.Paint(WallpaperPlan.Recipe(WallpaperKind.Gradient, 2, 11, 0, ""), Width, Height), Width, Height);
         Glass.Sample = picture;
         using var host = new DockHost(app);
@@ -126,6 +127,20 @@ internal static class DockSamples
         await Start("dock-mulai-kecil", s => s.StartSize = StartSize.Small);
         await Start("dock-mulai-cari", _ => { }, "kal");
         await Start("dock-mulai-laci", s => s.StartStyle = StartStyle.Drawer);
+        var usualTheme = app.Settings.Current.DockTheme;
+        await Spotlight("spotlight-kosong", null);
+        await Spotlight("spotlight-hasil", "cat");
+        await Spotlight("spotlight-berkas", "catatan", down: 3);
+        await Spotlight("spotlight-terang", "no", PartTheme.Light);
+        await Spotlight("spotlight-hitung", "25*48");
+        await Spotlight("spotlight-perintah", "tugas belanja besok jam 10");
+        await Spotlight("spotlight-pengaturan", "bluetooth");
+        await Spotlight("spotlight-web", "resep soto ayam lamongan");
+        await Spotlight("spotlight-aplikasi", "*");
+        await Spotlight("spotlight-aplikasi-terang", "*", PartTheme.Light);
+        app.Settings.Update(s => s.DockTheme = usualTheme);
+        // Jendela sungguhan yang mengambil fokus, jadi hanya di desktop Windows terpisah yang tidak terlihat.
+        if (wanted("spotlight-layar") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1") System.IO.File.WriteAllLines(System.IO.Path.Combine(app.Folder, "periksa-spotlight.txt"), await SpotlightAsync());
 
         if (wanted("dock-stage"))
         {
@@ -487,6 +502,107 @@ internal static class DockSamples
 
 
             static DockTile? Up(DependencyObject d) { while (d is not null and not DockTile) d = VisualTreeHelper.GetParent(d); return d as DockTile; }
+        }
+
+        async Task<List<string>> SpotlightAsync()
+        {
+            var lines = new List<string>();
+            void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
+            app.Search.SampleFiles = [];
+            using var spotlight = new Spotlight.SpotlightHost(app, host);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            app.ToggleSpotlight();
+            await Drawn();
+            double first = clock.Elapsed.TotalMilliseconds;
+            var panel = Application.Current.Windows.OfType<Spotlight.SpotlightWindow>().Single();
+            await Task.Delay(500);
+            var box = (TextBox)Keyboard.FocusedElement;
+            Check("tombolnya membuka kolom cari saja, dan langsung bisa diketik", panel.IsOpen && panel.Extent < 70 && box.Text == "", $"tinggi {panel.Extent:0}, {first:0} ms");
+            box.Text = "not";
+            await Task.Delay(500);
+            double tall = panel.Extent;
+            Check("hasil turun setelah mengetik", tall > 300 && panel.Results.Shown.Any(), $"tinggi {tall:0}, {panel.Results.Shown.Count()} hasil, teratas {panel.Results.Selected?.Title}");
+            var before = panel.Results.Selected;
+            Press(Key.Down);
+            Check("panah bawah memilih hasil berikutnya", panel.Results.Selected != before && panel.Results.Selected == panel.Results.Shown.ElementAt(1), $"{panel.Results.Selected?.Title}");
+            Press(Key.Up);
+            box.CaretIndex = box.Text.Length;
+            Press(Key.Right);
+            Check("panah kanan melengkapi nama", box.Text == before?.Title, box.Text);
+            Press(Key.Escape);
+            await Task.Delay(400);
+            Check("Esc pertama mengosongkan, jendelanya tetap terbuka", panel.IsOpen && box.Text == "" && panel.Extent < 70, $"tinggi {panel.Extent:0}");
+            Press(Key.Down);
+            await Task.Delay(500);
+            Check("panah bawah saat kosong membuka semua aplikasi", panel.Extent > 400, $"tinggi {panel.Extent:0}");
+            Press(Key.Escape);
+            Press(Key.Escape);
+            await Task.Delay(300);
+            Check("Esc terakhir menutup", !panel.IsVisible);
+            var times = new List<double>();
+            for (int i = 0; i < 5; i++)
+            {
+                clock.Restart();
+                app.ToggleSpotlight();
+                await Drawn();
+                times.Add(clock.Elapsed.TotalMilliseconds);
+                await Task.Delay(350);
+                if (!panel.IsOpen) { Check("terbuka lagi", false, $"ke-{i}"); break; }
+                app.ToggleSpotlight();
+                await Task.Delay(250);
+                if (panel.IsVisible) { Check("tertutup lagi", false, $"ke-{i}"); break; }
+            }
+            Check("dibuka dan ditutup berulang dengan tombol yang sama", times.Count == 5 && times.Max() < 150, string.Join(" ", times.Select(t => $"{t:0}")) + " ms");
+            app.ToggleSpotlight();
+            await Task.Delay(300);
+            clock.Restart();
+            foreach (string text in new[] { "n", "no", "not", "note", "notep", "notepa", "notepad" }) { box.Text = text; await Drawn(); }
+            Check("mengetik tidak tersendat", clock.Elapsed.TotalMilliseconds / 7 < 50, $"{clock.Elapsed.TotalMilliseconds / 7:0} ms per huruf");
+            int tasks = app.Tasks.Book.Open.Count();
+            box.Text = "todo spotlight";
+            Press(Key.Enter);
+            await Task.Delay(300);
+            Check("perintah tugas tersimpan dan jendelanya menutup", app.Tasks.Book.Open.Count() == tasks + 1 && !panel.IsVisible);
+            var self = System.Diagnostics.Process.GetCurrentProcess();
+            await Task.Delay(3000); // pesan "Tugas ditambahkan" di notch selesai dulu
+            self.Refresh();
+            var closed = self.TotalProcessorTime;
+            await Task.Delay(3000);
+            self.Refresh();
+            lines.Add($"      CPU satu inti saat tertutup: {(self.TotalProcessorTime - closed).TotalMilliseconds / 30:0.0}%");
+            app.ToggleSpotlight();
+            await Task.Delay(800);
+            var used = self.TotalProcessorTime;
+            await Task.Delay(3000);
+            self.Refresh();
+            lines.Add($"      CPU satu inti selama terbuka diam: {(self.TotalProcessorTime - used).TotalMilliseconds / 30:0.0}%");
+            app.ToggleSpotlight();
+            await Task.Delay(300);
+            app.Search.SampleFiles = null;
+            return lines;
+
+            void Press(Key key) => panel.Press(key);
+            // Tugas ini baru dilanjutkan setelah tampilannya selesai disusun dan digambar.
+            static async Task Drawn() { var done = new TaskCompletionSource(); var timer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.Zero }; timer.Tick += (_, _) => { timer.Stop(); done.TrySetResult(); }; timer.Start(); await done.Task; }
+        }
+
+        async Task Spotlight(string name, string? text, PartTheme theme = PartTheme.Dark, int down = 0)
+        {
+            if (!wanted(name)) return;
+            app.Settings.Update(s => (s.DockTheme, s.DockOn) = (theme, false));
+            string files = System.IO.Path.GetFullPath(System.IO.Path.Combine(app.Folder, "contoh"));
+            System.IO.Directory.CreateDirectory(System.IO.Path.Combine(files, "Catatan kuliah"));
+            app.Search.SampleFiles = [.. new[] { "Catatan rapat.txt", "Catatan belanja.docx", "Catatan perjalanan.pdf", "Catatan kuliah" }.Where(f => text is not null && f.StartsWith(text, StringComparison.OrdinalIgnoreCase)).Select(f => System.IO.Path.Combine(files, f))];
+            foreach (string file in app.Search.SampleFiles) if (System.IO.Path.HasExtension(file)) System.IO.File.WriteAllText(file, "contoh");
+            var window = new Spotlight.SpotlightWindow(app, host) { Passive = true, ShowActivated = false, Left = -20000, Top = 0 };
+            await window.OpenAsync();
+            if (text == "*") window.ShowApps(); else if (text is not null) window.Search(text);
+            await Task.Delay(700);
+            for (int i = 0; i < down; i++) window.Results.Move(1);
+            await Task.Delay(700);
+            save(window, name, new ImageBrush(picture) { Stretch = Stretch.UniformToFill });
+            window.Close();
+            app.Search.SampleFiles = null;
         }
 
         async Task Start(string name, Action<AppSettings> change, string? search = null)

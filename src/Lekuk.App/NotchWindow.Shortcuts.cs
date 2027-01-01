@@ -41,7 +41,6 @@ public partial class NotchWindow
             case HotkeyAction.Today: ToggleByKey(NotchPage.Today); break;
             case HotkeyAction.CaptureFull: _ = _app.Capture.FullAsync(); break;
             case HotkeyAction.AskAi: ToggleByKey(NotchPage.Chat); break;
-            case HotkeyAction.Search: ToggleByKey(NotchPage.Search); break;
             case HotkeyAction.ControlCenter: ToggleByKey(NotchPage.Control); break;
             case HotkeyAction.Shelf: ToggleByKey(NotchPage.Shelf); break;
             case HotkeyAction.PowerMenu:

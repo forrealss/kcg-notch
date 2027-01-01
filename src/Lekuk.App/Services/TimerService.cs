@@ -82,5 +82,5 @@ public sealed class TimerService
         : State.Pomodoro.Clock.IsRunning ? TimeText.Countdown(State.Pomodoro.Clock.Remaining(now))
         : State.Stopwatch.IsRunning ? TimeText.Clock(State.Stopwatch.Elapsed(now)) : null;
 
-    private static string Minutes(TimeSpan t) => t.TotalHours >= 1 && t.Minutes == 0 ? T("{0} jam", (int)t.TotalHours) : T("{0} menit", (int)Math.Round(t.TotalMinutes));
+    internal static string Minutes(TimeSpan t) => t.TotalHours >= 1 && t.Minutes == 0 ? T("{0} jam", (int)t.TotalHours) : T("{0} menit", (int)Math.Round(t.TotalMinutes));
 }

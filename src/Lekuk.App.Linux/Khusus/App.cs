@@ -26,6 +26,7 @@ public sealed class App : Application
     private Docking.DockHost? _dock;
     private Docking.BarHost? _bar;
     private Docking.StartHost? _start;
+    private Spotlight.SpotlightHost? _spotlight;
     private Docking.StageHost? _stage;
 
     static App()
@@ -121,6 +122,7 @@ public sealed class App : Application
         _dock = new(_services);
         _bar = new(_services, _dock);
         _start = new(_services, _dock);
+        _spotlight = new(_services, _dock);
         _stage = new(_services, _dock);
         _services.StartClock();
         _services.Start();
@@ -213,6 +215,7 @@ public sealed class App : Application
         _stopping = true;
         _tray?.Dispose();
         _stage?.Dispose();
+        _spotlight?.Dispose();
         _start?.Dispose();
         _bar?.Dispose();
         _dock?.Dispose();

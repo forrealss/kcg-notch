@@ -19,7 +19,7 @@ public sealed class InputService(SettingsService settings) : IDisposable
     /// <summary>Kode tombol dan apakah sedang ditekan; hanya datang bila pratinjau Spasi dinyalakan.</summary>
     public event Action<int, bool>? Key;
 
-    /// <summary>Tombol Windows ditekan sendirian; hanya datang bila pengguna memilih Menu Mulai Lekuk untuk tombol itu.</summary>
+    /// <summary>Tombol Windows ditekan sendirian; hanya datang bila pengguna memilih Spotlight untuk tombol itu.</summary>
     public event Action? WindowsKey;
     /// <summary>Saat aplikasi layar penuh aktif, tombol Windows dibiarkan seperti biasa.</summary>
     public Func<bool> IsFullscreen { get; set; } = () => false;

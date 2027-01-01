@@ -14,7 +14,7 @@ internal static class Words
         "Sembunyikan taskbar Windows", "Taskbar kembali sendiri saat Dock dimatikan atau HanzDeck ditutup, juga bila HanzDeck berhenti mendadak.",
         "Ikon tersembunyi", "Sertakan ikon tersembunyi (uji coba)", "Ikon tersembunyi membuka panel milik Windows, yang tidak selalu mau tampil saat taskbar disembunyikan.",
         "Ikon tersembunyi masih uji coba: membuka panel milik Windows, yang tidak selalu mau tampil saat taskbar disembunyikan.",
-        "Tombol Windows membuka menu ini", "Pintasan lain seperti Win+E dan Win+D tetap bekerja. Di aplikasi layar penuh, tombol Windows dibiarkan membuka menu bawaan.",
+        "Tombol Windows membuka Spotlight", "Pintasan lain seperti Win+E dan Win+D tetap bekerja. Di aplikasi layar penuh, tombol Windows dibiarkan membuka menu bawaan.",
         "Samakan dengan Menu Mulai Windows",
         "Pratinjau berkas", "Tekan Spasi di File Explorer atau desktop", "Tekan Spasi pada berkas yang dipilih untuk melihat isinya, dan tekan lagi untuk menutup. Panah berpindah ke berkas lain.",
         "Terpejam saat kata sandi diketik", "HanzDeck hanya menanyakan ke Windows apakah kolom yang dipakai kolom sandi. Isinya tidak pernah dibaca.",

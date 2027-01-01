@@ -10,7 +10,7 @@ public class TranslationTests
 {
     // Nama yang sama di semua bahasa, jadi tidak perlu ada di berkas terjemahan.
     private static readonly HashSet<string> Names =
-        ["HanzDeck", "Claude", "Gemini", "OpenAI", "OpenRouter", "CPU", "GPU", "RAM", "ISNA", "Wi-Fi", "Bluetooth", "Windows", "Claude Code", "File Explorer", "Spotify", "GPT", "Bahasa Indonesia", "Bahasa Melayu"];
+        ["HanzDeck", "Claude", "Gemini", "OpenAI", "OpenRouter", "CPU", "GPU", "RAM", "ISNA", "Wi-Fi", "Bluetooth", "VPN", "Spotlight", "Windows", "Claude Code", "File Explorer", "Spotify", "GPT", "Bahasa Indonesia", "Bahasa Melayu"];
 
     public static TheoryData<string> Codes() => [.. L.Available.Select(l => l.Code).Where(c => c != "id")];
 
@@ -65,6 +65,9 @@ public class TranslationTests
         }
         Assert.Empty(missing);
     }
+
+    [Fact]
+    public void Halaman_pengaturan_sistem_punya_terjemahan() => Assert.Empty(Lekuk.Core.Search.SettingsPages.All.Select(p => p.Name).Except(L.Load("en").Keys.Concat(Names)));
 
     private static bool IsDatePattern(string key) => key.Length > 3 && key.All(c => "dMy ,".Contains(c));
     private static int[] Places(string text) => [.. Regex.Matches(text, @"\{(\d)(?::[^}]*)?\}").Select(m => int.Parse(m.Groups[1].Value)).Distinct().Order()];

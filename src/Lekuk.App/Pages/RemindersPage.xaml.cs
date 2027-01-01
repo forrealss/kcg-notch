@@ -54,7 +54,7 @@ public partial class RemindersPage : PageView
         Preview.Tint(reminder is null ? "FgDim" : "Fg");
     }
 
-    private static string Describe(Reminder item) => T("{0}, berikutnya {1}", ReminderBook.Interval(item),
+    internal static string Describe(Reminder item) => T("{0}, berikutnya {1}", ReminderBook.Interval(item),
         item.Next() is var next && next.Date == DateTime.Today ? TaskText.Clock(next) : $"{TaskText.DayInline(next, DateTime.Now)} {TaskText.Clock(next)}");
 
     private void Build()

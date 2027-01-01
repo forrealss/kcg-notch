@@ -171,8 +171,6 @@ public partial class SettingsWindow
         var s = _settings.Current;
         Header("Menu Mulai");
         Action("Aplikasi tersemat, semua aplikasi, dan pencarian", "Buka", () => _app.ToggleStart(null));
-        Toggle("Tombol Windows membuka menu ini", s.StartWindowsKey, (x, v) => x.StartWindowsKey = v);
-        Note("Pintasan lain seperti Win+E dan Win+D tetap bekerja. Di aplikasi layar penuh, tombol Windows dibiarkan membuka menu bawaan.");
         Choice("Gaya", [("Klasik", StartStyle.Classic), ("Laci selebar layar", StartStyle.Drawer)], s.StartStyle, (x, v) => x.StartStyle = v);
         Choice("Letak", [("Di dekat tombolnya", StartPlace.Auto), ("Kiri", StartPlace.Left), ("Tengah", StartPlace.Center), ("Kanan", StartPlace.Right)], s.StartPlace, (x, v) => x.StartPlace = v);
         Choice("Ukuran", [("Kecil", StartSize.Small), ("Sedang", StartSize.Medium), ("Besar", StartSize.Large)], s.StartSize, (x, v) => x.StartSize = v);

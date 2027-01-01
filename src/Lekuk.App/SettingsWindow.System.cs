@@ -162,6 +162,11 @@ public partial class SettingsWindow
         Header("Teks dari layar");
         Action("Membaca tulisan di gambar, video, atau aplikasi", "Salin teks dari layar", () => _ = _app.Capture.TextAsync());
         Note("Dikerjakan pengenal teks Windows di komputer ini, tanpa internet. Pintasannya bisa diganti di Pintasan keyboard.");
+        Header("Spotlight");
+        Action("Kolom cari di tengah layar untuk aplikasi, berkas, pengaturan, dan perintah singkat", "Buka", () => _app.ToggleSpotlight());
+        Toggle("Tombol Windows membuka Spotlight", s.StartWindowsKey, (x, v) => x.StartWindowsKey = v);
+        Note("Pintasan lain seperti Win+E dan Win+D tetap bekerja. Di aplikasi layar penuh, tombol Windows dibiarkan membuka menu bawaan.");
+        Note("Bisa juga menambah sesuatu: ketik misalnya tugas belanja besok, ingatkan minum obat jam 8, timer 10 menit, atau catat ide baru.");
         Header("Pencarian");
         Toggle("Sertakan nama berkas", s.SearchFiles, (x, v) => x.SearchFiles = v);
         Note("Memakai indeks pencarian Windows di komputer ini. Teks yang dicari hanya dikirim ke internet bila Anda memilih baris \"di web\".");

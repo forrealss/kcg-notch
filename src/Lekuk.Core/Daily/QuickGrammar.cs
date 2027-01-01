@@ -18,6 +18,7 @@ public sealed partial class QuickGrammar
     private readonly ReminderRules _reminder;
     private readonly MoneyRules _money;
     private readonly bool _monthFirst;
+    private readonly Regex _length;
 
     public string Code { get; }
     public CultureInfo Culture { get; }
@@ -36,6 +37,7 @@ public sealed partial class QuickGrammar
             _task = new(_words);
             _reminder = new(_words);
             _money = new(_words, culture);
+            _length = New($@"^{_words.Length}$");
         }
         finally { CultureInfo.CurrentCulture = old; }
     }
@@ -143,6 +145,16 @@ public sealed partial class QuickGrammar
         /// <summary>Tambahan menit pada jamnya, dari "setengah", "quarter to", atau "lewat 10".</summary>
         public int Shift(Match m, string id) =>
             ((Before.Read(m, id) ?? 0) + (After.Read(m, id) ?? 0)) * (m.Groups["q" + id] is { Success: true } digits ? int.Parse(digits.Value) : _minutes.Read(m, id) ?? 1);
+    }
+
+    /// <summary>Lamanya saja: "10 menit", "1 jam 30 menit", atau angka polos yang dibaca sebagai menit.</summary>
+    public TimeSpan? Length(string text)
+    {
+        text = Prepare(text);
+        double minutes;
+        if (_length.Match(text) is { Success: true } m && _words.ReadLength(m) is { Months: 0 } read) minutes = read.Minutes;
+        else if (!double.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out minutes)) return null;
+        return minutes is > 0 and <= 1440 ? TimeSpan.FromMinutes(minutes) : null;
     }
 
     /// <summary>Angka dari aksara lain dibaca sebagai angka biasa; tanda kendali dan tanda arah tulisan dibuang.</summary>

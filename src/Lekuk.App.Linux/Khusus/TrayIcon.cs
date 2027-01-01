@@ -27,7 +27,7 @@ public sealed class TrayIcon : IDisposable
 
         Add(T("Sematkan / lepas notch"), window.TogglePin);
         Add(T("Pengaturan…"), () => app.OpenSettings());
-        Add(T("Cari"), () => app.OpenPage(NotchPage.Search));
+        Add(T("Cari"), () => app.ToggleSpotlight());
         Add(T("Tanya AI"), () => app.OpenPage(NotchPage.Chat));
         Add(T("Tangkap layar"), () => _ = app.Capture.AreaAsync());
         Check(menu, T("Mode tenang"), () => settings.Current.QuietMode, () => settings.Update(s => s.QuietMode = !s.QuietMode));

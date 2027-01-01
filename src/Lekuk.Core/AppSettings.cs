@@ -363,7 +363,7 @@ public sealed class AppSettings
     public StartStyle StartStyle { get; set; } = StartStyle.Classic;
     public StartPlace StartPlace { get; set; } = StartPlace.Auto;
     public StartSize StartSize { get; set; } = StartSize.Medium;
-    /// <summary>Tombol Windows membuka Menu Mulai Lekuk, bukan milik Windows.</summary>
+    /// <summary>Tombol Windows membuka Spotlight, bukan Menu Mulai Windows.</summary>
     public bool StartWindowsKey { get; set; }
     public DockItem[] StartPins { get; set; } = [];
     /// <summary>Isi awalnya sudah diambil dari Menu Mulai Windows.</summary>

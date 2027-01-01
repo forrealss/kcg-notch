@@ -373,6 +373,17 @@ Belum diuji: menutup aplikasi lewat tombolnya, dan panelnya di layar asli.
 
 Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
 
+### Setelah 1.6.0: Spotlight
+
+- Tombol Windows (`StartWindowsKey`), pintasan Cari, ikon cari di Dock dan bar, serta tray membuka kolom cari di tengah layar. Menu Mulai dibuka dari Dock, bar, atau pintasannya sendiri. Halaman Cari di notch tetap ada.
+- `SummonedWindow` memegang cara mengambil fokus dan menutup diri, dipakai bersama Menu Mulai dan Spotlight.
+- Urutan hasil ada di Core (`ResultGroups`): satu yang terbaik, lalu kelompok menurut jenisnya. Berkas yang menyusul tidak menggeser hasil yang sudah dilihat, kecuali sejauh itu hanya ada "cari di web".
+- Kategori aplikasi ditebak dari nama (`AppKinds`), karena Windows tidak menyimpannya. Perintah (`QuickCommand`) memakai pembaca kalimat yang sama dengan halaman Tugas, Pengingat, dan Waktu. Pengingat sekali jalan disimpan sebagai tugas berjam.
+- Jendelanya disiapkan empat detik setelah HanzDeck mulai bila tombol Windows dipakai, supaya pembukaan pertama tidak menunggu.
+- Pemeriksa: `spotlight` untuk gambar; `spotlight-layar` memakai jendela sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`, hasilnya di `periksa-spotlight.txt`.
+
+Belum diuji: tombol Windows fisik dengan Spotlight di layar asli.
+
 ## Sumber
 
 - Claude Code hooks: https://code.claude.com/docs/en/hooks

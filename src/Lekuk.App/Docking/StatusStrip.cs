@@ -28,7 +28,7 @@ public sealed class StatusStrip : StackPanel
     {
         (_app, _host, _owner, _above) = (app, host, owner, above);
         Orientation = Orientation.Horizontal;
-        this.PreviewMouseLeftButtonDown += (_, e) => (_press, _pulled) = (e.GetPosition(_owner), PanelOf(e.OriginalSource));
+        this.PreviewMouseLeftButtonDown += (_, e) => _press = e.GetPosition(_owner);
         this.PreviewMouseMove += OnPull;
         this.PreviewMouseLeftButtonUp += (_, e) => e.Handled = EndPull(e.GetPosition(_owner).Y);
         this.LostMouseCapture += (_, e) => { if (e.OriginalSource == this) EndPull(0); };
@@ -38,7 +38,6 @@ public sealed class StatusStrip : StackPanel
     public ShadeAnchor? Shade { get; set; }
     private Point? _press;
     private bool _pulling;
-    private Func<ShadeWindow>? _pulled;
 
     /// <summary>Yang terjadi saat logonya diklik.</summary>
     public Action<Rect> LogoClicked { get; set; } = _ => { };
@@ -68,7 +67,7 @@ public sealed class StatusStrip : StackPanel
                 Put(item, logo, area => LogoClicked(area));
                 break;
             case BarItem.AppName: AddApp(); break;
-            case BarItem.Search: Icon(item, () => "\uE721", OpenFinder); break;
+            case BarItem.Search: Icon(item, () => "\uE721", _ => _app.ToggleSpotlight()); break;
             case BarItem.Assistant: Icon(item, () => "\uE8F2", area => OpenPanel(NotchPage.Chat, area)); break;
             case BarItem.Notifications: Icon(item, () => "\uEA8F", area => OpenPanel(NotchPage.Notifications, area)); break;
             case BarItem.Control: Icon(item, () => "\uE9E9", area => OpenControl(area)); break;
@@ -116,14 +115,14 @@ public sealed class StatusStrip : StackPanel
         Button button = null!;
         button = new Button { Content = content, Height = _height - 4, Padding = new Thickness(7, 0, 7, 0), MinWidth = 30, Focusable = false, VerticalAlignment = VerticalAlignment.Center, Tag = item };
         button.SetResourceReference(FrameworkElement.StyleProperty, "BarButton");
-        bool panel = item is BarItem.Control or BarItem.Wifi or BarItem.Bluetooth or BarItem.Search;
+        bool panel = item is BarItem.Control or BarItem.Wifi or BarItem.Bluetooth;
         button.Click += (_, e) => { e.Handled = true; if (!panel && item is not (BarItem.Assistant or BarItem.Notifications or BarItem.Clock or BarItem.Weather)) Shade?.Close(null); click(AreaOf(button)); };
         if (panel) button.MouseWheel += (_, e) =>
         {
             if (Shade is not { } at) return;
             e.Handled = true;
             if (e.Delta > 0) { at.Close(null); return; }
-            var window = PanelOf(button)!();
+            var window = at.Window();
             at.Close(window);
             var area = AreaOf(button);
             window.Anchor(area.X + area.Width / 2);
@@ -159,28 +158,12 @@ public sealed class StatusStrip : StackPanel
         window.Toggle(at.Monitor(), at.Top());
     }
 
-    private void OpenFinder(Rect area)
-    {
-        if (Shade is not { } at) { _app.OpenPage(NotchPage.Search); return; }
-        var window = at.Finder();
-        window.Anchor(area.X + area.Width / 2);
-        at.Close(window);
-        window.Toggle(at.Monitor(), at.Top());
-    }
-
-    /// <summary>Panel yang turun dari ikon di titik ini; selain ikon pencarian, yang turun Pusat Kontrol.</summary>
-    private Func<ShadeWindow>? PanelOf(object source)
-    {
-        for (var d = source as DependencyObject; d is Visual && d != this; d = VisualTreeHelper.GetParent(d))
-            if (d is Button { Tag: BarItem.Search }) return Shade?.Finder;
-        return Shade?.Window;
-    }
-
     // Ikonnya ditarik ke bawah seperti di ponsel: panelnya mengikuti mouse.
     private void OnPull(object sender, MouseEventArgs e)
     {
-        if (Shade is not { } at || _press is not { } from || _pulled?.Invoke() is not { } window) return;
+        if (Shade is not { } at || _press is not { } from) return;
         if (e.LeftButton != MouseButtonState.Pressed) { EndPull(0); return; }
+        var window = at.Window();
         var moved = e.GetPosition(_owner) - from;
         if (!_pulling && (moved.Y < 8 || moved.Y < Math.Abs(moved.X) || window.IsOpen)) return;
         // Tombol yang tertekan kehilangan mouse, jadi tarikan tidak ikut dihitung sebagai klik.
@@ -197,7 +180,7 @@ public sealed class StatusStrip : StackPanel
         (_press, _pulling) = (null, false);
         if (!pulled) return false;
         this.ReleaseMouseCapture();
-        _pulled?.Invoke().LetGo(down);
+        Shade?.Window().LetGo(down);
         return true;
     }
 
@@ -564,10 +547,10 @@ public sealed class StatusStrip : StackPanel
 }
 
 /// <summary>Tempat panel Pusat Kontrol turun: di layar yang sama dengan barnya, tepat di bawahnya.</summary>
-/// <param name="Window">Dibuat saat pertama kali diperlukan, begitu juga <paramref name="Finder"/>, panel pencariannya.</param>
+/// <param name="Window">Dibuat saat pertama kali diperlukan.</param>
 /// <param name="Top">Tinggi barnya.</param>
 /// <param name="Close">Menutup panel yang sedang terbuka, kecuali yang disebut.</param>
-public sealed record ShadeAnchor(Func<ShadeWindow> Window, Func<ShadeWindow> Finder, Func<MonitorBounds> Monitor, Func<double> Top, Action<ShadeWindow?> Close);
+public sealed record ShadeAnchor(Func<ShadeWindow> Window, Func<MonitorBounds> Monitor, Func<double> Top, Action<ShadeWindow?> Close);
 
 public static class BarText
 {

@@ -17,6 +17,7 @@ public sealed record QuickMoney(decimal Amount, string Category, string Note);
 public static class QuickText
 {
     private static QuickGrammar? _grammar;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, QuickGrammar> _others = new();
 
     private static QuickGrammar Grammar =>
         _grammar is { } g && g.Code == Current.Code && g.Culture.Name == Culture.Name ? g : _grammar = new(QuickWords.For(Current.Code), Current.Code, Culture);
@@ -45,6 +46,18 @@ public static class QuickText
     /// <summary>Contoh: "minum obat setiap 2 jam", "jurnal setiap hari 21.00", "futsal setiap rabu jam 7 malam".</summary>
     /// <returns>Null bila kalimatnya tidak memuat pengulangan.</returns>
     public static QuickReminder? Reminder(string text) => Grammar.Reminder(text);
+
+    /// <summary>Contoh: "10 menit", "1 jam 30 menit", "25". Paling lama sehari.</summary>
+    public static TimeSpan? Length(string text) => Grammar.Length(text) ?? L.Available.Where(l => l.Code != Current.Code).Select(l => In(l.Code).Length(text)).FirstOrDefault(t => t is not null);
+
+    /// <summary>Pembaca untuk bahasa lain, misalnya kalimat Indonesia di tampilan berbahasa Inggris. Urutan tanggalnya tetap menurut wilayah pengguna.</summary>
+    /// <param name="code">Kosong berarti bahasa tampilan.</param>
+    public static QuickGrammar In(string code)
+    {
+        if (code.Length == 0 || code == Current.Code) return Grammar;
+        if (!_others.TryGetValue(code, out var other)) _others[code] = other = new(QuickWords.For(code), code, System.Globalization.CultureInfo.GetCultureInfo(code));
+        return other;
+    }
 
     /// <summary>Contoh: "kopi 25rb", "+5jt gaji", "makan siang 32.000 #kantor". Pengeluaran bernilai negatif.</summary>
     /// <param name="decimals">Banyaknya angka di belakang koma pada mata uangnya; di Kuwait "1.250" berarti satu seperempat dinar.</param>

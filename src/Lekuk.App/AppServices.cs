@@ -125,6 +125,8 @@ public sealed class AppServices : IDisposable
     public Action<string?> Restart { get; set; } = _ => { };
     /// <summary>Membuka atau menutup Menu Mulai milik Lekuk; null berarti di layar tempat mouse berada.</summary>
     public Action<Docking.StartAnchor?> ToggleStart { get; set; } = _ => { };
+    /// <summary>Membuka atau menutup Spotlight, kolom cari di tengah layar.</summary>
+    public Action ToggleSpotlight { get; set; } = () => { };
     public Func<nint> NotchHandle { get; set; } = () => 0;
     public Action<NotchPage> OpenPage { get; set; } = _ => { };
     /// <summary>Membuka halaman terjemahan dengan teks ini.</summary>

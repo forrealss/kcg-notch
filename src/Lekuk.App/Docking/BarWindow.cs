@@ -61,7 +61,7 @@ public sealed class BarWindow : Window
         OverlayWindow.MakeOverlay(_hwnd);
         HwndSource.FromHwnd(_hwnd)!.AddHook(OnMessage);
         Guard.Keep(this);
-        if (Owns is { } bars) _left.Shade = _right.Shade = new(() => bars.Shade, () => bars.Finder, () => _monitor, () => Settings.BarHeight, bars.CloseShade);
+        if (Owns is { } bars) _left.Shade = _right.Shade = new(() => bars.Shade, () => _monitor, () => Settings.BarHeight, bars.CloseShade);
         _bar = new(_hwnd);
         Apply();
         Show();
