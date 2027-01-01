@@ -31,7 +31,7 @@ public sealed class SpotlightWindow : SummonedWindow
     private readonly Grid _body = new() { VerticalAlignment = VerticalAlignment.Top };
     private readonly ScaleTransform _zoom = new(1, 1);
     private readonly TextBlock _ghost = Make.Text("", "Dim", 22);
-    private readonly Button _all;
+    private readonly Button _side;
     private readonly SpotlightResults _results;
     private readonly DockPanel _apps = new() { Margin = new Thickness(0, 10, 0, 0) };
     private readonly StackPanel _kinds = new() { Orientation = Orientation.Horizontal };
@@ -58,12 +58,13 @@ public sealed class SpotlightWindow : SummonedWindow
         var glass = Make.Glyph("\uE721", 20);
         glass.Margin = new Thickness(22, 2, 14, 0);
         glass.Tint("FgDim");
-        _all = Make.IconButton("\uE71D", T("Semua aplikasi"), ShowApps);
-        (_all.Width, _all.Height, _all.FontSize, _all.Margin, _all.VerticalAlignment) = (40, 40, 18, new Thickness(8, 0, 12, 0), VerticalAlignment.Center);
+        // Satu tombol di ujung kanan: membuka semua aplikasi, lalu menjadi X untuk kembali ke kolomnya saja.
+        _side = Make.IconButton("", "", () => { if (_show == Mode.Bar) ShowApps(); else Back(); });
+        (_side.Width, _side.Height, _side.Margin, _side.VerticalAlignment) = (40, 40, new Thickness(8, 0, 12, 0), VerticalAlignment.Center);
         var bar = new DockPanel { Height = Bar };
-        DockPanel.SetDock(_all, System.Windows.Controls.Dock.Right);
+        DockPanel.SetDock(_side, System.Windows.Controls.Dock.Right);
         bar.Children.Add(glass);
-        bar.Children.Add(_all);
+        bar.Children.Add(_side);
         bar.Children.Add(new Grid { Children = { _ghost, Box } });
 
         var line = new Border { Height = 1, Margin = new Thickness(18, 0, 18, 0), VerticalAlignment = VerticalAlignment.Top };
@@ -185,8 +186,20 @@ public sealed class SpotlightWindow : SummonedWindow
         _show = show;
         _results.Show(show == Mode.Results);
         _apps.Show(show == Mode.Apps);
-        _all.Show(show == Mode.Bar);
+        bool open = show != Mode.Bar;
+        string label = open ? T("Kembali") : T("Semua aplikasi");
+        (_side.Content, _side.FontSize, _side.ToolTip) = (open ? "\uE711" : "\uE8A9", open ? 15 : 18, label);
+        AutomationProperties.SetName(_side, label);
         Box.Tag = show == Mode.Apps ? T("Semua aplikasi") : T("Cari aplikasi, berkas, atau pengaturan");
+    }
+
+    /// <summary>Kembali ke kolomnya saja, dari hasil maupun dari semua aplikasi.</summary>
+    internal void Back()
+    {
+        Turn(Mode.Bar);
+        if (Box.Text.Length > 0) Box.Text = "";
+        Fit(false);
+        if (!Passive) Box.Focus();
     }
 
     private void OnText()
@@ -208,7 +221,7 @@ public sealed class SpotlightWindow : SummonedWindow
             if (Completion is { } whole) rest = whole[typed.Length..] + (hit.File.Length > 0 && hit.App is null ? "" : "  —  " + hit.Detail);
             else if (hit.Kind is ResultKind.App or ResultKind.Setting or ResultKind.Page && typed.Trim().Length > 0) rest = "  —  " + (hit.Title.Equals(typed.Trim(), StringComparison.CurrentCultureIgnoreCase) ? hit.Detail : hit.Title);
         }
-        double from = rest.Length == 0 ? 0 : Make.WidthOf(typed.Replace(' ', '\u00A0'), Box.FontSize), room = Wide - 90 - from;
+        double from = rest.Length == 0 ? 0 : Make.WidthOf(typed.Replace(' ', '\u00A0'), Box.FontSize), room = Wide - 130 - from;
         _ghost.Text = room > 60 ? rest : "";
         (_ghost.Margin, _ghost.MaxWidth, _ghost.TextTrimming) = (new Thickness(from + 2, 0, 0, 0), Math.Max(0, room), TextTrimming.CharacterEllipsis);
     }
@@ -340,7 +353,7 @@ public sealed class SpotlightWindow : SummonedWindow
         {
             case Key.Escape:
                 if (Box.Text.Length > 0) { Box.Text = ""; Box.Focus(); }
-                else if (_show == Mode.Apps) { Turn(Mode.Bar); Fit(false); Box.Focus(); }
+                else if (_show == Mode.Apps) Back();
                 else Dismiss(true);
                 return true;
             case Key.Down when typing && _show == Mode.Bar: ShowApps(); return true;
