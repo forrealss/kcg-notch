@@ -21,7 +21,6 @@ public partial class App : Application
     private StandbyService? _standby;
     private Docking.DockHost? _dock;
     private Docking.BarHost? _bar;
-    private Docking.StartHost? _start;
     private Spotlight.SpotlightHost? _spotlight;
     private Docking.StageHost? _stage;
 
@@ -80,7 +79,6 @@ public partial class App : Application
         _services.ShowIntro = () => ShowIntro(false, () => { if (L.Current != _language) Restart(null); });
         _dock = new(_services);
         _bar = new(_services, _dock);
-        _start = new(_services, _dock);
         _spotlight = new(_services, _dock);
         _stage = new(_services, _dock);
         _services.StartClock();
@@ -198,7 +196,6 @@ public partial class App : Application
         _tray?.Dispose();
         _stage?.Dispose();
         _spotlight?.Dispose();
-        _start?.Dispose();
         _bar?.Dispose();
         _dock?.Dispose();
         _standby?.Dispose();

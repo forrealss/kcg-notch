@@ -40,7 +40,6 @@ public sealed class StatusStrip : StackPanel
     private bool _pulling;
 
     /// <summary>Yang terjadi saat logonya diklik.</summary>
-    public Action<Rect> LogoClicked { get; set; } = _ => { };
     /// <summary>Jendela aktif berganti; dipakai untuk mengukur ulang ruang yang tersisa.</summary>
     public event Action? Resized;
     public Flyout? Current { get; private set; }
@@ -64,7 +63,7 @@ public sealed class StatusStrip : StackPanel
         {
             case BarItem.Logo:
                 var logo = new Border { Width = 20, Height = 20, Child = StartMark.Create(_app.Settings.Current, 18) };
-                Put(item, logo, area => LogoClicked(area));
+                Put(item, logo, _ => _app.ToggleSpotlight());
                 break;
             case BarItem.AppName: AddApp(); break;
             case BarItem.Search: Icon(item, () => "\uE721", _ => _app.ToggleSpotlight()); break;

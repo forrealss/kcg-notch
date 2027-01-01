@@ -14,8 +14,7 @@ public sealed class DockActions(AppServices app, DockHost host)
         switch (tile.Kind)
         {
             case DockKind.Separator: break;
-            case DockKind.Start: app.ToggleStart(new(window.Device, window.CenterOf(tile), false)); break;
-            case DockKind.Search: app.ToggleSpotlight(); break;
+            case DockKind.Start or DockKind.Search: app.ToggleSpotlight(); break;
             case DockKind.Control: app.OpenPage(NotchPage.Control); break;
             case DockKind.Notes: app.OpenPage(NotchPage.Notes); break;
             case DockKind.Player: if (app.Media.Current is null) app.OpenPage(NotchPage.Music); else _ = app.Media.PlayPause(); break;

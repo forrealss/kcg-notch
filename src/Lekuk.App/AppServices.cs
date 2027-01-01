@@ -108,7 +108,6 @@ public sealed class AppServices : IDisposable
     /// <summary>Menempel clipboard ke aplikasi yang dipakai pengguna sebelum menyentuh notch.</summary>
     public Action PasteIntoPrevious { get; set; } = () => { };
 
-    internal Func<string?> StartOnTop { get; set; } = () => null;
     internal Func<bool> KeepTopBar { get; set; } = () => false;
     internal Action<bool> HideIdleNotch { get; set; } = _ => { };
     public Action CloseNotch { get; set; } = () => { };
@@ -123,8 +122,6 @@ public sealed class AppServices : IDisposable
     public Action ShowTour { get; set; } = () => { };
     /// <summary>Menutup lalu menjalankan Lekuk lagi; isinya bagian pengaturan yang dibuka sesudahnya.</summary>
     public Action<string?> Restart { get; set; } = _ => { };
-    /// <summary>Membuka atau menutup Menu Mulai milik Lekuk; null berarti di layar tempat mouse berada.</summary>
-    public Action<Docking.StartAnchor?> ToggleStart { get; set; } = _ => { };
     /// <summary>Membuka atau menutup Spotlight, kolom cari di tengah layar.</summary>
     public Action ToggleSpotlight { get; set; } = () => { };
     public Func<nint> NotchHandle { get; set; } = () => 0;

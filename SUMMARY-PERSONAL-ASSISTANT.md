@@ -59,7 +59,8 @@ Mengontrol lagu dari pemutar yang sedang berjalan dan menampilkan lirik yang men
 
 - **Dock** dengan pembesaran ikon, grup, dan aplikasi yang disematkan.
 - **Bar atas** berisi status perangkat, termasuk panel CPU, RAM, GPU, suhu, dan kipas.
-- **Menu Mulai** dan **Stage Manager** versi KCG Notch.
+- **Tombol Menu Mulai** di Dock dan bar atas, yang membuka Spotlight.
+- **Stage Manager** untuk merapikan jendela yang terbuka.
 - **17 jenis widget** desktop, misalnya jam, kalender, cuaca, tugas, dan musik.
 
 Semuanya opsional. Taskbar Windows bisa disembunyikan dan kembali saat KCG Notch ditutup.

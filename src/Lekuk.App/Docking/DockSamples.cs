@@ -124,10 +124,6 @@ internal static class DockSamples
         await Bar("dock-bar-aksen", s => (s.BarOpacity, s.BarColor, s.BarHeight) = (90, "aksen", 40));
 
         app.Settings.Update(s => (s.StartSeeded, s.StartPins) = (true, [.. known.Select(DockActions.PinOf), .. known.Take(4).Select(DockActions.PinOf)]));
-        await Start("dock-mulai", _ => { });
-        await Start("dock-mulai-kecil", s => s.StartSize = StartSize.Small);
-        await Start("dock-mulai-cari", _ => { }, "kal");
-        await Start("dock-mulai-laci", s => s.StartStyle = StartStyle.Drawer);
         var usualTheme = app.Settings.Current.DockTheme;
         await Spotlight("spotlight-kosong", null);
         await Spotlight("spotlight-hasil", "cat");
@@ -510,6 +506,7 @@ internal static class DockSamples
             var lines = new List<string>();
             void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
             app.Search.SampleFiles = [];
+            app.Settings.Update(s => s.StartSeeded = true); // sematan Windows sungguhan tidak dibaca di sini
             using var spotlight = new Spotlight.SpotlightHost(app, host);
             var clock = System.Diagnostics.Stopwatch.StartNew();
             app.ToggleSpotlight();
@@ -566,6 +563,43 @@ internal static class DockSamples
                 await Task.Delay(250);
                 if (panel.IsVisible) { Check("tertutup lagi", false, $"ke-{i}"); break; }
             }
+            // Tombol Menu Mulai membuka Spotlight, dan klik kedua menutupnya lagi.
+            var strip = new BarWindow(app, host, new(0, 0, Width, Height, "contoh")) { Fixed = (-20000, 0) };
+            strip.Open();
+            await Task.Delay(500);
+            var logo = Down<Button>(strip).Single(b => b.Tag is BarItem.Logo);
+            foreach (var (where, press) in new (string, Action)[] { ("bar atas", () => logo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent))), ("Dock", () => host.Actions.Click(null!, new DockTile(app, new(DockKind.Start), null), ModifierKeys.None)) })
+            {
+                press();
+                await Task.Delay(400);
+                bool opened = panel.IsOpen && panel.Extent < 70;
+                press();
+                await Task.Delay(300);
+                Check($"tombol Menu Mulai di {where} membuka dan menutup Spotlight", opened && !panel.IsVisible);
+            }
+            strip.Close();
+            // Klik kanan aplikasi: menunya terbuka, menyematkan, dan Esc hanya menutup menunya.
+            app.ToggleSpotlight();
+            await Task.Delay(300);
+            panel.ShowApps();
+            await Task.Delay(400);
+            int pins = app.Settings.Current.StartPins.Length;
+            var sample = new KnownApp("Contoh sematan", @"C:\contoh\sematan.exe");
+            panel.Menu(sample);
+            await Task.Delay(300);
+            var flyout = Flyout.On(panel);
+            bool had = flyout is not null;
+            Press(Key.Escape);
+            await Task.Delay(300);
+            Check("Esc di menu klik kanan hanya menutup menunya", had && Flyout.On(panel) is null && panel.IsOpen && panel.Extent > 400);
+            panel.Menu(sample);
+            await Task.Delay(300);
+            Flyout.On(panel)?.Items.OfType<Button>().FirstOrDefault(b => AutomationProperties.GetName(b) == T("Sematkan"))?.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await Task.Delay(300);
+            Check("klik kanan menyematkan aplikasi di baris atas", app.Settings.Current.StartPins.Length == pins + 1 && panel.IsOpen, $"{pins} menjadi {app.Settings.Current.StartPins.Length}");
+            Press(Key.Escape);
+            Press(Key.Escape);
+            await Task.Delay(300);
             Check("dibuka dan ditutup berulang dengan tombol yang sama", times.Count == 5 && times.Max() < 150, string.Join(" ", times.Select(t => $"{t:0}")) + " ms");
             app.ToggleSpotlight();
             await Task.Delay(300);
@@ -617,19 +651,6 @@ internal static class DockSamples
             save(window, name, new ImageBrush(picture) { Stretch = Stretch.UniformToFill });
             window.Close();
             app.Search.SampleFiles = null;
-        }
-
-        async Task Start(string name, Action<AppSettings> change, string? search = null)
-        {
-            if (!wanted(name)) return;
-            app.Settings.Update(change);
-            var window = new StartWindow(app, host) { Passive = true, ShowActivated = false, Left = -20000, Top = 0 };
-            await window.OpenAsync(null);
-            if (search is not null) { await app.Search.PrepareAsync(); window.Search(search); }
-            await Task.Delay(1500);
-            save(window, name, new ImageBrush(picture) { Stretch = Stretch.Fill });
-            window.Close();
-            app.Settings.Update(s => (s.StartSize, s.StartStyle) = (StartSize.Medium, StartStyle.Classic));
         }
 
         async Task Bar(string name, Action<AppSettings> change)

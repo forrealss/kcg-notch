@@ -30,7 +30,7 @@ public static class Guard
         };
         HwndSource.FromHwnd(hwnd)!.AddHook((nint _, int message, nint w, nint _, ref bool handled) =>
         {
-            // Jendela tanpa fokus tetap merebut fokus dari jendela Lekuk yang lain, misalnya Menu Mulai, kecuali ditolak di sini.
+            // Jendela tanpa fokus tetap merebut fokus dari jendela Lekuk yang lain, misalnya Spotlight, kecuali ditolak di sini.
             if (message == MouseActivate && !OverlayWindow.IsActivatable(hwnd)) { handled = true; return NoActivate; }
             if (message != SysCommand || ((int)w & 0xFFF0) != ScClose) return 0;
             handled = true;

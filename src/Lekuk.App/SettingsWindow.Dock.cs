@@ -170,11 +170,8 @@ public partial class SettingsWindow
     {
         var s = _settings.Current;
         Header("Menu Mulai");
-        Action("Aplikasi tersemat, semua aplikasi, dan pencarian", "Buka", () => _app.ToggleStart(null));
-        Choice("Gaya", [("Klasik", StartStyle.Classic), ("Laci selebar layar", StartStyle.Drawer)], s.StartStyle, (x, v) => x.StartStyle = v);
-        Choice("Letak", [("Di dekat tombolnya", StartPlace.Auto), ("Kiri", StartPlace.Left), ("Tengah", StartPlace.Center), ("Kanan", StartPlace.Right)], s.StartPlace, (x, v) => x.StartPlace = v);
-        Choice("Ukuran", [("Kecil", StartSize.Small), ("Sedang", StartSize.Medium), ("Besar", StartSize.Large)], s.StartSize, (x, v) => x.StartSize = v);
-        Note("Letak dan ukuran hanya berlaku untuk gaya klasik.");
+        Action("Aplikasi tersemat, semua aplikasi, dan pencarian", "Buka", () => _app.ToggleSpotlight());
+        Note("Tombol Menu Mulai di Dock dan bar atas membuka Spotlight.");
         Choice("Logo tombol", [("KCG Notch", StartLogo.Lekuk), ("Windows", StartLogo.Windows), ("Kisi titik", StartLogo.Grid), ("Gambar sendiri", StartLogo.Image)], s.StartLogo, (x, v) => { x.StartLogo = v; Dispatcher.BeginInvoke(Build); });
         if (s.StartLogo == StartLogo.Image)
         {
@@ -196,7 +193,7 @@ public partial class SettingsWindow
             _settings.Update(x => x.StartPins = [.. x.StartPins, new(DockKind.App, item.Name, item.Target)]);
             Build();
         });
-        Action("Samakan dengan Menu Mulai Windows", "Ambil ulang", () => { _settings.Update(x => (x.StartPins, x.StartSeeded) = ([], false)); Say(T("Sematannya diambil saat menu ini dibuka lagi.")); Build(); });
+        Action("Samakan dengan Menu Mulai Windows", "Ambil ulang", () => { _settings.Update(x => (x.StartPins, x.StartSeeded) = ([], false)); Say(T("Sematannya diambil saat Spotlight dibuka lagi.")); Build(); });
     }
 
     private void BuildStage()

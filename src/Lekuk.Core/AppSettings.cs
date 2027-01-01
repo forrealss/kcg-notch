@@ -360,9 +360,6 @@ public sealed class AppSettings
 
     public StartLogo StartLogo { get; set; } = StartLogo.Lekuk;
     public string StartImage { get; set; } = "";
-    public StartStyle StartStyle { get; set; } = StartStyle.Classic;
-    public StartPlace StartPlace { get; set; } = StartPlace.Auto;
-    public StartSize StartSize { get; set; } = StartSize.Medium;
     /// <summary>Tombol Windows membuka Spotlight, bukan Menu Mulai Windows.</summary>
     public bool StartWindowsKey { get; set; }
     public DockItem[] StartPins { get; set; } = [];

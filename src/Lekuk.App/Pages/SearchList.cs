@@ -8,7 +8,7 @@ using Lekuk.Core.Search;
 
 namespace Lekuk.App.Pages;
 
-/// <summary>Hasil pencarian yang dipilih dengan panah dan Enter; dipakai di notch dan di Menu Mulai.</summary>
+/// <summary>Hasil pencarian yang dipilih dengan panah dan Enter; dipakai di notch.</summary>
 public sealed class SearchList : StackPanel
 {
     public const double RowHeight = 44;

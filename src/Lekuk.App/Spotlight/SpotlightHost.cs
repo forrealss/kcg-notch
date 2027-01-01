@@ -5,7 +5,7 @@ using Lekuk.Core.Daily;
 
 namespace Lekuk.App.Spotlight;
 
-/// <summary>Membuka Spotlight dari tombol Windows, pintasan, ikon cari di Dock dan bar, atau menu di dekat jam.</summary>
+/// <summary>Membuka Spotlight dari tombol Windows, pintasan, tombol Menu Mulai dan ikon cari di Dock dan bar, atau menu di dekat jam.</summary>
 public sealed class SpotlightHost : IDisposable
 {
     private readonly AppServices _app;
@@ -27,7 +27,7 @@ public sealed class SpotlightHost : IDisposable
 
     private SpotlightWindow Window => _window ??= new(_app, _dock);
 
-    private void OnHotkey(HotkeyAction action) { if (action == HotkeyAction.Search) Toggle(); }
+    private void OnHotkey(HotkeyAction action) { if (action is HotkeyAction.Search or HotkeyAction.Launcher) Toggle(); }
 
     public async void Toggle()
     {
@@ -36,6 +36,9 @@ public sealed class SpotlightHost : IDisposable
         _busy = true;
         try { await Window.OpenAsync(); }
         finally { _busy = false; }
+        if (_app.Settings.Current.StartSeeded) return;
+        await StartPins.SeedAsync(_app);
+        _window?.PinsChanged();
     }
 
     public void Dispose()

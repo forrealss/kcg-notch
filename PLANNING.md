@@ -388,6 +388,13 @@ Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
 
 Tombol Windows diuji di layar asli lewat penekanan dari program: terbuka, memegang fokus, menutup, dan fokus kembali ke jendela semula.
 
+### Setelah 1.7.0: nama KCG Notch, dan Menu Mulai menjadi Spotlight
+
+- Nama HanzDeck diganti KCG Notch, dengan logo huruf K. Yang tetap memakai nama lama ditulis di awal berkas ini.
+- Tombol Menu Mulai di Dock dan bar atas, serta pintasan Peluncur aplikasi, membuka Spotlight. Jendela Menu Mulai yang lama (`StartWindow`, `StartHost`) beserta pilihan gaya, letak, dan ukurannya dibuang.
+- Yang dipindahkan ke Spotlight: semua sematan di baris atas, klik kanan aplikasi (sematkan, Dock, lokasi berkas, copot), dan seret ke Dock. Menu daya tetap ada di klik kanan tombol Menu Mulai di Dock dan di Pusat Kontrol.
+- Sematan Windows diambil sekali saat Spotlight pertama dibuka (`StartPins`).
+
 ## Sumber
 
 - Claude Code hooks: https://code.claude.com/docs/en/hooks

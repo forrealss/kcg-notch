@@ -39,7 +39,6 @@ public sealed class BarWindow : Window
         this.SetResourceReference(FontFamilyProperty, "TextFont");
         _left = new(app, host, this, false) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(6, 0, 0, 0) };
         _right = new(app, host, this, false) { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 0) };
-        _left.LogoClicked = _right.LogoClicked = area => app.ToggleStart(new(_monitor.Device, (area.X + area.Width / 2) / Math.Max(1, ActualWidth), true));
         var grid = new Grid { RenderTransform = _slide, ClipToBounds = true };
         grid.Children.Add(_plate);
         grid.Children.Add(_left);
@@ -134,7 +133,7 @@ public sealed class BarWindow : Window
         if (_hwnd == 0 || Fixed is not null) return;
         bool sameScreen = cursor.X >= _monitor.Left && cursor.X < _monitor.Left + _monitor.Width;
         bool hold = _left.Current?.IsOpen == true || _right.Current?.IsOpen == true ||
-            Owns?.HasPanelOn(Device) == true || _app.StartOnTop() == Device || (_shared && _app.KeepTopBar()) || (_hover.Revealed && TrayPanel.IsOpen);
+            Owns?.HasPanelOn(Device) == true || (_shared && _app.KeepTopBar()) || (_hover.Revealed && TrayPanel.IsOpen);
         bool hide = (Settings.BarAutoHide || _maximized) && !_hover.Update(Environment.TickCount64,
             sameScreen ? Math.Max(0, cursor.Y - DisplayInfo.TopOf(_monitor)) / _dpi : -1, Settings.BarHeight, hold);
         if (_shared) _app.HideIdleNotch(hide && Settings.BarAutoHide);
