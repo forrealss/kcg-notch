@@ -8,7 +8,7 @@ namespace Lekuk.Core;
 /// <param name="Sha256">Sidik berkasnya menurut GitHub, huruf besar tanpa pemisah.</param>
 public sealed record Release(Version Version, string Setup, long Size, string Sha256)
 {
-    private const string Repository = "forrealss/kcg-notch";
+    private const string Repository = "kcgteam/kcg-notch";
     public const string Latest = $"https://api.github.com/repos/{Repository}/releases/latest";
     /// <summary>Halaman unduhan untuk dibuka di peramban.</summary>
     public const string Page = $"https://github.com/{Repository}/releases/latest";

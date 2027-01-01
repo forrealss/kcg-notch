@@ -6,7 +6,7 @@
 
 Asisten pribadi di tepi atas layar, untuk Windows dan Linux.
 
-**[Unduh untuk Windows](https://github.com/forrealss/kcg-notch/releases/latest)** · [Semua rilis, termasuk Linux](https://github.com/forrealss/kcg-notch/releases) · [Ringkasan lengkap](SUMMARY-PERSONAL-ASSISTANT.md)
+**[Unduh untuk Windows](https://github.com/kcgteam/kcg-notch/releases/latest)** · [Semua rilis, termasuk Linux](https://github.com/kcgteam/kcg-notch/releases) · [Ringkasan lengkap](SUMMARY-PERSONAL-ASSISTANT.md)
 
 <img src="docs/gambar/spotlight.png" width="760" alt="Spotlight menambahkan tugas belanja untuk besok jam 10">
 
@@ -39,7 +39,7 @@ Gambar di atas memakai data contoh dan tampilan berbahasa Inggris. Bahasa Indone
 
 Butuh Windows 11, atau Windows 10 versi 2004 ke atas, 64-bit.
 
-1. Buka [rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest), lalu unduh berkas `KcgNotch-...-setup.exe`.
+1. Buka [rilis terbaru](https://github.com/kcgteam/kcg-notch/releases/latest), lalu unduh berkas `KcgNotch-...-setup.exe`.
 2. Klik dua kali berkasnya. Bila muncul "Windows protected your PC", klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena pemasangnya belum punya tanda tangan digital.
 3. Pilih bahasa, lalu klik **Pasang**.
 
@@ -47,7 +47,7 @@ Tidak perlu hak administrator. Versi baru ditawarkan otomatis. Pengguna HanzDeck
 
 ## Memasang di Linux (beta)
 
-Butuh Linux 64-bit dengan X11, atau Wayland dengan XWayland. Unduh `KcgNotch-...-linux-x64.tar.gz` dari [daftar rilis](https://github.com/forrealss/kcg-notch/releases), buka arsipnya, lalu jalankan `./pasang.sh` tanpa `sudo`.
+Butuh Linux 64-bit dengan X11, atau Wayland dengan XWayland. Unduh `KcgNotch-...-linux-x64.tar.gz` dari [daftar rilis](https://github.com/kcgteam/kcg-notch/releases), buka arsipnya, lalu jalankan `./pasang.sh` tanpa `sudo`.
 
 Versi ini baru diuji otomatis dengan layar tiruan, belum di desktop Linux asli. Perbedaannya dengan Windows ada di [LINUX.md](LINUX.md).
 
@@ -67,7 +67,7 @@ Di Linux, Spotlight dibuka dengan `Ctrl+Alt+F`. Semua pintasan bisa diubah di Pe
 Butuh .NET SDK 10.0.400 atau yang lebih baru di versi 10.0.
 
 ```sh
-git clone https://github.com/forrealss/kcg-notch.git
+git clone https://github.com/kcgteam/kcg-notch.git
 cd kcg-notch
 dotnet build Lekuk.slnx
 dotnet test tests/Lekuk.Tests

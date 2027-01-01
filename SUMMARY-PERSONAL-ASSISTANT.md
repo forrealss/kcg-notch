@@ -8,7 +8,7 @@ KCG Notch menempatkan asisten pribadi di tepi atas layar. Jadwal, tugas, musik, 
 | Windows | Windows 11, atau Windows 10 versi 2004 ke atas, 64-bit |
 | Linux | Masih beta, 64-bit, X11 atau Wayland dengan XWayland |
 | Bahasa | Indonesia, Inggris, Melayu, Spanyol, Rusia |
-| Unduh | [Rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) |
+| Unduh | [Rilis terbaru](https://github.com/kcgteam/kcg-notch/releases/latest) |
 
 Sebelumnya bernama **HanzDeck**. Di kode, proyek ini masih memakai nama pertamanya, **Lekuk**.
 
@@ -91,7 +91,7 @@ Di Linux, Spotlight dibuka dengan `Ctrl+Alt+F`.
 
 ### Windows
 
-1. Buka [rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) dan unduh `KcgNotch-1.8.0-setup.exe`. Angkanya mengikuti versi terbaru.
+1. Buka [rilis terbaru](https://github.com/kcgteam/kcg-notch/releases/latest) dan unduh `KcgNotch-1.8.0-setup.exe`. Angkanya mengikuti versi terbaru.
 2. Klik dua kali berkasnya.
 3. Bila muncul "Windows protected your PC", klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena KCG Notch belum punya tanda tangan digital.
 4. Pilih bahasa, lalu klik **Pasang**.
@@ -105,7 +105,7 @@ Tidak perlu hak administrator atau aplikasi tambahan.
 
 ### Linux (beta)
 
-1. Buka [daftar rilis](https://github.com/forrealss/kcg-notch/releases), lalu unduh berkas `.tar.gz` dan `.sha256` dari rilis Linux terbaru.
+1. Buka [daftar rilis](https://github.com/kcgteam/kcg-notch/releases), lalu unduh berkas `.tar.gz` dan `.sha256` dari rilis Linux terbaru.
 2. Jalankan perintah ini di folder unduhan, tanpa `sudo`:
 
    ```sh
@@ -125,7 +125,7 @@ Beberapa fitur butuh paket tambahan. Daftarnya ada di halaman rilis Linux.
 Butuh Git dan .NET SDK 10.0.400 atau yang lebih baru di versi 10.0.
 
 ```sh
-git clone https://github.com/forrealss/kcg-notch.git
+git clone https://github.com/kcgteam/kcg-notch.git
 cd kcg-notch
 dotnet build Lekuk.slnx
 dotnet test tests/Lekuk.Tests

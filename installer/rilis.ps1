@@ -2,7 +2,7 @@
 # Berkas ini sengaja hanya memakai huruf ASCII, karena Windows PowerShell 5.1 membaca berkas tanpa BOM sebagai ANSI.
 param([string]$Versi, [string]$Catatan, [string]$Dotnet = 'C:\Program Files\dotnet\dotnet.exe')
 $ErrorActionPreference = 'Stop'
-$repo = 'forrealss/kcg-notch'
+$repo = 'kcgteam/kcg-notch'
 Set-Location (Split-Path $PSScriptRoot)
 
 # Yang dirilis harus sama dengan kode yang tersimpan di GitHub.
