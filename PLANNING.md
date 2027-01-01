@@ -363,6 +363,16 @@ Belum diuji: menyalin gambar lewat clipboard sungguhan, FPS gerakan baru di laya
 
 Belum diuji: menutup aplikasi lewat tombolnya, dan panelnya di layar asli.
 
+### Versi 1.6.0 (1 Januari 2027, 769 tes lulus): lirik layar penuh, kunci yang mudah dibuka, dan pembaca kalimat baru
+
+- Lirik terkunci tetap tembus klik, tetapi tombol Buka kunci muncul saat ditunjuk. Jendela tembus klik tidak menerima kabar mouse, jadi letaknya ditanyakan tiap 80 ms, hanya selama terkunci atau layar penuh. Juga lewat Ctrl+Alt+K dan halaman Musik.
+- Lirik layar penuh (`LyricsFull`, `LyricsSizing`) berada di belakang notch, bar, Dock, dan taskbar. Latar baru: warna lagu.
+- Pembaca kalimat untuk tugas, pengingat, dan uang ditulis ulang (`QuickGrammar`): rentang tanggal, beberapa jam sehari, kata bilangan, dan zona waktu.
+- Tata letak tahan teks panjang, dan dropdown bar atas tetap di depan aplikasi yang dipin.
+- Pemeriksa: `lirik-layar` memakai jendela sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`; hasilnya di `periksa-lirik.txt`.
+
+Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
+
 ## Sumber
 
 - Claude Code hooks: https://code.claude.com/docs/en/hooks

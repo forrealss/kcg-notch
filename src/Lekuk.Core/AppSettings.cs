@@ -16,8 +16,8 @@ public enum NotchStyle { Attached, Floating }
 /// <summary>Glass memakai wallpaper yang diburamkan.</summary>
 public enum NotchBackdrop { Plain, Glass }
 public enum EyeStyle { Glow, Classic }
-/// <summary>Latar lirik melayang; None hanya hurufnya.</summary>
-public enum LyricsBack { None, Glass, Solid }
+/// <summary>Latar lirik melayang; None hanya hurufnya, Song memakai warna sampulnya.</summary>
+public enum LyricsBack { None, Glass, Solid, Song }
 public enum LyricsInk { White, Accent, Cover }
 /// <summary>Kapan sampul dan tombol musik tampil di atas lirik melayang.</summary>
 public enum LyricsHeader { Hover, Always, Never }
@@ -138,6 +138,8 @@ public sealed class AppSettings
     public int LyricsOffsetMs { get; set; }
     public bool FloatingLyrics { get; set; }
     public bool FloatingLyricsLocked { get; set; }
+    /// <summary>Memenuhi layar tempatnya berada. Letak dan lebar biasanya tetap tersimpan.</summary>
+    public bool LyricsFull { get; set; }
     public double? FloatingLyricsX { get; set; }
     public double? FloatingLyricsY { get; set; }
     public LyricsBack LyricsBack { get; set; } = LyricsBack.None;

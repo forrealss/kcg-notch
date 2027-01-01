@@ -2,7 +2,7 @@
 
 Daftar resmi fitur yang sudah dan belum sama. Setiap perubahan fitur di Windows wajib dicatat di sini, pada commit yang sama atau sebelum rilis. Caranya ada di `.claude/skills/sinkron-linux/SKILL.md`.
 
-Terakhir diperiksa untuk versi 1.5.2
+Terakhir diperiksa untuk versi 1.6.0
 
 Status yang dipakai:
 
@@ -79,6 +79,7 @@ Status yang dipakai:
 | `HotkeyAction.ReadText` | Sebagian | Butuh `tesseract-ocr`. Belum dicoba di desktop asli. |
 | `HotkeyAction.Translate` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.Today` | Sebagian | Belum dicoba di desktop asli. |
+| `HotkeyAction.LyricsLock` | Sebagian | Belum dicoba di desktop asli. |
 
 ## Bagian lain
 
@@ -93,7 +94,7 @@ Status yang dipakai:
 | Peringatan, HUD, dan mata notch | Sebagian | Mata tidak terpejam saat sandi diketik, karena jenis kolom di aplikasi lain tidak terbaca. Belum dicoba di desktop asli. |
 | Mengganti indikator volume bawaan | Sebagian | Hanya bila desktopnya belum memegang tombol volume. GNOME dan KDE biasanya memegangnya. |
 | Status AI coding | Sebagian | Butuh `/usr/bin/curl`. Belum dicoba di desktop asli. |
-| Lirik dan lirik melayang | Sebagian | Belum dicoba di desktop asli. |
+| Lirik dan lirik melayang | Sebagian | Tombol Buka kunci dan tombol layar penuh muncul menurut letak mouse, yang di Wayland hanya terbaca di atas jendela XWayland; kuncinya tetap bisa dibuka dari halaman Musik, Pengaturan, atau tray. Belum dicoba di desktop asli. |
 | Perkenalan, tur, dan sapaan | Sebagian | Belum dicoba di desktop asli. |
 | Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `hanzdeck --tutup` atau klik kanan ikon aplikasinya. |
 | Dock dan Stage | Sebagian | Animasi memperkecil jendela digambar desktopnya sendiri. Jendela aplikasi Wayland tidak terlihat. Belum dicoba di desktop asli. |
@@ -116,5 +117,5 @@ Yang terbaru di atas. Tulis versi, perubahannya, dan apa yang perlu dibuat di Li
 
 | Versi | Perubahan di Windows | Yang perlu dibuat di Linux |
 | --- | --- | --- |
-| Setelah 1.5.2 | Dropdown bar atas tetap di depan saat aplikasi yang dipin naik lagi. | Pengaturan urutan HWND khusus Windows. Uji buka ulang menu di atas aplikasi yang dipin pada X11 dan Wayland. Bila tertutup, perbaiki urutan popup Avalonia. |
-| Setelah 1.5.2 | Kompilasi ulang berpemandu (`TieredPGO`) dimatikan supaya animasi pertama lebih ringan. | Ukur dulu animasi pertama di desktop Linux asli. Bila sama beratnya, matikan juga di `Lekuk.App.Linux.csproj`. |
+| 1.6.0 | Dropdown bar atas tetap di depan saat aplikasi yang dipin naik lagi. | Pengaturan urutan HWND khusus Windows. Uji buka ulang menu di atas aplikasi yang dipin pada X11 dan Wayland. Bila tertutup, perbaiki urutan popup Avalonia. |
+| 1.6.0 | Kompilasi ulang berpemandu (`TieredPGO`) dimatikan supaya animasi pertama lebih ringan. | Ukur dulu animasi pertama di desktop Linux asli. Bila sama beratnya, matikan juga di `Lekuk.App.Linux.csproj`. |

@@ -141,7 +141,7 @@ public partial class SettingsWindow
         HotkeyAction.PinNotch => "Sematkan notch", HotkeyAction.AskAi => "Tanya AI", HotkeyAction.Capture => "Tangkap layar", HotkeyAction.CaptureFull => "Tangkap seluruh layar",
         HotkeyAction.CaptureArea => "Tangkap area", HotkeyAction.Search => "Cari", HotkeyAction.ControlCenter => "Pusat Kontrol", HotkeyAction.Launcher => "Peluncur aplikasi",
         HotkeyAction.Shelf => "Rak dan clipboard", HotkeyAction.PowerMenu => "Menu daya", HotkeyAction.Prompter => "Mulai atau jeda prompter",
-        HotkeyAction.ReadText => "Salin teks dari layar", HotkeyAction.Translate => "Terjemahan", HotkeyAction.Today => "Hari ini", _ => "Kunci Windows",
+        HotkeyAction.ReadText => "Salin teks dari layar", HotkeyAction.Translate => "Terjemahan", HotkeyAction.Today => "Hari ini", HotkeyAction.LyricsLock => "Kunci atau buka lirik melayang", _ => "Kunci Windows",
     };
 
     private void BuildCapture()

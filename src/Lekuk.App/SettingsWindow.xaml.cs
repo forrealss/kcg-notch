@@ -576,17 +576,19 @@ public partial class SettingsWindow : Window
         Range("Koreksi waktu lirik", -5000, 5000, 100, T(" ms"), s.LyricsOffsetMs, (x, v) => x.LyricsOffsetMs = v, 74);
         Header("Lirik melayang");
         Toggle("Tampilkan lirik melayang", s.FloatingLyrics, (x, v) => x.FloatingLyrics = v);
-        Choice("Latar lirik", [("Tanpa latar, hanya teks", LyricsBack.None), ("Kaca dari sampul lagu", LyricsBack.Glass), ("Polos", LyricsBack.Solid)], s.LyricsBack, (x, v) => { x.LyricsBack = v; Dispatcher.BeginInvoke(Build); });
+        Toggle("Kunci lirik melayang (klik tembus)", s.FloatingLyricsLocked, (x, v) => x.FloatingLyricsLocked = v);
+        Note("Selama tidak dikunci, liriknya bisa diseret. Saat terkunci, arahkan mouse ke liriknya lalu klik Buka kunci. Pintasan keyboard, halaman Musik, dan klik kanan ikon HanzDeck di dekat jam juga bisa membukanya.");
+        Toggle("Lirik layar penuh", s.LyricsFull, (x, v) => { x.LyricsFull = v; Dispatcher.BeginInvoke(Build); });
+        Note("Klik dua kali pada liriknya untuk berganti antara layar penuh dan ukuran biasa. Di layar penuh, tombolnya ada di tengah bawah.");
+        Choice("Latar lirik", [("Transparan, hanya teks", LyricsBack.None), ("Warna lagu", LyricsBack.Song), ("Kaca dari sampul lagu", LyricsBack.Glass), ("Polos", LyricsBack.Solid)], s.LyricsBack, (x, v) => { x.LyricsBack = v; Dispatcher.BeginInvoke(Build); });
         if (s.LyricsBack != LyricsBack.None) Range("Kepekatan latar lirik", 20, 100, 5, "%", s.LyricsBackOpacity, (x, v) => x.LyricsBackOpacity = v);
         Choice("Warna huruf", [("Putih", LyricsInk.White), ("Warna aksen", LyricsInk.Accent), ("Warna sampul", LyricsInk.Cover)], s.LyricsInk, (x, v) => x.LyricsInk = v);
         Choice("Sampul dan tombol musik", [("Saat ditunjuk", LyricsHeader.Hover), ("Selalu", LyricsHeader.Always), ("Tidak ditampilkan", LyricsHeader.Never)], s.LyricsHeader, (x, v) => x.LyricsHeader = v);
         Choice("Baris yang tampil", [("1", 1), ("3", 3), ("5", 5), ("7", 7)], s.LyricsLines, (x, v) => x.LyricsLines = v);
         Range("Ukuran huruf lirik", 18, 44, 1, " px", s.LyricsSize, (x, v) => x.LyricsSize = v);
-        Range("Lebar lirik", 420, 1100, 20, " px", s.LyricsWidth, (x, v) => x.LyricsWidth = v, 74);
+        if (!s.LyricsFull) Range("Lebar lirik", 420, 1100, 20, " px", s.LyricsWidth, (x, v) => x.LyricsWidth = v, 74);
         Toggle("Rata tengah", s.LyricsCentered, (x, v) => x.LyricsCentered = v);
         Toggle("Buramkan baris lain", s.LyricsBlur, (x, v) => x.LyricsBlur = v);
-        Toggle("Kunci lirik melayang (klik tembus)", s.FloatingLyricsLocked, (x, v) => x.FloatingLyricsLocked = v);
-        Note("Selama tidak dikunci, liriknya bisa diseret ke mana saja. Kuncinya juga bisa dibuka dengan klik kanan ikon HanzDeck di dekat jam.");
     }
 
     private void BuildAi()

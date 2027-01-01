@@ -65,6 +65,7 @@
                             <TextBlock x:Name="Offset" Style="{StaticResource Dim}" FontSize="12" MinWidth="54" TextAlignment="Center" VerticalAlignment="Center" />
                             <Button x:Name="Later" Style="{StaticResource IconButton}" Content="&#xE710;" FontSize="11" Width="26" ToolTip="{ui:T 'Lirik lebih lambat'}" AutomationProperties.Name="{ui:T 'Lirik lebih lambat'}" />
                         </StackPanel>
+                        <ToggleButton x:Name="FloatingLock" Style="{StaticResource IconButton}" Content="&#xE72E;" FontSize="13" Width="30" />
                         <ToggleButton x:Name="Floating" Style="{StaticResource IconButton}" Content="&#xE90A;" ToolTip="{ui:T 'Lirik melayang'}" AutomationProperties.Name="{ui:T 'Lirik melayang'}" />
                     </StackPanel>
                 </Grid>

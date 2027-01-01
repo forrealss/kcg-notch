@@ -28,6 +28,7 @@ public partial class MusicPage : PageView
         Earlier.Click += (_, _) => App.Settings.Update(s => s.LyricsOffsetMs -= 100);
         Later.Click += (_, _) => App.Settings.Update(s => s.LyricsOffsetMs += 100);
         Floating.WhenToggled(on => App.Settings.Update(s => s.FloatingLyrics = on));
+        FloatingLock.WhenToggled(on => App.Settings.Update(s => s.FloatingLyricsLocked = on));
         OpenPlayer.Click += (_, _) => Shell.Open(App.Settings.Current.MusicWebUrl);
 
         Seek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _dragging = true));
@@ -93,6 +94,12 @@ public partial class MusicPage : PageView
         Total.Text = media.Duration > TimeSpan.Zero ? Format(media.Duration) : "";
         Floating.IsChecked = settings.FloatingLyrics;
         Floating.SetResourceReference(ForegroundProperty, settings.FloatingLyrics ? "Accent" : "Fg");
+        FloatingLock.Show(settings.FloatingLyrics);
+        FloatingLock.IsChecked = settings.FloatingLyricsLocked;
+        FloatingLock.SetResourceReference(ForegroundProperty, settings.FloatingLyricsLocked ? "Accent" : "Fg");
+        string lockName = settings.FloatingLyricsLocked ? T("Buka kunci lirik melayang") : T("Kunci lirik melayang");
+        FloatingLock.ToolTip = lockName;
+        AutomationProperties.SetName(FloatingLock, lockName);
         Offset.Text = settings.LyricsOffsetMs == 0 ? T("Lirik pas") : $"{L.Fixed((settings.LyricsOffsetMs / 1000.0).ToString("+0.0;-0.0", Culture))} {T("dtk")}";
         OffsetPanel.Visibility = App.Media.Lyrics is { IsSynced: true } ? Visibility.Visible : Visibility.Collapsed;
         ShowPosition();

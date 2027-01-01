@@ -49,6 +49,11 @@ public partial class NotchWindow
                 if (Controller.IsOpen) ((ControlPage)View(NotchPage.Control)).ShowPower(true);
                 break;
             case HotkeyAction.LockScreen: PowerActions.Lock(); break;
+            case HotkeyAction.LyricsLock:
+                if (!_app.Settings.Current.FloatingLyrics) break;
+                _app.Settings.Update(s => s.FloatingLyricsLocked = !s.FloatingLyricsLocked);
+                _app.Hud.Show(new("\uE72E", _app.Settings.Current.FloatingLyricsLocked ? T("Lirik dikunci") : T("Kunci lirik dibuka")));
+                break;
             case HotkeyAction.Prompter:
                 if (!Controller.IsOpen || _page != NotchPage.Prompter) OpenPage(NotchPage.Prompter);
                 _app.Prompter.Toggle();

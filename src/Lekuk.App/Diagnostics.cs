@@ -63,7 +63,9 @@ public static class Diagnostics
         await Task.Delay(300);
         foreach (var page in app.Settings.Current.Pages) await Page(page, "isi");
         app.Settings.Update(s => s.MusicStyle = MusicStyle.Cassette);
+        app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked) = (true, true));
         await Page(NotchPage.Music, "kaset");
+        app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked) = (false, false));
         app.Settings.Update(s => s.MusicStyle = new AppSettings().MusicStyle);
         app.Media.ShowLyrics(Core.Media.Lyrics.FromPlain(string.Join('\n', Enumerable.Range(1, 14).Select(i => i % 5 == 0 ? "" : $"Baris ke-{i} dari lirik yang tidak punya penanda waktu"))), LyricsState.Found);
         await Page(NotchPage.Music, "lirik-polos");
@@ -256,6 +258,10 @@ public static class Diagnostics
             ("kaca-kiri", s => (s.LyricsCentered, s.LyricsInk, s.LyricsLines) = (false, LyricsInk.Cover, 7)),
             ("polos", s => (s.LyricsBack, s.LyricsCentered, s.LyricsInk, s.LyricsLines, s.LyricsHeader) = (LyricsBack.Solid, true, LyricsInk.Accent, 3, LyricsHeader.Hover)),
             ("satu", s => (s.LyricsBack, s.LyricsInk, s.LyricsLines) = (LyricsBack.None, LyricsInk.White, 1)),
+            ("terkunci-ditunjuk", s => (s.LyricsBack, s.LyricsLines, s.FloatingLyricsLocked) = (LyricsBack.Song, 5, true)),
+            ("penuh-terkunci-ditunjuk", s => s.LyricsFull = true),
+            ("penuh-warna-ditunjuk", s => (s.LyricsBackOpacity, s.FloatingLyricsLocked) = (100, false)),
+            ("penuh-transparan", s => (s.LyricsBack, s.LyricsLines) = (LyricsBack.None, 7)),
         })
         {
             app.Settings.Update(s => { s.FloatingLyrics = true; change(s); });
@@ -278,6 +284,9 @@ public static class Diagnostics
         app.Settings.Replace(before);
         app.Media.ShowLyrics(SampleData.Lyrics, LyricsState.Found);
         }
+
+        // Jendela sungguhan, jadi hanya di desktop Windows terpisah yang tidak terlihat.
+        if (Wanted("lirik-layar") && Environment.GetEnvironmentVariable("LEKUK_TERSEMBUNYI") == "1") File.WriteAllLines(Path.Combine(folder, "periksa-lirik.txt"), await FloatingAsync());
 
         await Docking.DockSamples.RunAsync(app, Wanted, Save);
         await DeskAsync();
@@ -452,6 +461,70 @@ public static class Diagnostics
             }
         }
 
+        async Task<List<string>> FloatingAsync()
+        {
+            var lines = new List<string>();
+            void Check(string name, bool ok, string detail = "") => lines.Add($"{(ok ? "OK   " : "GAGAL")} {name} {detail}");
+            app.Settings.Update(s => (s.FloatingLyrics, s.FloatingLyricsLocked, s.LyricsBack) = (true, true, LyricsBack.Song));
+            app.Media.Set(app.Media.Current! with { IsPlaying = true, Position = TimeSpan.FromSeconds(84), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+            app.Media.ShowLyrics(SampleData.Song, LyricsState.Found);
+            (int X, int Y) mouse = (1, 1);
+            var lyrics = new FloatingLyrics(app) { Mouse = () => mouse };
+            lyrics.Update();
+            nint handle = new System.Windows.Interop.WindowInteropHelper(lyrics).Handle;
+            var unlock = (Button)Probe.Named(lyrics, "Unlock");
+            string State() => $"{Platform.OverlayWindow.IsClickThrough(handle)} {unlock.Opacity:0}";
+            (int X, int Y) At(FrameworkElement on) { var p = Native.ToScreen(on, new Point(on.ActualWidth / 2, on.ActualHeight / 2)); return ((int)p.X, (int)p.Y); }
+            (int, int, int, int) Area() { var (from, to) = (Native.ToScreen(lyrics, default), Native.ToScreen(lyrics, new Point(lyrics.ActualWidth, lyrics.ActualHeight))); return ((int)from.X, (int)from.Y, (int)Math.Round(to.X - from.X), (int)Math.Round(to.Y - from.Y)); }
+            var usual = Area();
+            foreach (bool full in new[] { false, true })
+            {
+                app.Settings.Update(s => s.LyricsFull = full);
+                mouse = (1, 1);
+                await Task.Delay(700);
+                string away = State();
+                mouse = At(unlock) is var button && full ? (button.X, button.Y - 60) : At(lyrics);
+                await Task.Delay(500);
+                string near = State();
+                mouse = button;
+                await Task.Delay(300);
+                string on = State();
+                Check($"tombol buka kunci muncul di dekat mouse dan bisa diklik{(full ? ", layar penuh" : "")}", (away, near, on) == ("True 0", "True 1", "False 1"), $"{away} | {near} | {on}");
+            }
+            var main = Platform.DisplayInfo.Primary();
+            Check("lirik menutupi seluruh layar", Area() == (main.Left, main.Top, main.Width, main.Height), $"{Area()} {main}");
+            Check("lirik layar penuh di belakang notch", Platform.OverlayWindow.IsAbove(new System.Windows.Interop.WindowInteropHelper(window).Handle, handle));
+            Save(lyrics, "lirik-layar-penuh");
+
+            mouse = (1, 1);
+            var self = Process.GetCurrentProcess();
+            foreach (var back in new[] { LyricsBack.Song, LyricsBack.None, LyricsBack.Glass })
+            {
+                app.Settings.Update(s => s.LyricsBack = back);
+                await Measure($"layar penuh {back}");
+            }
+            app.Settings.Update(s => (s.LyricsFull, s.LyricsBack) = (false, LyricsBack.None));
+            await Task.Delay(300);
+            Check("letak semula kembali", Area() == usual, $"{usual} {Area()}");
+            await Measure("ukuran biasa None");
+            app.Settings.Update(s => s.FloatingLyrics = false);
+            await Measure("mati");
+            lyrics.Close();
+            return lines;
+
+            async Task Measure(string name)
+            {
+                app.Media.Set(app.Media.Current! with { Position = TimeSpan.FromSeconds(80), PositionAt = DateTimeOffset.Now }, SampleData.Cover());
+                lyrics.Update();
+                await Task.Delay(800);
+                self.Refresh();
+                var (cpu, clock) = (self.TotalProcessorTime, Stopwatch.StartNew());
+                await Task.Delay(5000);
+                self.Refresh();
+                lines.Add($"CPU   {name}: {(self.TotalProcessorTime - cpu) / clock.Elapsed * 100:0.0}% dari satu inti");
+            }
+        }
+
         // Hal yang tidak terlihat di gambar.
         async Task<List<string>> CheckAsync()
         {
@@ -513,6 +586,15 @@ public static class Diagnostics
             press();
             await Task.Delay(300);
             string freed = $"{label()} {Through()}";
+            app.Settings.Update(s => s.FloatingLyricsLocked = true);
+            bool again = Through();
+            Probe.Click((Button)Probe.Named(floating, "Unlock"));
+            Check("kunci lirik melayang dibuka dari tombolnya sendiri", again && !Through() && !app.Settings.Current.FloatingLyricsLocked, $"{again} {Through()}");
+            double usual = floating.Width;
+            app.Settings.Update(s => s.LyricsFull = true);
+            double whole = floating.Width;
+            app.Settings.Update(s => s.LyricsFull = false);
+            Check("lirik layar penuh kembali ke ukuran semula", (whole, floating.Width) == (1280, usual), $"{usual} {whole} {floating.Width}");
             app.Settings.Update(s => s.FloatingLyrics = false);
             Check("kunci lirik melayang dibuka dari menu ikon", (locked, freed, shown()) == (T("Buka kunci lirik melayang") + " True", T("Kunci lirik melayang") + " False", false), $"{locked} | {freed} | {shown()}");
             floating.Close();

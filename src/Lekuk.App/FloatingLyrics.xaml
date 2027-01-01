@@ -12,6 +12,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Border x:Name="Header" Height="52" CornerRadius="18" Padding="7,0,6,0" Margin="0,0,0,8" VerticalAlignment="Top">
                 <DockPanel>
@@ -27,5 +28,12 @@
             </Border>
             <ui:LyricStack x:Name="Words" Grid.Row="1" />
         </Grid>
+        <Button x:Name="Unlock" Style="{StaticResource SoftButton}" Background="#F0101116" Foreground="White" Padding="13,8" Focusable="False" Opacity="0" IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,24,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE72E;" FontSize="13" Margin="0,0,8,0" />
+                <TextBlock Text="{ui:T 'Buka kunci'}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock x:Name="UnlockKeys" FontSize="12" Opacity="0.65" Margin="9,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight" />
+            </StackPanel>
+        </Button>
     </Grid>
 </Window>
