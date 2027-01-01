@@ -4,7 +4,7 @@
 
 Tombol Menu Mulai di Dock dan bar atas kini membuka Spotlight.
 
-Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/forrealss/kcg-notch/releases/latest).
+Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/kcgteam/kcg-notch/releases/latest).
 
 ## Pasang
 
@@ -45,7 +45,7 @@ Semuanya opsional. Tanpa program ini, KCG Notch tetap jalan dan hanya fitur itu 
 - Di Wayland, tombol Buka kunci pada lirik melayang bisa tidak muncul. Kuncinya tetap bisa dibuka dari halaman Musik di notch atau Pengaturan
 - Ikon tray di GNOME butuh ekstensi AppIndicator, yang sudah ada di Ubuntu
 
-Daftar lengkapnya di [LINUX.md](https://github.com/forrealss/kcg-notch/blob/@TAG@/LINUX.md).
+Daftar lengkapnya di [LINUX.md](https://github.com/kcgteam/kcg-notch/blob/@TAG@/LINUX.md).
 
 ## Tolong dicoba
 
@@ -59,4 +59,4 @@ Daftar lengkapnya di [LINUX.md](https://github.com/forrealss/kcg-notch/blob/@TAG
 8. Spotlight dengan Ctrl+Alt+F: langsung bisa diketik, menutup dengan Esc atau klik di luar, dan panah bawah membuka semua aplikasi
 9. Layar penuh, dua monitor, atau skala layar selain 100%
 
-[**Laporkan di sini**](https://github.com/forrealss/kcg-notch/issues/new?title=Linux%3A%20&body=Distro%20dan%20versi%3A%0ADesktop%20%28GNOME%2FKDE%2Flainnya%29%3A%0AX11%20atau%20Wayland%20%28echo%20%24XDG_SESSION_TYPE%29%3A%0ASkala%20layar%20dan%20jumlah%20monitor%3A%0A%0AYang%20terjadi%3A%0A%0AYang%20diharapkan%3A%0A%0AIsi%20~%2F.local%2Fshare%2Fkcgnotch%2Fgalat.txt%20bila%20ada%3A%0A). Sertakan tangkapan layar bila bisa.
+[**Laporkan di sini**](https://github.com/kcgteam/kcg-notch/issues/new?title=Linux%3A%20&body=Distro%20dan%20versi%3A%0ADesktop%20%28GNOME%2FKDE%2Flainnya%29%3A%0AX11%20atau%20Wayland%20%28echo%20%24XDG_SESSION_TYPE%29%3A%0ASkala%20layar%20dan%20jumlah%20monitor%3A%0A%0AYang%20terjadi%3A%0A%0AYang%20diharapkan%3A%0A%0AIsi%20~%2F.local%2Fshare%2Fkcgnotch%2Fgalat.txt%20bila%20ada%3A%0A). Sertakan tangkapan layar bila bisa.
