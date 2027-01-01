@@ -1,16 +1,16 @@
 [Desktop Entry]
 Type=Application
-Name=HanzDeck
+Name=KCG Notch
 Comment=Interactive notch for the desktop
 Comment[id]=Notch interaktif untuk desktop
 Exec="@BERKAS@"
-Icon=hanzdeck
+Icon=kcgnotch
 Terminal=false
 Categories=Utility;
-StartupWMClass=hanzdeck
+StartupWMClass=kcgnotch
 Actions=Tutup;
 
 [Desktop Action Tutup]
-Name=Quit HanzDeck
-Name[id]=Tutup HanzDeck
+Name=Quit KCG Notch
+Name[id]=Tutup KCG Notch
 Exec="@BERKAS@" --tutup

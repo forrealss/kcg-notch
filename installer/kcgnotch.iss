@@ -1,28 +1,28 @@
-﻿; Installer HanzDeck untuk satu pengguna, tanpa hak administrator. Dibuat lewat buat.ps1, yang mengisi Versi, Sumber, dan Hasil.
+﻿; Installer KCG Notch untuk satu pengguna, tanpa hak administrator. Dibuat lewat buat.ps1, yang mengisi Versi, Sumber, dan Hasil.
 
 [Setup]
 AppId={{6B0E2C5D-8F43-4E1C-9C57-3D2A7F10B6E4}
-AppName=HanzDeck
+AppName=KCG Notch
 AppVersion={#Versi}
-AppVerName=HanzDeck {#Versi}
-AppPublisher=HanzDeck
+AppVerName=KCG Notch {#Versi}
+AppPublisher=KCG Notch
 VersionInfoVersion={#Versi}
 SetupArchitecture=x64
 MinVersion=10.0.19041
 PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\HanzDeck
+DefaultDirName={localappdata}\Programs\KcgNotch
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 AlwaysShowDirOnReadyPage=yes
-SetupMutex=HanzDeck.Setup
-; HanzDeck ditutup lewat --tutup di bawah; pilihan ini hanya cadangan bila berkasnya masih dipakai.
+SetupMutex=KcgNotch.Setup
+; KCG Notch ditutup lewat --tutup di bawah; pilihan ini hanya cadangan bila berkasnya masih dipakai.
 ; Pemasangan yang dibatalkan di tengah jalan meninggalkan berkas campuran, jadi hanya bisa dibatalkan sebelum mulai.
 AllowCancelDuringInstall=no
 CloseApplications=yes
 RestartApplications=no
-UninstallDisplayName=HanzDeck
-UninstallDisplayIcon={app}\HanzDeck.exe
-SetupIconFile=..\src\Lekuk.App\Aset\hanzdeck.ico
+UninstallDisplayName=KCG Notch
+UninstallDisplayIcon={app}\KcgNotch.exe
+SetupIconFile=..\src\Lekuk.App\Aset\kcgnotch.ico
 WizardStyle=modern dynamic
 WizardImageFile=gambar\samping.png
 WizardImageFileDynamicDark=gambar\samping.png
@@ -33,7 +33,7 @@ ShowLanguageDialog=yes
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir={#Hasil}
-OutputBaseFilename=HanzDeck-{#Versi}-setup
+OutputBaseFilename=KcgNotch-{#Versi}-setup
 
 [Languages]
 Name: "id"; MessagesFile: "bahasa\Indonesian.isl"
@@ -56,7 +56,7 @@ id.UninstallAppFullTitle=Hapus %1
 id.SelectLanguageTitle=Pilih bahasa
 id.SelectLanguageLabel=Bahasa untuk pemasangan ini:
 id.ExitSetupTitle=Batalkan pemasangan
-id.ExitSetupMessage=HanzDeck belum terpasang. Bila keluar sekarang, tidak ada yang dipasang.%n%nKeluar?
+id.ExitSetupMessage=KCG Notch belum terpasang. Bila keluar sekarang, tidak ada yang dipasang.%n%nKeluar?
 id.WizardReady=Siap memasang
 id.ReadyLabel1=[name] siap dipasang di komputer Anda.
 id.ReadyLabel2a=Klik Pasang untuk melanjutkan.
@@ -75,31 +75,36 @@ id.UninstalledAll=%1 sudah dihapus dari komputer Anda.
 id.ButtonOK=OK
 
 [CustomMessages]
-id.HapusData=Hapus juga data Anda di HanzDeck (tugas, catatan, pengaturan, dan API key)?%n%nPilih Tidak jika Anda berencana memasang HanzDeck lagi.
-en.HapusData=Also delete your HanzDeck data (tasks, notes, settings and API keys)?%n%nChoose No if you plan to install HanzDeck again.
-ms.HapusData=Padam juga data HanzDeck anda (tugasan, nota, tetapan dan kunci API)?%n%nPilih Tidak jika anda bercadang untuk memasang HanzDeck semula.
-ru.HapusData=Удалить также ваши данные HanzDeck (задачи, заметки, настройки и ключи API)?%n%nВыберите «Нет», если собираетесь установить HanzDeck снова.
-es.HapusData=¿Eliminar también sus datos de HanzDeck (tareas, notas, configuración y claves de API)?%n%nElija No si piensa volver a instalar HanzDeck.
+id.HapusData=Hapus juga data Anda di KCG Notch (tugas, catatan, pengaturan, dan API key)?%n%nPilih Tidak jika Anda berencana memasang KCG Notch lagi.
+en.HapusData=Also delete your KCG Notch data (tasks, notes, settings and API keys)?%n%nChoose No if you plan to install KCG Notch again.
+ms.HapusData=Padam juga data KCG Notch anda (tugasan, nota, tetapan dan kunci API)?%n%nPilih Tidak jika anda bercadang untuk memasang KCG Notch semula.
+ru.HapusData=Удалить также ваши данные KCG Notch (задачи, заметки, настройки и ключи API)?%n%nВыберите «Нет», если собираетесь установить KCG Notch снова.
+es.HapusData=¿Eliminar también sus datos de KCG Notch (tareas, notas, configuración y claves de API)?%n%nElija No si piensa volver a instalar KCG Notch.
 
 [InstallDelete]
-; Dulu bernama Lekuk; berkas dan pintasan lamanya dibuang saat diperbarui. Lekuk.Core.dll dan Lekuk.Windows.dll masih dipakai:
+; Dulu bernama Lekuk, lalu HanzDeck; berkas dan pintasan lamanya dibuang saat diperbarui. Lekuk.Core.dll dan Lekuk.Windows.dll masih dipakai:
 ; bila dihapus di sini lalu pemasangannya gagal, versi yang lama tidak bisa dibuka lagi.
 Type: files; Name: "{app}\Lekuk.exe"
 Type: files; Name: "{app}\Lekuk.dll"
 Type: files; Name: "{app}\Lekuk.deps.json"
 Type: files; Name: "{app}\Lekuk.runtimeconfig.json"
 Type: files; Name: "{autoprograms}\Lekuk.lnk"
+Type: files; Name: "{app}\HanzDeck.exe"
+Type: files; Name: "{app}\HanzDeck.dll"
+Type: files; Name: "{app}\HanzDeck.deps.json"
+Type: files; Name: "{app}\HanzDeck.runtimeconfig.json"
+Type: files; Name: "{autoprograms}\HanzDeck.lnk"
 
 [Files]
 Source: "{#Sumber}\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\HanzDeck"; Filename: "{app}\HanzDeck.exe"
+Name: "{autoprograms}\KCG Notch"; Filename: "{app}\KcgNotch.exe"
 
 [Run]
-; Bahasa yang dipilih di sini juga menjadi bahasa HanzDeck, kecuali HanzDeck sudah pernah dipakai.
-Filename: "{app}\HanzDeck.exe"; Parameters: "--bahasa {language}"; Description: "{cm:LaunchProgram,HanzDeck}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\HanzDeck.exe"; Flags: nowait skipifnotsilent; Check: WasRunning
+; Bahasa yang dipilih di sini juga menjadi bahasa KCG Notch, kecuali KCG Notch sudah pernah dipakai.
+Filename: "{app}\KcgNotch.exe"; Parameters: "--bahasa {language}"; Description: "{cm:LaunchProgram,KCG Notch}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\KcgNotch.exe"; Flags: nowait skipifnotsilent; Check: WasRunning
 
 [Code]
 var
@@ -110,19 +115,26 @@ begin
   Result := Running;
 end;
 
+{ Program yang terpasang sekarang, yang mungkin masih memakai nama lama. }
+function Current: String;
+begin
+  Result := ExpandConstant('{app}\KcgNotch.exe');
+  if not FileExists(Result) then Result := ExpandConstant('{app}\HanzDeck.exe');
+  if not FileExists(Result) then Result := ExpandConstant('{app}\Lekuk.exe');
+end;
+
 { Versi lama menutup dirinya sendiri: datanya tersimpan dan taskbar kembali lebih dulu. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Exe: String;
   Code: Integer;
 begin
-  Exe := ExpandConstant('{app}\HanzDeck.exe');
-  if not FileExists(Exe) then Exe := ExpandConstant('{app}\Lekuk.exe');
+  Exe := Current;
   Running := FileExists(Exe) and Exec(Exe, '--tutup', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 2);
   Result := '';
 end;
 
-{ Bila pemasangannya gagal, HanzDeck yang tadi ditutup dibuka lagi. }
+{ Bila pemasangannya gagal, KCG Notch yang tadi ditutup dibuka lagi. }
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then Finished := True;
@@ -133,10 +145,10 @@ var
   Code: Integer;
 begin
   if Running and not Finished then
-    Exec(ExpandConstant('{app}\HanzDeck.exe'), '', '', SW_SHOWNORMAL, ewNoWait, Code);
+    Exec(Current, '', '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
-{ Yang pernah diubah di luar folder HanzDeck dikembalikan sebelum berkasnya dihapus. }
+{ Yang pernah diubah di luar folder KCG Notch dikembalikan sebelum berkasnya dihapus. }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Args: String;
@@ -146,7 +158,7 @@ begin
   Args := '--bersihkan';
   if not UninstallSilent and (MsgBox(CustomMessage('HapusData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) then
     Args := Args + ' --data';
-  Exec(ExpandConstant('{app}\HanzDeck.exe'), Args, '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Exec(ExpandConstant('{app}\KcgNotch.exe'), Args, '', SW_HIDE, ewWaitUntilTerminated, Code);
   { Pembaca kipas dipasang untuk seluruh komputer, jadi Windows meminta izin lagi. Bila ditolak, masih bisa dihapus dari Pengaturan Windows. }
   if not UninstallSilent and RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\HanzDeckSensor') then
     Exec(ExpandConstant('{app}\HanzDeckSensor.exe'), '--hapus', '', SW_HIDE, ewWaitUntilTerminated, Code);

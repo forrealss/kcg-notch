@@ -49,7 +49,7 @@ public sealed class Store : IDisposable
                 }
                 return;
             }
-            // Terkunci, disk penuh, atau tidak boleh ditulis: HanzDeck tetap terbuka, dan datanya di disk tidak disentuh.
+            // Terkunci, disk penuh, atau tidak boleh ditulis: KCG Notch tetap terbuka, dan datanya di disk tidak disentuh.
             catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
             {
                 if (attempt < patience) { Thread.Sleep(60 * attempt); continue; }
@@ -60,7 +60,7 @@ public sealed class Store : IDisposable
         }
     }
 
-    /// <summary>Datanya tidak bisa dibuka, jadi yang ditulis sekarang hanya ada sampai HanzDeck ditutup.</summary>
+    /// <summary>Datanya tidak bisa dibuka, jadi yang ditulis sekarang hanya ada sampai KCG Notch ditutup.</summary>
     public bool IsTemporary { get; }
     /// <summary>Datanya rusak dan sudah diganti dengan cadangan terakhir.</summary>
     public bool IsRescued { get; }

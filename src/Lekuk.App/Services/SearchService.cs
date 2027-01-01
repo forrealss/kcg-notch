@@ -70,11 +70,11 @@ public sealed class SearchService(AppServices app)
         {
             var page = PageCatalog.Get(id);
             if (id != NotchPage.Search && SearchRank.Score(T(page.Title), query) is > 150 and var score)
-                found.Add(new(T(page.Title), T("Halaman HanzDeck"), page.Icon, () => app.OpenPage(id), score, StaysOpen: true) { Kind = ResultKind.Page });
+                found.Add(new(T(page.Title), T("Halaman KCG Notch"), page.Icon, () => app.OpenPage(id), score, StaysOpen: true) { Kind = ResultKind.Page });
         }
         foreach (string section in SettingsWindow.SectionTitles)
             if (SearchRank.Score(T(section), query) is > 150 and var score)
-                found.Add(new(T(section), T("Pengaturan HanzDeck"), "\uE713", () => app.OpenSettings(section), score - 60) { Kind = ResultKind.Page });
+                found.Add(new(T(section), T("Pengaturan KCG Notch"), "\uE713", () => app.OpenSettings(section), score - 60) { Kind = ResultKind.Page });
         return found;
     }
 

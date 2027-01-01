@@ -2,7 +2,7 @@ using System.Xml.Linq;
 
 namespace Lekuk.Xaml;
 
-/// <summary>Menerjemahkan satu berkas XAML WPF ke XAML Avalonia. Hanya mengenal bagian yang dipakai HanzDeck; yang asing dianggap galat.</summary>
+/// <summary>Menerjemahkan satu berkas XAML WPF ke XAML Avalonia. Hanya mengenal bagian yang dipakai KCG Notch; yang asing dianggap galat.</summary>
 public sealed class Translator
 {
     private static readonly XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation", X = "http://schemas.microsoft.com/winfx/2006/xaml", Ava = "https://github.com/avaloniaui";
@@ -99,7 +99,7 @@ public sealed class Translator
         if (e.Name.Namespace == Wpf)
         {
             if (name == "Style") return ByHand(e) is { } hand ? new XElement(hand) : (string?)e.Attribute("TargetType") is null ? null : Theme(e);
-            if (name == "ResourceDictionary" && (string?)e.Attribute("Source") is { } source) return new XElement(Ava + "ResourceInclude", new XAttribute("Source", "avares://hanzdeck/" + System.IO.Path.ChangeExtension(source, ".axaml")));
+            if (name == "ResourceDictionary" && (string?)e.Attribute("Source") is { } source) return new XElement(Ava + "ResourceInclude", new XAttribute("Source", "avares://kcgnotch/" + System.IO.Path.ChangeExtension(source, ".axaml")));
             if (name is "Style.Triggers" or "ControlTemplate.Triggers") return null; // sudah diambil Theme
             if (name == "ControlTemplate") return Template(e);
         }

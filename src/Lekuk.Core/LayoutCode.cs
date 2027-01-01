@@ -19,7 +19,7 @@ public enum LayoutCodeProblem { None, Missing, Broken, Newer }
 /// </remarks>
 public static partial class LayoutCode
 {
-    private const string Name = "HANZDECK";
+    private const string Name = "KCGNOTCH", OldName = "HANZDECK"; // kode yang dibagikan sebelum namanya berganti tetap bisa ditempel
     private const int Version = 1, LongestText = 200_000, LongestBody = 1_000_000, CheckLength = 4;
     private static readonly JsonSerializerOptions Compact = new(JsonText.Options) { WriteIndented = false };
 
@@ -152,6 +152,6 @@ public static partial class LayoutCode
         return [.. shared[..last], .. rest, .. shared[last..]];
     }
 
-    [GeneratedRegex(Name + @"(\d{1,4})#", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex("(?:" + Name + "|" + OldName + @")(\d{1,4})#", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Start();
 }

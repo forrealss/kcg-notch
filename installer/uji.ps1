@@ -1,9 +1,9 @@
-# Menguji pasang, perbarui, dan hapus HanzDeck di akun Windows yang masih bersih. Jangan dijalankan di akun yang memakai HanzDeck.
+# Menguji pasang, perbarui, dan hapus KCG Notch di akun Windows yang masih bersih. Jangan dijalankan di akun yang memakai KCG Notch.
 # Versi 0.9.9 masih bernama Lekuk. Folder data dan catatan di registry tetap memakai nama lama itu.
 # Berkas ini sengaja hanya memakai huruf ASCII, karena Windows PowerShell 5.1 membaca berkas tanpa BOM sebagai ANSI.
 param(
     [string]$Lama = "$PSScriptRoot\Lekuk-0.9.9-setup.exe",
-    [string]$Baru = (Get-ChildItem "$PSScriptRoot\HanzDeck-*-setup.exe" | Sort-Object LastWriteTime | Select-Object -Last 1 -ExpandProperty FullName),
+    [string]$Baru = (Get-ChildItem "$PSScriptRoot\KcgNotch-*-setup.exe" | Sort-Object LastWriteTime | Select-Object -Last 1 -ExpandProperty FullName),
     [string]$Laporan = "$PSScriptRoot\laporan.txt"
 )
 $ErrorActionPreference = 'Stop'
@@ -19,7 +19,7 @@ $penanda = Join-Path $data 'uji-penanda.txt'
 $script:gagal = 0
 
 # Pengaman: uji hapus membuang data Lekuk, jadi berhenti sebelum menyentuh apa pun bila akun ini sudah memakainya.
-if ((Test-Path -LiteralPath $data) -or (Test-Path -LiteralPath $program) -or (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\HanzDeck')) -or (Test-Path -LiteralPath $hapus)) {
+if ((Test-Path -LiteralPath $data) -or (Test-Path -LiteralPath $program) -or (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\HanzDeck')) -or (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\KcgNotch')) -or (Test-Path -LiteralPath $hapus)) {
     Write-Host 'BERHENTI: akun ini sudah memakai Lekuk. Jalankan uji ini di akun Windows yang baru.' -ForegroundColor Red
     Write-Host 'Tidak ada yang diubah.'
     exit 3
@@ -48,7 +48,7 @@ function Tunggu([double]$detik, [scriptblock]$sampai) {
     return [bool](& $sampai)
 }
 # Hanya Lekuk dari folder pemasangan akun ini; proses milik akun lain tidak ikut terhitung.
-function Berjalan { @(Get-Process Lekuk, HanzDeck -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }).Count }
+function Berjalan { @(Get-Process Lekuk, KcgNotch -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }).Count }
 function Versi { if (Test-Path -LiteralPath $exe) { (Get-Item -LiteralPath $exe).VersionInfo.FileVersion -replace '^(\d+\.\d+\.\d+).*$', '$1' } else { 'tidak ada' } }
 function Terdaftar { if (Test-Path -LiteralPath $hapus) { (Get-ItemProperty -LiteralPath $hapus).DisplayVersion } else { 'tidak ada' } }
 function MulaiOtomatis { (Get-ItemProperty -LiteralPath $mulai -ErrorAction SilentlyContinue).Lekuk }
@@ -84,10 +84,10 @@ function PeriksaTerhapus([int]$detik = 90) {
     Periksa 'Tidak terdaftar lagi di daftar aplikasi Windows' ((Terdaftar) -eq 'tidak ada')
     Periksa 'Pintasan Menu Mulai hilang' (-not (Test-Path -LiteralPath $pintasan))
     Periksa 'Tidak lagi mulai bersama Windows' (-not (MulaiOtomatis))
-    Periksa 'HanzDeck tidak berjalan lagi' ((Berjalan) -eq 0)
+    Periksa 'KCG Notch tidak berjalan lagi' ((Berjalan) -eq 0)
 }
 
-Set-Content -LiteralPath $Laporan -Value "Uji pemasang HanzDeck, $(Get-Date -Format 'yyyy-MM-dd HH:mm')" -Encoding UTF8
+Set-Content -LiteralPath $Laporan -Value "Uji pemasang KCG Notch, $(Get-Date -Format 'yyyy-MM-dd HH:mm')" -Encoding UTF8
 try {
     $os = Get-CimInstance Win32_OperatingSystem
     Tulis "$($os.Caption) build $($os.BuildNumber), bahasa $((Get-UICulture).Name)"
@@ -118,17 +118,17 @@ try {
     $sebelum = BacaPengaturan
     $kode = Pasang $Baru 'log-2-perbarui.txt'
     $lamaExe = $exe; $lamaPintasan = $pintasan
-    $exe = Join-Path $program 'HanzDeck.exe'; $pintasan = Join-Path (Split-Path $pintasan) 'HanzDeck.lnk'
+    $exe = Join-Path $program 'KcgNotch.exe'; $pintasan = Join-Path (Split-Path $pintasan) 'KCG Notch.lnk'
     Periksa 'Pemasang selesai tanpa galat' ($kode -eq 0) "kode $kode"
     Periksa 'Program dan pintasan bernama Lekuk sudah dibuang' (-not (Test-Path -LiteralPath $lamaExe) -and -not (Test-Path -LiteralPath $lamaPintasan) -and (Test-Path -LiteralPath $pintasan))
     Periksa "Versi program $versiBaru" ((Versi) -eq $versiBaru) (Versi)
     Periksa 'Versi di daftar aplikasi Windows ikut berubah' ((Terdaftar) -eq $versiBaru) (Terdaftar)
-    Periksa 'HanzDeck terbuka lagi sendiri' (Tunggu 20 { (Berjalan) -gt 0 })
+    Periksa 'KCG Notch terbuka lagi sendiri' (Tunggu 20 { (Berjalan) -gt 0 })
     Start-Sleep -Seconds 5
     $beda = Beda $sebelum (BacaPengaturan)
     Periksa 'Pengaturan tidak berubah' ($sebelum.Count -gt 0 -and $beda.Count -eq 0) ($beda -join ', ')
     Periksa 'Data tidak hilang' (Test-Path -LiteralPath $penanda)
-    Periksa 'Tetap mulai bersama Windows' ((MulaiOtomatis) -like '*\HanzDeck.exe*')
+    Periksa 'Tetap mulai bersama Windows' ((MulaiOtomatis) -like '*\KcgNotch.exe*')
     Tanya 'notch muncul lagi setelah diperbarui' 'Apakah notch muncul lagi, tanpa mengulang pengenalan?'
 
     Tulis "`r`n4. Hapus, data disimpan" 'Cyan'
@@ -138,7 +138,7 @@ try {
     Periksa 'Data masih ada' ((Test-Path -LiteralPath $penanda) -and (Test-Path -LiteralPath (Join-Path $data 'pengaturan.json')))
 
     Tulis "`r`n5. Pasang lagi, lalu hapus beserta datanya" 'Cyan'
-    $program = Join-Path $env:LOCALAPPDATA 'Programs\HanzDeck'; $exe = Join-Path $program 'HanzDeck.exe'
+    $program = Join-Path $env:LOCALAPPDATA 'Programs\KcgNotch'; $exe = Join-Path $program 'KcgNotch.exe'
     $kode = Pasang $Baru 'log-4-pasang-lagi.txt'
     Periksa 'Pemasang selesai tanpa galat' ($kode -eq 0) "kode $kode"
     Start-Process -FilePath $exe

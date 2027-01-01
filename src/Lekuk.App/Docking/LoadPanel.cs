@@ -94,7 +94,7 @@ internal sealed class LoadPanel
                 var peak = Make.Text("", "Dim", 12.5);
                 (peak.Margin, peak.TextWrapping) = (new Thickness(8, 0, 8, 6), TextWrapping.Wrap);
                 menu.Items.Add(peak);
-                _updates.Add(() => peak.Text = T("Tertinggi sejak HanzDeck dibuka: {0}", string.Join("  ·  ", new[] { Stats.Hottest is { } c ? $"CPU {c}°" : null, both && Stats.HottestGpu is { } g ? $"GPU {g}°" : null }.OfType<string>())));
+                _updates.Add(() => peak.Text = T("Tertinggi sejak KCG Notch dibuka: {0}", string.Join("  ·  ", new[] { Stats.Hottest is { } c ? $"CPU {c}°" : null, both && Stats.HottestGpu is { } g ? $"GPU {g}°" : null }.OfType<string>())));
                 Apps("Kemungkinan penyebabnya");
                 break;
             default:

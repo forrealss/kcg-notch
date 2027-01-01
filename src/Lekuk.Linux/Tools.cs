@@ -53,12 +53,12 @@ internal static class Tools
 
     internal static bool Run(string name, params string[] arguments) => ReadBytes(name, null, 15_000, arguments) is not null;
 
-    /// <summary>Membuka program lain dan membiarkannya berjalan sendiri, juga setelah HanzDeck ditutup.</summary>
+    /// <summary>Membuka program lain dan membiarkannya berjalan sendiri, juga setelah KCG Notch ditutup.</summary>
     internal static bool Launch(string file, IEnumerable<string> arguments, string? folder = null)
     {
         try
         {
-            // setsid melepasnya dari HanzDeck, dan keluarannya tidak menumpuk di catatan sesi.
+            // setsid melepasnya dari KCG Notch, dan keluarannya tidak menumpuk di catatan sesi.
             var start = new ProcessStartInfo(Find("setsid") ?? file) { WorkingDirectory = folder ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), RedirectStandardOutput = true, RedirectStandardError = true };
             if (Find("setsid") is not null) { start.ArgumentList.Add("--fork"); start.ArgumentList.Add(file); }
             foreach (string a in arguments) start.ArgumentList.Add(a);

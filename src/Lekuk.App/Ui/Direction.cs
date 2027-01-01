@@ -42,6 +42,6 @@ public static partial class Direction
     public static MessageBoxResult Ask(Window? owner, string text, MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.Warning)
     {
         var options = L.IsRightToLeft ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : MessageBoxOptions.None;
-        return owner is null ? MessageBox.Show(text, "HanzDeck", buttons, image, MessageBoxResult.None, options) : MessageBox.Show(owner, text, "HanzDeck", buttons, image, MessageBoxResult.None, options);
+        return owner is null ? MessageBox.Show(text, "KCG Notch", buttons, image, MessageBoxResult.None, options) : MessageBox.Show(owner, text, "KCG Notch", buttons, image, MessageBoxResult.None, options);
     }
 }

@@ -47,9 +47,9 @@ public sealed class TrayIcon : IDisposable
         menu.Items.Add(fps);
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add(T("Tutup HanzDeck"), null, (_, _) => exit());
+        menu.Items.Add(T("Tutup KCG Notch"), null, (_, _) => exit());
 
-        _icon = new Forms.NotifyIcon { Text = "HanzDeck", ContextMenuStrip = menu };
+        _icon = new Forms.NotifyIcon { Text = "KCG Notch", ContextMenuStrip = menu };
         Paint();
         _icon.Visible = true;
         app.ThemeChanged += Paint;

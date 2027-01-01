@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Lekuk.Core;
 
-/// <summary>Versi HanzDeck yang sudah dirilis di GitHub.</summary>
+/// <summary>Versi KCG Notch yang sudah dirilis di GitHub.</summary>
 /// <param name="Setup">Alamat unduhan pemasangnya.</param>
 /// <param name="Sha256">Sidik berkasnya menurut GitHub, huruf besar tanpa pemisah.</param>
 public sealed record Release(Version Version, string Setup, long Size, string Sha256)
@@ -25,7 +25,7 @@ public sealed record Release(Version Version, string Setup, long Size, string Sh
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object || Flag(root, "draft") || Flag(root, "prerelease")) return null;
         if (!Version.TryParse(Text(root, "tag_name").TrimStart('v'), out var version) || version.Build < 0) return null;
-        return Find(root, version, $"HanzDeck-{version}-setup.exe");
+        return Find(root, version, $"KcgNotch-{version}-setup.exe");
     }
 
     /// <summary>Rilis Linux terbaru dari daftar rilis. Angka keempat versinya nomor beta.</summary>
@@ -41,7 +41,7 @@ public sealed record Release(Version Version, string Setup, long Size, string Sh
             int at = tag.IndexOf(beta, StringComparison.Ordinal);
             if (!tag.StartsWith(start, StringComparison.Ordinal) || at < 0) return null;
             string plain = tag[start.Length..at];
-            return Version.TryParse($"{plain}.{tag[(at + beta.Length)..]}", out var version) && version.Revision > 0 ? Find(r, version, $"HanzDeck-{plain}-linux-x64.tar.gz") : null;
+            return Version.TryParse($"{plain}.{tag[(at + beta.Length)..]}", out var version) && version.Revision > 0 ? Find(r, version, $"KcgNotch-{plain}-linux-x64.tar.gz") : null;
         }).OfType<Release>().MaxBy(r => r.Version);
     }
 

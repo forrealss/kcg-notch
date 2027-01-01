@@ -22,7 +22,7 @@ SOURCE = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
 EM = 2048
 
-# Kode Segoe Fluent Icons yang dipakai HanzDeck -> nama di Fluent UI System Icons. Awalan "!" berarti versi yang terisi.
+# Kode Segoe Fluent Icons yang dipakai KCG Notch -> nama di Fluent UI System Icons. Awalan "!" berarti versi yang terisi.
 ICONS = {
     "E115": "settings", "E700": "navigation", "E701": "wifi_1", "E702": "bluetooth", "E706": "brightness_high", "E708": "weather_moon",
     "E709": "airplane", "E70B": "note", "E70D": "chevron_down", "E70E": "chevron_up", "E70F": "edit", "E710": "add", "E711": "dismiss",
@@ -83,10 +83,10 @@ def icons():
     build.setupGlyf(glyphs)
     build.setupHorizontalMetrics({n: (w, build.font["glyf"][n].xMin if build.font["glyf"][n].numberOfContours else 0) for n, (w, _) in widths.items()})
     build.setupHorizontalHeader(ascent=EM, descent=0)
-    build.setupNameTable({"familyName": "HanzDeck Ikon", "styleName": "Regular", "copyright": "Copyright (c) 2020 Microsoft Corporation. Fluent UI System Icons, MIT License."})
+    build.setupNameTable({"familyName": "KCG Notch Ikon", "styleName": "Regular", "copyright": "Copyright (c) 2020 Microsoft Corporation. Fluent UI System Icons, MIT License."})
     build.setupOS2(sTypoAscender=EM, sTypoDescender=0, usWinAscent=EM, usWinDescent=0)
     build.setupPost()
-    build.save(os.path.join(HERE, "HanzDeckIkon.ttf"))
+    build.save(os.path.join(HERE, "KcgNotchIkon.ttf"))
 
 
 def rename(font, family, style, weight):
@@ -111,8 +111,8 @@ def texts():
         letter.coordinates.translate((-90, 0))
         letter.recalcBounds(font["glyf"])
         font["hmtx"]["J"] = (wide - 60, side - 90)
-        rename(font, "HanzDeck Sans", style, weight)
-        font.save(os.path.join(HERE, f"HanzDeckSans-{style}.ttf"))
+        rename(font, "KCG Notch Sans", style, weight)
+        font.save(os.path.join(HERE, f"KcgNotchSans-{style}.ttf"))
 
 
 def hello():
@@ -124,8 +124,8 @@ def hello():
     cut.subset(font)
     # Hurufnya kecil untuk ukurannya; satuan yang lebih kecil membuatnya setinggi huruf tulis di versi Windows.
     font["head"].unitsPerEm = round(font["head"].unitsPerEm * 0.8)
-    rename(font, "HanzDeck Tulis", "Regular", 400)
-    font.save(os.path.join(HERE, "HanzDeckTulis.ttf"))
+    rename(font, "KCG Notch Tulis", "Regular", 400)
+    font.save(os.path.join(HERE, "KcgNotchTulis.ttf"))
 
 
 icons()

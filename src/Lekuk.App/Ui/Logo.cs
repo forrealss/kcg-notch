@@ -3,11 +3,11 @@ using System.Windows.Media;
 
 namespace Lekuk.App.Ui;
 
-/// <summary>Logo HanzDeck: huruf H dari tujuh ubin aplikasi, dengan baris tengah seperti dock. Ikon programnya digambar di installer/ikon.cs.</summary>
+/// <summary>Logo KCG Notch: huruf K dari enam ubin aplikasi. Ikon programnya digambar di installer/ikon.cs.</summary>
 public static class Logo
 {
     /// <summary>Kolom dan baris tiap ubin.</summary>
-    public static readonly (int Column, int Row)[] Tiles = [(0, 0), (0, 1), (0, 2), (1, 1), (2, 0), (2, 1), (2, 2)];
+    public static readonly (int Column, int Row)[] Tiles = [(0, 0), (0, 1), (0, 2), (1, 1), (2, 0), (2, 2)];
 
     public static Geometry Shape { get; } = Draw();
 

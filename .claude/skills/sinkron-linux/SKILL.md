@@ -1,6 +1,6 @@
 ---
 name: sinkron-linux
-description: Menjaga HanzDeck versi Linux mengikuti versi Windows. Pakai setiap kali fitur, perilaku, pengaturan, atau perbaikan di src/Lekuk.App, src/Lekuk.Windows, atau src/Lekuk.Core ditambah, diubah, atau dihapus; sebelum merilis versi baru; dan saat pengguna bertanya apa yang belum sama di Linux atau meminta fitur Windows dibawa ke Linux.
+description: Menjaga KCG Notch versi Linux mengikuti versi Windows. Pakai setiap kali fitur, perilaku, pengaturan, atau perbaikan di src/Lekuk.App, src/Lekuk.Windows, atau src/Lekuk.Core ditambah, diubah, atau dihapus; sebelum merilis versi baru; dan saat pengguna bertanya apa yang belum sama di Linux atau meminta fitur Windows dibawa ke Linux.
 ---
 
 # Sinkron Linux
@@ -32,7 +32,7 @@ description: Menjaga HanzDeck versi Linux mengikuti versi Windows. Pakai setiap 
    - Nama WPF yang belum dikenal: tambahkan di `Lekuk.App.Linux/Wpf`. Gaya XAML yang tidak bisa diterjemahkan: tulis di `Lekuk.App.Linux/Gaya`.
    - Ikon baru: tambahkan kodenya di `Lekuk.App.Linux/Huruf/buat.py`, lalu jalankan skripnya.
 2. Tulisan yang hanya benar di Windows: beri versi Linux di `Khusus/Kata.json`. Pengaturan yang tidak ada artinya di Linux: tambahkan di `Khusus/Words.cs` dan catat alasannya di `LINUX.md`.
-3. Lihat hasilnya: `LEKUK_FOTO=hal-05 dotnet run --project tests/Lekuk.Linux.Gambar -- <folder>` menggambar tampilan yang namanya cocok; `periksa` dan `dock-periksa` menjalankan pemeriksaan mandiri. Bandingkan dengan `HanzDeck.exe --snapshot <folder>` di Windows.
+3. Lihat hasilnya: `LEKUK_FOTO=hal-05 dotnet run --project tests/Lekuk.Linux.Gambar -- <folder>` menggambar tampilan yang namanya cocok; `periksa` dan `dock-periksa` menjalankan pemeriksaan mandiri. Bandingkan dengan `KcgNotch.exe --snapshot <folder>` di Windows.
 
 Aturannya:
 

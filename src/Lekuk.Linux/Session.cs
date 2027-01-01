@@ -6,7 +6,7 @@ using Tmds.DBus.Protocol;
 
 namespace Lekuk.Platform;
 
-/// <summary>Notifikasi aplikasi lain, didengar dari bus sesi pengguna. Isinya hanya disimpan di memori selama HanzDeck berjalan.</summary>
+/// <summary>Notifikasi aplikasi lain, didengar dari bus sesi pengguna. Isinya hanya disimpan di memori selama KCG Notch berjalan.</summary>
 public static class Notifications
 {
     private const string Face = "org.freedesktop.Notifications";
@@ -53,7 +53,7 @@ public static class Notifications
             // Yang sementara, misalnya tampilan volume, bukan notifikasi untuk dibaca lagi.
             if (hints.TryGetValue("transient", out var passing) && passing.Type == VariantValueType.Bool && passing.GetBool()) return;
             string id = hints.TryGetValue("desktop-entry", out var entry) && entry.Type == VariantValueType.String ? entry.GetString() + ".desktop" : DesktopFiles.IdOf([app], "");
-            if (app == "HanzDeck") return;
+            if (app == "KCG Notch") return;
             lock (Gate)
             {
                 List.Insert(0, new(++_next, DesktopFiles.Get(id)?.Name ?? app, id, Plain(title), Plain(body), DateTimeOffset.Now));
@@ -75,17 +75,17 @@ public static class Notifications
 
     public static void Remove(uint id) { lock (Gate) if (List.RemoveAll(n => n.Id == id) > 0) _changes++; }
 
-    /// <summary>Menampilkan notifikasi desktop milik HanzDeck.</summary>
+    /// <summary>Menampilkan notifikasi desktop milik KCG Notch.</summary>
     public static async Task ShowAsync(string title, string body) =>
         await Bus.SendAsync(await Bus.SessionAsync(), Face, "/org/freedesktop/Notifications", Face, "Notify", "susssasa{sv}i", (ref w) =>
         {
-            w.WriteString("HanzDeck");
+            w.WriteString("KCG Notch");
             w.WriteUInt32(0);
-            w.WriteString("hanzdeck");
+            w.WriteString("kcgnotch");
             w.WriteString(title);
             w.WriteString(body);
             w.WriteArray(Array.Empty<string>());
-            w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = "hanzdeck" });
+            w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = "kcgnotch" });
             w.WriteInt32(-1);
         });
 }
@@ -100,7 +100,7 @@ public sealed class Secrets(string scope)
     private static readonly ConcurrentDictionary<(string, string), string?> Known = new();
     private static int _unlocking;
 
-    /// <summary>Ditanyakan berkali-kali oleh tampilannya, jadi jawabannya diingat selama HanzDeck berjalan.</summary>
+    /// <summary>Ditanyakan berkali-kali oleh tampilannya, jadi jawabannya diingat selama KCG Notch berjalan.</summary>
     public string? Read(string name)
     {
         if (Known.TryGetValue((scope, name), out string? known)) return known;
@@ -138,6 +138,7 @@ public sealed class Secrets(string scope)
 
     private Dictionary<string, string> Labels(string? name)
     {
+        // Nama lama dipertahankan: dengan inilah kunci yang sudah tersimpan dicari.
         var labels = new Dictionary<string, string> { ["application"] = "hanzdeck", ["scope"] = scope };
         if (name is not null) labels["name"] = name;
         return labels;
@@ -173,7 +174,7 @@ public sealed class Secrets(string scope)
         if (locked.Length == 0) return open;
         if (ask) return await UnlockAsync(bus, locked) ? [.. open, .. locked] : open;
         if (open.Length > 0) return open;
-        if (Interlocked.Exchange(ref _unlocking, 1) == 0) _ = UnlockAsync(bus, locked); // sekali saja selama HanzDeck berjalan
+        if (Interlocked.Exchange(ref _unlocking, 1) == 0) _ = UnlockAsync(bus, locked); // sekali saja selama KCG Notch berjalan
         return null;
     }
 
@@ -222,7 +223,7 @@ public sealed class Secrets(string scope)
         string? prompt = await Bus.CallAsync(bus, Service, collection, "org.freedesktop.Secret.Collection", "CreateItem", "a{sv}(oayays)b", (ref w) =>
         {
             var start = w.WriteDictionaryStart();
-            w.WriteDictionaryEntryStart(); w.WriteString(Item + ".Label"); w.WriteVariantString("HanzDeck: " + name);
+            w.WriteDictionaryEntryStart(); w.WriteString(Item + ".Label"); w.WriteVariantString("KCG Notch: " + name);
             w.WriteDictionaryEntryStart(); w.WriteString(Item + ".Attributes"); w.WriteVariant(new Dict<string, string>(labels).AsVariantValue());
             w.WriteDictionaryEnd(start);
             w.WriteStructureStart();
@@ -267,10 +268,10 @@ public static class PowerInfo
 
 public static class ProcessExit { public static void Now(int code) => Environment.Exit(code); }
 
-/// <summary>Menjalankan HanzDeck saat pengguna masuk, lewat folder autostart standar.</summary>
+/// <summary>Menjalankan KCG Notch saat pengguna masuk, lewat folder autostart standar.</summary>
 public static class Startup
 {
-    private static string FileOf => Path.Combine(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } own ? own : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"), "autostart", "hanzdeck.desktop");
+    private static string FileOf => Path.Combine(Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } own ? own : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"), "autostart", "kcgnotch.desktop");
 
     public static bool IsOn(string name, string program)
     {
@@ -286,7 +287,7 @@ public static class Startup
         {
             if (!on) { File.Delete(FileOf); return true; }
             Directory.CreateDirectory(Path.GetDirectoryName(FileOf)!);
-            File.WriteAllText(FileOf, $"[Desktop Entry]\nType=Application\nName=HanzDeck\nExec={command}\nIcon=hanzdeck\nX-GNOME-Autostart-enabled=true\n");
+            File.WriteAllText(FileOf, $"[Desktop Entry]\nType=Application\nName=KCG Notch\nExec={command}\nIcon=kcgnotch\nX-GNOME-Autostart-enabled=true\n");
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
@@ -521,7 +522,7 @@ public static class LocationReader
         var bus = await Bus.SystemAsync();
         string? path = await Bus.CallAsync(bus, service, "/org/freedesktop/GeoClue2/Manager", service + ".Manager", "GetClient", null, null, static (m, _) => m.GetBodyReader().ReadObjectPathAsString());
         if (path is null) return null;
-        await Bus.SetAsync(bus, service, path, client, "DesktopId", "hanzdeck");
+        await Bus.SetAsync(bus, service, path, client, "DesktopId", "kcgnotch");
         await Bus.SetAsync(bus, service, path, client, "RequestedAccuracyLevel", VariantValue.UInt32(4)); // setingkat kota
         if (!await Bus.SendAsync(bus, service, path, client, "Start", seconds: 30)) return null;
         try

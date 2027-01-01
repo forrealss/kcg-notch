@@ -360,7 +360,7 @@ public partial class SettingsWindow : Window
         Choice("Gaya mata", [("Bersinar", EyeStyle.Glow), ("Klasik", EyeStyle.Classic)], s.EyeStyle, (x, v) => x.EyeStyle = v);
         Toggle("Melirik ke arah kursor", s.EyesFollow, (x, v) => x.EyesFollow = v);
         Toggle("Terpejam saat kata sandi diketik", s.EyesShy, (x, v) => x.EyesShy = v);
-        Note("HanzDeck hanya menanyakan ke Windows apakah kolom yang dipakai kolom sandi. Isinya tidak pernah dibaca.");
+        Note("KCG Notch hanya menanyakan ke Windows apakah kolom yang dipakai kolom sandi. Isinya tidak pernah dibaca.");
 
         Header("Kegiatan di tengah");
         Note("Kegiatan yang sedang berlangsung tampil di sebelah isi slot tengah.");
@@ -528,7 +528,7 @@ public partial class SettingsWindow : Window
         Choice("Nada", [("Lonceng", AlertSound.Bell), ("Lembut", AlertSound.Soft), ("Naik", AlertSound.Rise), ("Tanpa suara", AlertSound.None)], s.AlertSound,
             (x, v) => { x.AlertSound = v; _app.Alerts.Play(v); });
         Range("Volume nada", 0, 100, 5, "%", s.AlertVolume, (x, v) => x.AlertVolume = v);
-        Action("Contoh peringatan", "Coba", () => _app.Alerts.Show(new(T("Contoh peringatan"), T("Begini tampilan peringatan dari HanzDeck."))));
+        Action("Contoh peringatan", "Coba", () => _app.Alerts.Show(new(T("Contoh peringatan"), T("Begini tampilan peringatan dari KCG Notch."))));
     }
 
     private void BuildTime()
@@ -556,7 +556,7 @@ public partial class SettingsWindow : Window
         Header("Riwayat salinan");
         Toggle("Catat teks yang disalin", s.ClipboardEnabled, (x, v) => x.ClipboardEnabled = v);
         Toggle("Catat juga gambar yang disalin", s.ClipboardImages, (x, v) => x.ClipboardImages = v);
-        Note("Riwayat hanya ada di memori dan hilang saat HanzDeck ditutup. Isi yang ditandai rahasia oleh pengelola kata sandi tidak dicatat.");
+        Note("Riwayat hanya ada di memori dan hilang saat KCG Notch ditutup. Isi yang ditandai rahasia oleh pengelola kata sandi tidak dicatat.");
         Range("Jumlah yang diingat", 5, 200, 5, "", s.ClipboardLimit, (x, v) => x.ClipboardLimit = v);
         Toggle("Klik langsung menempel", s.ClipboardPasteOnClick, (x, v) => x.ClipboardPasteOnClick = v);
     }
@@ -577,7 +577,7 @@ public partial class SettingsWindow : Window
         Header("Lirik melayang");
         Toggle("Tampilkan lirik melayang", s.FloatingLyrics, (x, v) => x.FloatingLyrics = v);
         Toggle("Kunci lirik melayang (klik tembus)", s.FloatingLyricsLocked, (x, v) => x.FloatingLyricsLocked = v);
-        Note("Selama tidak dikunci, liriknya bisa diseret. Saat terkunci, arahkan mouse ke liriknya lalu klik Buka kunci. Pintasan keyboard, halaman Musik, dan klik kanan ikon HanzDeck di dekat jam juga bisa membukanya.");
+        Note("Selama tidak dikunci, liriknya bisa diseret. Saat terkunci, arahkan mouse ke liriknya lalu klik Buka kunci. Pintasan keyboard, halaman Musik, dan klik kanan ikon KCG Notch di dekat jam juga bisa membukanya.");
         Toggle("Lirik layar penuh", s.LyricsFull, (x, v) => { x.LyricsFull = v; Dispatcher.BeginInvoke(Build); });
         Note("Klik dua kali pada liriknya untuk berganti antara layar penuh dan ukuran biasa. Di layar penuh, tombolnya ada di tengah bawah.");
         Choice("Latar lirik", [("Transparan, hanya teks", LyricsBack.None), ("Warna lagu", LyricsBack.Song), ("Kaca dari sampul lagu", LyricsBack.Glass), ("Polos", LyricsBack.Solid)], s.LyricsBack, (x, v) => { x.LyricsBack = v; Dispatcher.BeginInvoke(Build); });

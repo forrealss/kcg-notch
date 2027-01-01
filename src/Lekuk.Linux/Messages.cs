@@ -257,7 +257,7 @@ public static class RawKeys
     internal static uint Mask() { if (!X11.IsReady) return 0; lock (X11.Lock) { _ = X11.XQueryPointer(X11.Display, X11.Root, out _, out _, out _, out _, out _, out _, out uint mask); return mask; } }
 }
 
-/// <summary>Tombol volume: di Linux digenggam lewat X11 selama HanzDeck mengambil alih.</summary>
+/// <summary>Tombol volume: di Linux digenggam lewat X11 selama KCG Notch mengambil alih.</summary>
 public sealed class VolumeKeyHook : IDisposable
 {
     public enum VolumeKey { Mute = 0xAD, Down = 0xAE, Up = 0xAF }

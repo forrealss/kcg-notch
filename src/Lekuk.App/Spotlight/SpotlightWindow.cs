@@ -302,11 +302,10 @@ public sealed class SpotlightWindow : SummonedWindow
         KnownApp[] shown = query.Length == 0 ? [.. apps] : [.. apps.Select(a => (App: a, Score: SearchRank.Score(a.Name, query))).Where(a => a.Score > 0).OrderByDescending(a => a.Score).Select(a => a.App)];
         _first = query.Length > 0 ? shown.FirstOrDefault() : null;
         var lines = new List<Line>();
-        // Yang disematkan di Menu Mulai berada di baris paling atas, terpisah garis dari sisanya.
+        // Yang disematkan berada di baris paling atas, terpisah garis dari sisanya.
         if (query.Length == 0 && _kind is null && Settings.StartPins is { Length: > 0 } pins)
         {
-            KnownApp[] top = [.. pins.Take(Across).Select(p => new KnownApp(p.Name, p.Target))];
-            lines.Add(new(() => Cells(top), T("Disematkan")));
+            foreach (var part in pins.Select(p => _known.FirstOrDefault(a => Same(a.App.Target, p.Target)).App ?? new KnownApp(p.Name, p.Target)).Chunk(Across)) lines.Add(new(() => Cells(part), T("Disematkan")));
             lines.Add(new(() => { var line = new Border { Height = 1, Margin = new Thickness(6, 4, 14, 8) }; line.SetResourceReference(Border.BackgroundProperty, "Track"); return line; }));
         }
         foreach (var part in shown.Chunk(Across)) lines.Add(new(() => Cells(part)));
@@ -323,9 +322,17 @@ public sealed class SpotlightWindow : SummonedWindow
         {
             var image = new Image { Width = icon, Height = icon };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-            Load(image, app, icon);
+            Load(image, app, icon, PinOf(app)?.Icon ?? "");
             var name = new TextBlock { Text = app.Name, FontSize = 12, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 7, 0, 0) };
-            var cell = Make.Clickable(new StackPanel { Children = { image, name } }, () => { Dismiss(false); Shell.Open(app.Target); });
+            var cell = Make.Clickable(new StackPanel { Children = { image, name } }, () => Open(app));
+            cell.MouseRightButtonUp += (_, e) => { e.Handled = true; Menu(app); };
+            cell.KeyDown += (_, e) =>
+            {
+                if (e.Key != Key.Apps && !(e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift)) return;
+                e.Handled = true;
+                Menu(app, cell);
+            };
+            Drag(cell, app);
             (cell.Height, cell.Padding, cell.HorizontalContentAlignment, cell.ToolTip) = (92, new Thickness(5, 0, 5, 0), HorizontalAlignment.Stretch, app.Name.Length > 14 ? app.Name : null);
             AutomationProperties.SetName(cell, app.Name);
             grid.Children.Add(cell);
@@ -333,7 +340,52 @@ public sealed class SpotlightWindow : SummonedWindow
         return grid;
     }
 
-    private async void Load(Image image, KnownApp app, double size) => image.Source = await DockIcons.GetAsync(app.Target, app.Name, "", Settings.DockIconFolder, (int)Math.Ceiling(size * Math.Max(1.25, _dpi)));
+    private static bool Same(string a, string b) => a.Equals(b, StringComparison.OrdinalIgnoreCase);
+    private DockItem? PinOf(KnownApp app) => Settings.StartPins.FirstOrDefault(p => Same(p.Target, app.Target));
+    private void Open(KnownApp app) { Dismiss(false); Shell.Open(app.Target, PinOf(app)?.Arguments); }
+
+    /// <summary>Sematannya berubah selagi jendelanya terbuka.</summary>
+    internal void PinsChanged() { if (_show == Mode.Apps) FillApps(); }
+
+    /// <summary>Bisa diseret ke Dock untuk disematkan.</summary>
+    private static void Drag(Button cell, KnownApp app)
+    {
+        Point? from = null;
+        cell.PreviewMouseLeftButtonDown += (_, e) => from = e.GetPosition(cell);
+        cell.PreviewMouseLeftButtonUp += (_, _) => from = null;
+        cell.PreviewMouseMove += (_, e) =>
+        {
+            if (from is not { } start || e.LeftButton != MouseButtonState.Pressed || (e.GetPosition(cell) - start).Length < 8) return;
+            from = null;
+            DragDrop.DoDragDrop(cell, new DataObject(DockWindow.AppFormat, app.Name + "\n" + app.Target), DragDropEffects.Link);
+        };
+    }
+
+    /// <param name="beside">Dibuka lewat keyboard, jadi menunya di dekat tombol ini.</param>
+    internal void Menu(KnownApp app, Button? beside = null)
+    {
+        var menu = new Flyout(this, 244);
+        menu.Title(app.Name);
+        menu.Item("\uE8A7", T("Buka"), () => Open(app));
+        if (PinOf(app) is { } pin)
+        {
+            menu.Item("\uE77A", T("Lepas sematan"), () => Pins(pins => pins.Where(p => p.Target != pin.Target)));
+            if (Array.FindIndex(Settings.StartPins, p => p.Target == pin.Target) > 0) menu.Item("\uE72B", T("Pindah ke depan"), () => Pins(pins => [pin, .. pins.Where(p => p.Target != pin.Target)]));
+        }
+        else menu.Item("\uE718", T("Sematkan"), () => Pins(pins => [.. pins, DockActions.PinOf(app)]));
+        if (Settings.DockOn && Settings.DockItems.All(i => i.Target != app.Target)) menu.Item("\uE90E", T("Sematkan di Dock"), () => _host.Actions.Pin(app));
+        if (app.Path.Length > 0) menu.Item("\uE838", T("Buka lokasi berkas"), () => { Dismiss(false); Shell.Open("explorer.exe", $"/select,\"{app.Path}\""); });
+        menu.Item("\uE74D", T("Copot aplikasi"), () => { Dismiss(false); Shell.Open("ms-settings:appsfeatures"); });
+        if (beside is null) menu.OpenAtMouse(); else menu.OpenBeside(Native.AreaIn(beside, this), false);
+
+        void Pins(Func<DockItem[], IEnumerable<DockItem>> change)
+        {
+            App.Settings.Update(s => s.StartPins = [.. change(s.StartPins)]);
+            PinsChanged();
+        }
+    }
+
+    private async void Load(Image image, KnownApp app, double size, string custom) => image.Source = await DockIcons.GetAsync(app.Target, app.Name, custom, Settings.DockIconFolder, (int)Math.Ceiling(size * Math.Max(1.25, _dpi)));
 
     internal static string KindName(AppKind kind) => kind switch
     {
@@ -348,6 +400,12 @@ public sealed class SpotlightWindow : SummonedWindow
     /// <returns>Benar bila tombolnya sudah dipakai di sini.</returns>
     internal bool Press(Key key, ModifierKeys held = ModifierKeys.None)
     {
+        if (Flyout.On(this) is { } menu)
+        {
+            if (key != Key.Escape) return false;
+            menu.Close();
+            return true;
+        }
         bool typing = Box.IsKeyboardFocused;
         switch (key)
         {

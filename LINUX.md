@@ -2,7 +2,7 @@
 
 Daftar resmi fitur yang sudah dan belum sama. Setiap perubahan fitur di Windows wajib dicatat di sini, pada commit yang sama atau sebelum rilis. Caranya ada di `.claude/skills/sinkron-linux/SKILL.md`.
 
-Terakhir diperiksa untuk versi 1.7.0
+Terakhir diperiksa untuk versi 1.8.0
 
 Status yang dipakai:
 
@@ -31,7 +31,7 @@ Status yang dipakai:
 | `NotchPage.Prayer` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Weather` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Reminders` | Sebagian | Belum dicoba di desktop asli. |
-| `NotchPage.Notifications` | Sebagian | Notifikasi dibaca dari D-Bus sejak HanzDeck berjalan; yang datang sebelumnya tidak ikut. Menghapusnya hanya dari notch. Belum dicoba di desktop asli. |
+| `NotchPage.Notifications` | Sebagian | Notifikasi dibaca dari D-Bus sejak KCG Notch berjalan; yang datang sebelumnya tidak ikut. Menghapusnya hanya dari notch. Belum dicoba di desktop asli. |
 | `NotchPage.Money` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Prompter` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Color` | Sebagian | Kamera lewat V4L2, jadi butuh webcam yang menyediakan YUYV. Ucapan butuh `espeak-ng`. Belum dicoba di desktop asli. |
@@ -71,7 +71,7 @@ Status yang dipakai:
 | `HotkeyAction.CaptureArea` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.Search` | Sebagian | Membuka Spotlight. Bawaannya Ctrl+Alt+F, karena Alt+Spasi sudah dipakai GNOME, KDE, dan lainnya. Belum dicoba di desktop asli. |
 | `HotkeyAction.ControlCenter` | Sebagian | Belum dicoba di desktop asli. |
-| `HotkeyAction.Launcher` | Sebagian | Belum dicoba di desktop asli. |
+| `HotkeyAction.Launcher` | Sebagian | Membuka Spotlight. Belum dicoba di desktop asli. |
 | `HotkeyAction.Shelf` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.PowerMenu` | Sebagian | Belum dicoba di desktop asli. |
 | `HotkeyAction.LockScreen` | Sebagian | Lewat `loginctl`. Belum dicoba di desktop asli. |
@@ -90,18 +90,18 @@ Status yang dipakai:
 | Slot di notch tertutup dan cincin status | Sebagian | Belum dicoba di desktop asli. |
 | Notch tipis, minimal, dan sembunyi saat layar penuh | Sebagian | Di Wayland, layar penuh aplikasi Wayland tidak terbaca. Belum dicoba di desktop asli. |
 | Menggeser notch dan mengingat halaman terakhir | Sebagian | Belum dicoba di desktop asli. |
-| Jendela Pengaturan | Sebagian | Baris yang tidak berlaku di Linux tidak ditampilkan; daftarnya di `Khusus/Words.cs`. Warna aksen sistem memakai hijau HanzDeck. Belum dicoba di desktop asli. |
+| Jendela Pengaturan | Sebagian | Baris yang tidak berlaku di Linux tidak ditampilkan; daftarnya di `Khusus/Words.cs`. Warna aksen sistem memakai hijau KCG Notch. Belum dicoba di desktop asli. |
 | Peringatan, HUD, dan mata notch | Sebagian | Mata tidak terpejam saat sandi diketik, karena jenis kolom di aplikasi lain tidak terbaca. Belum dicoba di desktop asli. |
 | Mengganti indikator volume bawaan | Sebagian | Hanya bila desktopnya belum memegang tombol volume. GNOME dan KDE biasanya memegangnya. |
 | Status AI coding | Sebagian | Butuh `/usr/bin/curl`. Belum dicoba di desktop asli. |
 | Lirik dan lirik melayang | Sebagian | Tombol Buka kunci dan tombol layar penuh muncul menurut letak mouse, yang di Wayland hanya terbaca di atas jendela XWayland; kuncinya tetap bisa dibuka dari halaman Musik, Pengaturan, atau tray. Belum dicoba di desktop asli. |
 | Perkenalan, tur, dan sapaan | Sebagian | Belum dicoba di desktop asli. |
-| Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `hanzdeck --tutup` atau klik kanan ikon aplikasinya. |
+| Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `kcgnotch --tutup` atau klik kanan ikon aplikasinya. |
 | Dock dan Stage | Sebagian | Animasi memperkecil jendela digambar desktopnya sendiri. Jendela aplikasi Wayland tidak terlihat. Belum dicoba di desktop asli. |
 | Menyembunyikan taskbar | Tidak berlaku | Tiap desktop punya panel sendiri dan tidak ada cara umum untuk menyembunyikannya. |
 | Bar atas | Sebagian | Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Panel Avalonia sudah memakai `Topmost`. Belum dicoba di desktop asli. |
-| Menu Mulai | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Dock, bar, atau pintasan. Belum dicoba di desktop asli. |
-| Spotlight | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Ctrl+Alt+F, Dock, bar, atau tray. Pengaturan sistem yang bisa dicari hanya yang punya padanan di desktop Linux. Belum dicoba di desktop asli. |
+| Tombol Menu Mulai | Sebagian | Di Dock dan bar atas, membuka Spotlight. Sematan awalnya tidak diambil dari desktop. Belum dicoba di desktop asli. |
+| Spotlight | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Ctrl+Alt+F, tombol Menu Mulai atau ikon cari di Dock dan bar, atau tray. Pengaturan sistem yang bisa dicari hanya yang punya padanan di desktop Linux. Belum dicoba di desktop asli. |
 | Widget desktop | Sebagian | Belum dicoba di desktop asli. |
 | Wallpaper | Sebagian | Satu gambar untuk semua monitor, tanpa riwayat. GNOME, KDE, Xfce, Cinnamon, dan MATE. Belum dicoba di desktop asli. |
 | Layar siaga | Sebagian | Belum dicoba di desktop asli. |

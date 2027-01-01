@@ -1,23 +1,23 @@
-# HanzDeck: asisten pribadi di desktop
+# KCG Notch: asisten pribadi di desktop
 
-HanzDeck menempatkan asisten pribadi di tepi atas layar. Jadwal, tugas, musik, pencarian, AI, dan kontrol perangkat bisa dibuka dari satu tempat, tanpa berpindah aplikasi.
+KCG Notch menempatkan asisten pribadi di tepi atas layar. Jadwal, tugas, musik, pencarian, AI, dan kontrol perangkat bisa dibuka dari satu tempat, tanpa berpindah aplikasi.
 
 | | |
 | --- | --- |
-| Versi terbaru | 1.7.0 (1 Januari 2027) |
+| Versi terbaru | 1.8.0 (2 Januari 2027) |
 | Windows | Windows 11, atau Windows 10 versi 2004 ke atas, 64-bit |
 | Linux | Masih beta, 64-bit, X11 atau Wayland dengan XWayland |
 | Bahasa | Indonesia, Inggris, Melayu, Spanyol, Rusia |
 | Unduh | [Rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) |
 
-Di kode, proyek ini masih memakai nama lamanya, **Lekuk**.
+Sebelumnya bernama **HanzDeck**. Di kode, proyek ini masih memakai nama pertamanya, **Lekuk**.
 
 ## Tujuan
 
 - **Mengurangi pindah aplikasi.** Hal kecil yang sering dicek, seperti jadwal, cuaca, lagu, dan baterai, cukup dilihat di notch.
 - **Mencatat secepat mengetik kalimat.** Tugas dan pengingat ditulis dengan bahasa sehari-hari, tanpa mengisi formulir.
 - **Membuat desktop rapi dan enak dilihat.** Notch, Dock, bar atas, dan widget memakai satu gaya yang sama.
-- **Menjaga data tetap milik pengguna.** Data disimpan di komputer sendiri, tanpa akun HanzDeck dan tanpa server.
+- **Menjaga data tetap milik pengguna.** Data disimpan di komputer sendiri, tanpa akun KCG Notch dan tanpa server.
 - **Membuka semua fitur.** Tidak ada versi Pro atau fitur yang dikunci.
 
 ## Fitur unggulan
@@ -59,10 +59,11 @@ Mengontrol lagu dari pemutar yang sedang berjalan dan menampilkan lirik yang men
 
 - **Dock** dengan pembesaran ikon, grup, dan aplikasi yang disematkan.
 - **Bar atas** berisi status perangkat, termasuk panel CPU, RAM, GPU, suhu, dan kipas.
-- **Menu Mulai** dan **Stage Manager** versi HanzDeck.
+- **Tombol Menu Mulai** di Dock dan bar atas, yang membuka Spotlight.
+- **Stage Manager** untuk merapikan jendela yang terbuka.
 - **17 jenis widget** desktop, misalnya jam, kalender, cuaca, tugas, dan musik.
 
-Semuanya opsional. Taskbar Windows bisa disembunyikan dan kembali saat HanzDeck ditutup.
+Semuanya opsional. Taskbar Windows bisa disembunyikan dan kembali saat KCG Notch ditutup.
 
 ### 7. Alat cepat
 
@@ -90,17 +91,17 @@ Di Linux, Spotlight dibuka dengan `Ctrl+Alt+F`.
 
 ### Windows
 
-1. Buka [rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) dan unduh `HanzDeck-1.7.0-setup.exe`. Angkanya mengikuti versi terbaru.
+1. Buka [rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) dan unduh `KcgNotch-1.8.0-setup.exe`. Angkanya mengikuti versi terbaru.
 2. Klik dua kali berkasnya.
-3. Bila muncul "Windows protected your PC", klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena HanzDeck belum punya tanda tangan digital.
+3. Bila muncul "Windows protected your PC", klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena KCG Notch belum punya tanda tangan digital.
 4. Pilih bahasa, lalu klik **Pasang**.
-5. Ikuti perkenalan singkat saat HanzDeck pertama kali terbuka.
+5. Ikuti perkenalan singkat saat KCG Notch pertama kali terbuka.
 
 Tidak perlu hak administrator atau aplikasi tambahan.
 
-**Pembaruan:** HanzDeck memeriksa versi baru sekali sehari dan menawarkannya sendiri.
+**Pembaruan:** KCG Notch memeriksa versi baru sekali sehari dan menawarkannya sendiri.
 
-**Menghapus:** buka Pengaturan Windows > Aplikasi > HanzDeck > Hapus instalan. Anda akan ditanya apakah datanya ikut dihapus.
+**Menghapus:** buka Pengaturan Windows > Aplikasi > KCG Notch > Hapus instalan. Anda akan ditanya apakah datanya ikut dihapus.
 
 ### Linux (beta)
 
@@ -108,11 +109,11 @@ Tidak perlu hak administrator atau aplikasi tambahan.
 2. Jalankan perintah ini di folder unduhan, tanpa `sudo`:
 
    ```sh
-   sha256sum -c HanzDeck-1.7.0-linux-x64.tar.gz.sha256
-   tar -xzf HanzDeck-1.7.0-linux-x64.tar.gz
-   cd HanzDeck-1.7.0-linux-x64
+   sha256sum -c KcgNotch-1.8.0-linux-x64.tar.gz.sha256
+   tar -xzf KcgNotch-1.8.0-linux-x64.tar.gz
+   cd KcgNotch-1.8.0-linux-x64
    ./pasang.sh
-   ~/.local/bin/hanzdeck
+   ~/.local/bin/kcgnotch
    ```
 
 **Menghapus:** jalankan `./copot.sh` dari folder yang sama. Data pengguna tidak ikut dihapus.
@@ -145,7 +146,7 @@ Tugas, catatan, keuangan, dan pengaturan disimpan di `%LOCALAPPDATA%\Lekuk` (Win
 
 API key disimpan di Windows Credential Manager, atau GNOME Keyring dan KWallet di Linux. API key tidak ikut dicadangkan.
 
-HanzDeck memakai internet hanya untuk fitur berikut:
+KCG Notch memakai internet hanya untuk fitur berikut:
 
 | Fitur | Layanan | Yang dikirim |
 | --- | --- | --- |
@@ -167,13 +168,13 @@ HanzDeck memakai internet hanya untuk fitur berikut:
 | Data | SQLite dan JSON |
 | Pemasang Windows | Inno Setup |
 
-Versi 1.7.0 lulus 812 tes logika bersama dan 27 tes Linux; satu tes Linux dilewati.
+Versi 1.8.0 lulus 813 tes logika bersama dan 27 tes Linux; satu tes Linux dilewati.
 
 ## Batasan saat ini
 
 - **Linux belum dicoba di desktop asli**, baru diuji otomatis dengan layar tiruan. Perbedaannya dengan Windows ada di [LINUX.md](LINUX.md).
 - **Pemasang Windows belum ditandatangani**, jadi peringatan SmartScreen masih bisa muncul.
-- **Google Calendar dan Outlook hanya bisa dibaca** lewat tautan iCal. Acara tidak bisa diubah dari HanzDeck.
+- **Google Calendar dan Outlook hanya bisa dibaca** lewat tautan iCal. Acara tidak bisa diubah dari KCG Notch.
 - **Status AI coding hanya untuk Claude Code.** Alat lain belum didukung.
 
 Keputusan teknis dan riwayat pengembangannya ada di [PLANNING.md](PLANNING.md).

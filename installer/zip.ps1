@@ -13,14 +13,14 @@ if ($Versi -notmatch '^\d+\.\d+\.\d+$') { throw "Versi harus seperti 1.2.3, buka
 if ([version]$Versi -lt [version]$lama) { throw "Versi $Versi lebih lama daripada $lama." }
 if ($Versi -ne $lama) { [IO.File]::WriteAllText($props, $isi.Replace("<Version>$lama</Version>", "<Version>$Versi</Version>")) }
 
-Write-Host "Membuat HanzDeck $Versi, sekitar 1-2 menit..."
+Write-Host "Membuat KCG Notch $Versi, sekitar 1-2 menit..."
 & "$PSScriptRoot\buat.ps1"
 
 $kirim = "$akar\artifacts\kirim"
 New-Item -ItemType Directory -Force $kirim | Out-Null
 $petunjuk = "$kirim\Cara pasang.txt"
 [IO.File]::WriteAllText($petunjuk, [IO.File]::ReadAllText("$PSScriptRoot\Cara pasang.txt").Replace('{versi}', $Versi), (New-Object Text.UTF8Encoding($true)))
-$zip = "$kirim\HanzDeck-$Versi.zip"
-Compress-Archive -Path "$akar\artifacts\HanzDeck-$Versi-setup.exe", $petunjuk -DestinationPath $zip -Force
+$zip = "$kirim\KcgNotch-$Versi.zip"
+Compress-Archive -Path "$akar\artifacts\KcgNotch-$Versi-setup.exe", $petunjuk -DestinationPath $zip -Force
 Write-Host "Selesai: $zip" -ForegroundColor Green
 if ($Tanya) { explorer.exe "/select,$zip" }

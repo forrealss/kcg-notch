@@ -14,13 +14,13 @@ public static class Program
     public const string Restarted = "--lanjut";
     /// <summary>Menggambar semua tampilan ke folder ini, untuk pemeriksaan.</summary>
     public const string Snapshot = "--snapshot";
-    /// <summary>Meminta HanzDeck yang sedang berjalan untuk ditutup, dipakai skrip pemasang.</summary>
+    /// <summary>Meminta KCG Notch yang sedang berjalan untuk ditutup, dipakai skrip pemasang.</summary>
     public const string QuitMode = "--tutup";
 
     /// <summary>LEKUK_DATA memindahkan folder data, misalnya untuk pengujian, dan membuat instance terpisah.</summary>
     public static string? CustomFolder { get; } = Environment.GetEnvironmentVariable("LEKUK_DATA") is { Length: > 0 } folder && Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) is var full && full != DefaultFolder ? full : null;
 
-    /// <summary>Menurut standar XDG, biasanya ~/.local/share/hanzdeck.</summary>
+    /// <summary>Menurut standar XDG, biasanya ~/.local/share/hanzdeck. Nama lamanya dipertahankan supaya data pengguna tidak hilang.</summary>
     public static string DefaultFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "hanzdeck");
 
     internal static string[] Arguments { get; private set; } = [];
@@ -30,7 +30,7 @@ public static class Program
     {
         if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("DISPLAY") is null or "")
         {
-            Console.Error.WriteLine("HanzDeck: DISPLAY is not set. An X11 session, or Wayland with XWayland, is required.");
+            Console.Error.WriteLine("KCG Notch: DISPLAY is not set. An X11 session, or Wayland with XWayland, is required.");
             return 1;
         }
         // Tanggal yang ditulis tanpa budaya, misalnya kunci di basis data, harus selalu tanggal Masehi.
@@ -57,10 +57,10 @@ public static class Program
         else Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
     }
 
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().With(new X11PlatformOptions { WmClass = "hanzdeck", EnableSessionManagement = false, OverlayPopups = false }).With(Fonts.Options());
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().With(new X11PlatformOptions { WmClass = "kcgnotch", EnableSessionManagement = false, OverlayPopups = false }).With(Fonts.Options());
 }
 
-/// <summary>Satu HanzDeck per folder data. Yang dibuka belakangan hanya menitip pesan ke yang sudah berjalan.</summary>
+/// <summary>Satu KCG Notch per folder data. Yang dibuka belakangan hanya menitip pesan ke yang sudah berjalan.</summary>
 internal sealed class Instance : IDisposable
 {
     private readonly FileStream _lock;

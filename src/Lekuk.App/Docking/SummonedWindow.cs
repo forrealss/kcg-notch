@@ -9,7 +9,7 @@ using Lekuk.Platform;
 
 namespace Lekuk.App.Docking;
 
-/// <summary>Jendela yang dipanggil sebentar dari keyboard, diketiki, lalu ditinggal: Menu Mulai dan Spotlight. Klik di mana pun di luarnya menutupnya.</summary>
+/// <summary>Jendela yang dipanggil sebentar dari keyboard, diketiki, lalu ditinggal, seperti Spotlight. Klik di mana pun di luarnya menutupnya.</summary>
 public abstract class SummonedWindow : Window
 {
     protected readonly AppServices App;

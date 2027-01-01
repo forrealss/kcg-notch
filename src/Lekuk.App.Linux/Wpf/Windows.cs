@@ -40,7 +40,7 @@ namespace System.Windows
                 RequestedThemeVariant = value.Variant ?? (Lekuk.Platform.WindowsTheme.AppsUseLight() ? Avalonia.Styling.ThemeVariant.Light : Avalonia.Styling.ThemeVariant.Dark);
                 if (_fluent) return;
                 _fluent = true;
-                var home = new Uri("avares://hanzdeck/");
+                var home = new Uri("avares://kcgnotch/");
                 Resources.MergedDictionaries.Insert(0, new Avalonia.Markup.Xaml.Styling.ResourceInclude(home) { Source = new Uri(home, "Khusus/Fluent.axaml") });
                 if (Background is null || !IsSet(BackgroundProperty)) this.SetResourceReference(BackgroundProperty, "WindowFill");
                 if (!IsSet(ForegroundProperty)) this.SetResourceReference(ForegroundProperty, "TextFillColorPrimaryBrush");

@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: hanzdeck-linux-x64
+          name: kcgnotch-linux-x64
           path: paket
       - name: Rilis
         env:
@@ -36,5 +36,7 @@ jobs:
           grep -Fxq "Terakhir diperiksa untuk versi $versi" LINUX.md || { echo "LINUX.md belum diperiksa untuk versi $versi." >&2; exit 1; }
           (cd paket && sha256sum -c ./*.sha256)
           sed "s|@VERSI@|$versi|g; s|@TAG@|$TAG|g" installer/linux/catatan-rilis.md > catatan.md
+          # HanzDeck beta yang sudah terpasang hanya mencari paket dengan nama lamanya.
+          cp "paket/KcgNotch-$versi-linux-x64.tar.gz" "paket/HanzDeck-$versi-linux-x64.tar.gz"
           # Selalu prerelease: versi Windows mencari pembaruannya di rilis "Latest".
-          gh release create "$TAG" paket/* -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false --title "HanzDeck $versi untuk Linux (beta ${TAG##*.})" --notes-file catatan.md
+          gh release create "$TAG" paket/* -R "$GITHUB_REPOSITORY" --verify-tag --prerelease --latest=false --title "KCG Notch $versi untuk Linux (beta ${TAG##*.})" --notes-file catatan.md

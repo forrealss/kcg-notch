@@ -9,7 +9,7 @@ namespace Lekuk.Sensor;
 /// <summary>Pembaca putaran kipas. Tanpa argumen berjalan sebagai layanan Windows; dengan argumen memasang atau menghapus dirinya.</summary>
 public static class Program
 {
-    // Dipakai juga oleh SensorService di HanzDeck dan oleh penghapus HanzDeck.
+    // Dipakai juga oleh SensorService di KCG Notch dan oleh penghapus KCG Notch.
     public const string InstallMode = "--pasang", RemoveMode = "--hapus";
     public const int Done = 0, Failed = 1, NoFans = 3, Refused = 1223;
 

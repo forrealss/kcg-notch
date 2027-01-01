@@ -179,7 +179,7 @@ public sealed class DockTile : BareButton
 /// <summary>Logo tombol Menu Mulai, dipakai di Dock dan bar atas.</summary>
 public static class StartMark
 {
-    // Logo HanzDeck, empat jendela, dan sembilan titik.
+    // Logo KCG Notch, empat jendela, dan sembilan titik.
     private static readonly Dictionary<StartLogo, Geometry> Shapes = new()
     {
         [StartLogo.Lekuk] = Logo.Shape,

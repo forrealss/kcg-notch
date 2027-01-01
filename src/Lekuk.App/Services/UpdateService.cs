@@ -52,7 +52,7 @@ public sealed class UpdateService(AppServices app)
         string now = Updater.Version.ToString();
         if (_saved.Version != now)
         {
-            if (Version.TryParse(_saved.Version, out var before) && before < Updater.Version) app.Alerts.Show(new(T("HanzDeck sudah diperbarui"), T("Sekarang versi {0}.", Updater.Name(Updater.Version)), "\uE73E"));
+            if (Version.TryParse(_saved.Version, out var before) && before < Updater.Version) app.Alerts.Show(new(T("KCG Notch sudah diperbarui"), T("Sekarang versi {0}.", Updater.Name(Updater.Version)), "\uE73E"));
             _saved.Version = now;
             _file.TrySave(_saved);
         }
@@ -101,7 +101,7 @@ public sealed class UpdateService(AppServices app)
     internal void Offer()
     {
         if (Found is not { } release) return;
-        app.Alerts.Show(new(T("HanzDeck {0} tersedia", Updater.Name(release.Version)), T("Unduhannya {0} MB. HanzDeck tertutup sebentar, lalu terbuka lagi sendiri.", Math.Round(release.Size / 1e6)), "\uE896")
+        app.Alerts.Show(new(T("KCG Notch {0} tersedia", Updater.Name(release.Version)), T("Unduhannya {0} MB. KCG Notch tertutup sebentar, lalu terbuka lagi sendiri.", Math.Round(release.Size / 1e6)), "\uE896")
         {
             Persistent = true,
             Actions = [new(T("Perbarui"), () => _ = InstallAsync()), new(T("Nanti"), () => { })],
@@ -113,7 +113,7 @@ public sealed class UpdateService(AppServices app)
         if (Found is not { } release || State == UpdateState.Downloading) return;
         if (!Updater.IsInstalled) { Shell.Open(Updater.Page); return; }
         Set(UpdateState.Downloading);
-        app.Alerts.Show(new(T("Mengunduh HanzDeck {0}", Updater.Name(release.Version)), T("HanzDeck akan tertutup, lalu terbuka lagi sendiri."), "\uE896") { Logged = false });
+        app.Alerts.Show(new(T("Mengunduh KCG Notch {0}", Updater.Name(release.Version)), T("KCG Notch akan tertutup, lalu terbuka lagi sendiri."), "\uE896") { Logged = false });
         try
         {
             string setup = TestSetup ?? await DownloadAsync(release, Folder);
@@ -130,7 +130,7 @@ public sealed class UpdateService(AppServices app)
         catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Set(UpdateState.Available);
-            app.Alerts.Show(new(T("HanzDeck belum bisa diperbarui"), T("Unduhannya terputus atau tidak utuh. Versi yang sekarang tetap jalan."), "\uE783") { Warn = true });
+            app.Alerts.Show(new(T("KCG Notch belum bisa diperbarui"), T("Unduhannya terputus atau tidak utuh. Versi yang sekarang tetap jalan."), "\uE783") { Warn = true });
         }
     }
 

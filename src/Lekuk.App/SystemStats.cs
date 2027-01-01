@@ -31,7 +31,7 @@ public sealed class SystemStats
     public LoadHistory GpuTemperaturePast { get; } = new();
     public LoadHistory[] GpuPast { get; } = [.. Enumerable.Range(0, MostGpus).Select(_ => new LoadHistory())];
     public LoadHistory[] FanPast { get; } = [.. Enumerable.Range(0, MostFans).Select(_ => new LoadHistory())];
-    /// <summary>Suhu tertinggi sejak HanzDeck dibuka.</summary>
+    /// <summary>Suhu tertinggi sejak KCG Notch dibuka.</summary>
     public int? Hottest { get; private set; }
     public int? HottestGpu { get; private set; }
 

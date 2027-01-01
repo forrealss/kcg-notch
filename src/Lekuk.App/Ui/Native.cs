@@ -41,7 +41,7 @@ public static class Native
     public static RadialGradientBrush Glow(Color from, Color to, Point center, double radiusX, double radiusY) => new(from, to) { Center = center, GradientOrigin = center, RadiusX = radiusX, RadiusY = radiusY };
 
     /// <summary>Kumpulan gaya dari berkas XAML di proyek ini.</summary>
-    public static ResourceDictionary Dictionary(string path) => new() { Source = new Uri("/HanzDeck;component/" + path, UriKind.Relative) };
+    public static ResourceDictionary Dictionary(string path) => new() { Source = new Uri("/KcgNotch;component/" + path, UriKind.Relative) };
 
     /// <summary>Letak elemen ini di dalam induknya.</summary>
     public static Rect AreaIn(FrameworkElement element, Visual owner) => element.TransformToAncestor(owner).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));

@@ -46,13 +46,13 @@ public sealed class TrayIcon : IDisposable
         foreach (int? rate in new int?[] { null, 30, 60, 120, 144 }) Check(fps, rate?.ToString() ?? T("Otomatis"), () => settings.Current.Fps == rate, () => settings.Update(s => s.Fps = rate));
         menu.Items.Add(new NativeMenuItem(T("FPS animasi")) { Menu = fps });
         menu.Items.Add(new NativeMenuItemSeparator());
-        Add(T("Tutup HanzDeck"), exit);
+        Add(T("Tutup KCG Notch"), exit);
 
         void Refresh() { foreach (var step in refresh) step(); }
         Refresh();
         settings.Changed += Refresh;
 
-        _icon = new Avalonia.Controls.TrayIcon { ToolTipText = "HanzDeck", Menu = menu };
+        _icon = new Avalonia.Controls.TrayIcon { ToolTipText = "KCG Notch", Menu = menu };
         Paint();
         _icon.IsVisible = true;
         _icon.Clicked += (_, _) => window.TogglePin();

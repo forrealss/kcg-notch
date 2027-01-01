@@ -161,7 +161,7 @@ public sealed class ControlPage : PageView
             ControlModule.Hotspot => Toggle("\uE88A", T("Hotspot"), () => system.Hotspot, system.SetHotspotAsync, T("Membagikan internet komputer ini")),
             ControlModule.Airplane => Toggle("\uE709", T("Mode pesawat"), () => system.Radios is { Wifi: null, Bluetooth: null } ? null : system.IsAirplane, system.SetAirplaneAsync, T("Mematikan Wi-Fi dan Bluetooth sekaligus")),
             ControlModule.Mute => Toggle("\uE74F", T("Senyap"), () => system.Audio.Volume is null ? null : system.Audio.Muted, Now(system.SetMuted)),
-            ControlModule.Quiet => Toggle("\uE708", T("Mode tenang"), () => App.Settings.Current.QuietMode, Now(on => App.Settings.Update(s => s.QuietMode = on)), T("Mematikan peringatan dan suara dari HanzDeck")),
+            ControlModule.Quiet => Toggle("\uE708", T("Mode tenang"), () => App.Settings.Current.QuietMode, Now(on => App.Settings.Update(s => s.QuietMode = on)), T("Mematikan peringatan dan suara dari KCG Notch")),
             ControlModule.DarkMode => Toggle("\uE793", T("Mode gelap"), () => !system.IsLight, Now(on => system.SetLight(!on)), T("Tema gelap untuk Windows dan aplikasi")),
             ControlModule.Lock => Command("\uE72E", T("Kunci"), PowerActions.Lock, T("Mengunci Windows")),
             ControlModule.Capture => Command("\uE722", T("Tangkap layar"), () => { _leave(); _ = App.Capture.AreaAsync(); }, T("Pilih area, jendela, atau seluruh layar")),
