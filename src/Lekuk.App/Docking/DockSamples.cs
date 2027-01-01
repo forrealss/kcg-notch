@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -535,6 +536,19 @@ internal static class DockSamples
             Press(Key.Down);
             await Task.Delay(500);
             Check("panah bawah saat kosong membuka semua aplikasi", panel.Extent > 400, $"tinggi {panel.Extent:0}");
+            var side = Down<Button>(panel).Single(b => AutomationProperties.GetName(b) == T("Kembali"));
+            void Click() => side.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Click();
+            await Task.Delay(400);
+            Check("tombol X kembali ke kolomnya saja dari semua aplikasi", panel.IsOpen && panel.Extent < 70 && Keyboard.FocusedElement == box, $"tinggi {panel.Extent:0}");
+            box.Text = "not";
+            await Task.Delay(300);
+            Click();
+            await Task.Delay(400);
+            Check("tombol X mengosongkan hasil", panel.IsOpen && panel.Extent < 70 && box.Text == "" && Keyboard.FocusedElement == box, $"tinggi {panel.Extent:0}");
+            Click();
+            await Task.Delay(400);
+            Check("tombol yang sama membuka semua aplikasi", panel.Extent > 400, $"tinggi {panel.Extent:0}");
             Press(Key.Escape);
             Press(Key.Escape);
             await Task.Delay(300);

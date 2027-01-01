@@ -373,7 +373,7 @@ Belum diuji: menutup aplikasi lewat tombolnya, dan panelnya di layar asli.
 
 Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
 
-### Setelah 1.6.0: Spotlight
+### Versi 1.7.0 (1 Januari 2027, 812 tes lulus): Spotlight
 
 - Tombol Windows (`StartWindowsKey`), pintasan Cari, ikon cari di Dock dan bar, serta tray membuka kolom cari di tengah layar. Menu Mulai dibuka dari Dock, bar, atau pintasannya sendiri. Halaman Cari di notch tetap ada.
 - `SummonedWindow` memegang cara mengambil fokus dan menutup diri, dipakai bersama Menu Mulai dan Spotlight.
@@ -382,7 +382,7 @@ Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
 - Jendelanya disiapkan empat detik setelah HanzDeck mulai bila tombol Windows dipakai, supaya pembukaan pertama tidak menunggu.
 - Pemeriksa: `spotlight` untuk gambar; `spotlight-layar` memakai jendela sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`, hasilnya di `periksa-spotlight.txt`.
 
-Belum diuji: tombol Windows fisik dengan Spotlight di layar asli.
+Tombol Windows diuji di layar asli lewat penekanan dari program: terbuka, memegang fokus, menutup, dan fokus kembali ke jendela semula.
 
 ## Sumber
 
