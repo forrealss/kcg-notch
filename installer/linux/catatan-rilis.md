@@ -1,5 +1,9 @@
 **Versi percobaan untuk Linux.** Sekarang tampilan dan fiturnya mengikuti versi Windows: semua halaman, Pengaturan, Pusat Kontrol, widget, Dock, bar atas, dan pembaruan otomatis. Beberapa hal tetap berbeda karena diatur desktop Linux, dan ditulis di bawah. Baru diuji otomatis di Ubuntu dengan layar tiruan, belum di desktop asli, jadi masukan sangat membantu.
 
+**HanzDeck sekarang bernama KCG Notch.** Data, pengaturan, dan API key tetap terpakai. HanzDeck yang sudah terpasang dipindahkan otomatis, lalu dibuka dengan perintah `kcgnotch`. Di halaman ini, unduh berkas yang namanya diawali `KcgNotch`; yang diawali `HanzDeck` isinya sama dan hanya untuk pembaruan otomatis.
+
+Tombol Menu Mulai di Dock dan bar atas kini membuka Spotlight.
+
 Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/forrealss/kcg-notch/releases/latest).
 
 ## Pasang

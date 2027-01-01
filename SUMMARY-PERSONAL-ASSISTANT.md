@@ -4,7 +4,7 @@ KCG Notch menempatkan asisten pribadi di tepi atas layar. Jadwal, tugas, musik, 
 
 | | |
 | --- | --- |
-| Versi terbaru | 1.7.0 (1 Januari 2027) |
+| Versi terbaru | 1.8.0 (2 Januari 2027) |
 | Windows | Windows 11, atau Windows 10 versi 2004 ke atas, 64-bit |
 | Linux | Masih beta, 64-bit, X11 atau Wayland dengan XWayland |
 | Bahasa | Indonesia, Inggris, Melayu, Spanyol, Rusia |
@@ -91,7 +91,7 @@ Di Linux, Spotlight dibuka dengan `Ctrl+Alt+F`.
 
 ### Windows
 
-1. Buka [rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) dan unduh `KcgNotch-1.7.0-setup.exe`. Angkanya mengikuti versi terbaru.
+1. Buka [rilis terbaru](https://github.com/forrealss/kcg-notch/releases/latest) dan unduh `KcgNotch-1.8.0-setup.exe`. Angkanya mengikuti versi terbaru.
 2. Klik dua kali berkasnya.
 3. Bila muncul "Windows protected your PC", klik **More info**, lalu **Run anyway**. Peringatan ini muncul karena KCG Notch belum punya tanda tangan digital.
 4. Pilih bahasa, lalu klik **Pasang**.
@@ -109,9 +109,9 @@ Tidak perlu hak administrator atau aplikasi tambahan.
 2. Jalankan perintah ini di folder unduhan, tanpa `sudo`:
 
    ```sh
-   sha256sum -c KcgNotch-1.7.0-linux-x64.tar.gz.sha256
-   tar -xzf KcgNotch-1.7.0-linux-x64.tar.gz
-   cd KcgNotch-1.7.0-linux-x64
+   sha256sum -c KcgNotch-1.8.0-linux-x64.tar.gz.sha256
+   tar -xzf KcgNotch-1.8.0-linux-x64.tar.gz
+   cd KcgNotch-1.8.0-linux-x64
    ./pasang.sh
    ~/.local/bin/kcgnotch
    ```
@@ -168,7 +168,7 @@ KCG Notch memakai internet hanya untuk fitur berikut:
 | Data | SQLite dan JSON |
 | Pemasang Windows | Inno Setup |
 
-Versi 1.7.0 lulus 812 tes logika bersama dan 27 tes Linux; satu tes Linux dilewati.
+Versi 1.8.0 lulus 813 tes logika bersama dan 27 tes Linux; satu tes Linux dilewati.
 
 ## Batasan saat ini
 
