@@ -2,7 +2,7 @@
 
 Daftar resmi fitur yang sudah dan belum sama. Setiap perubahan fitur di Windows wajib dicatat di sini, pada commit yang sama atau sebelum rilis. Caranya ada di `.claude/skills/sinkron-linux/SKILL.md`.
 
-Terakhir diperiksa untuk versi 1.6.0
+Terakhir diperiksa untuk versi 1.7.0
 
 Status yang dipakai:
 

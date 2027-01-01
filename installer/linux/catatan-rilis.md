@@ -35,7 +35,7 @@ Semuanya opsional. Tanpa program ini, HanzDeck tetap jalan dan hanya fitur itu y
 ## Yang memang berbeda dari Windows
 
 - Di GNOME dan desktop lain yang panelnya di atas, notch menempel tepat di bawah panel itu, bukan di tepi layar
-- Pencarian dibuka dengan Ctrl+Alt+F, karena Alt+Spasi sudah dipakai desktopnya
+- Spotlight, kolom cari di tengah layar, dibuka dengan Ctrl+Alt+F. Tombol Super dan Alt+Spasi tetap milik desktopnya
 - Panel atau taskbar bawaan desktop tidak bisa disembunyikan, dan menu aplikasi lain tidak tampil di bar atas
 - Di Wayland, pintasan global, daftar jendela, dan Dock hanya melihat aplikasi X11. Paling lengkap di sesi X11
 - Di Wayland, tombol Buka kunci pada lirik melayang bisa tidak muncul. Kuncinya tetap bisa dibuka dari halaman Musik di notch atau Pengaturan
@@ -52,6 +52,7 @@ Daftar lengkapnya di [LINUX.md](https://github.com/hanzhighmekaniq/Lekuk/blob/@T
 5. Dock, bar atas, dan widget dari Pengaturan
 6. Pintasan, misalnya Ctrl+Alt+N dan Ctrl+Shift+A untuk tangkapan layar
 7. Lirik melayang: dikunci, dibuka lagi dengan menunjuk liriknya atau Ctrl+Alt+K, dan diklik dua kali untuk layar penuh
-8. Layar penuh, dua monitor, atau skala layar selain 100%
+8. Spotlight dengan Ctrl+Alt+F: langsung bisa diketik, menutup dengan Esc atau klik di luar, dan panah bawah membuka semua aplikasi
+9. Layar penuh, dua monitor, atau skala layar selain 100%
 
 [**Laporkan di sini**](https://github.com/hanzhighmekaniq/Lekuk/issues/new?title=Linux%3A%20&body=Distro%20dan%20versi%3A%0ADesktop%20%28GNOME%2FKDE%2Flainnya%29%3A%0AX11%20atau%20Wayland%20%28echo%20%24XDG_SESSION_TYPE%29%3A%0ASkala%20layar%20dan%20jumlah%20monitor%3A%0A%0AYang%20terjadi%3A%0A%0AYang%20diharapkan%3A%0A%0AIsi%20~%2F.local%2Fshare%2Fhanzdeck%2Fgalat.txt%20bila%20ada%3A%0A). Sertakan tangkapan layar bila bisa.
