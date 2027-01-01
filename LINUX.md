@@ -98,7 +98,7 @@ Status yang dipakai:
 | Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `hanzdeck --tutup` atau klik kanan ikon aplikasinya. |
 | Dock dan Stage | Sebagian | Animasi memperkecil jendela digambar desktopnya sendiri. Jendela aplikasi Wayland tidak terlihat. Belum dicoba di desktop asli. |
 | Menyembunyikan taskbar | Tidak berlaku | Tiap desktop punya panel sendiri dan tidak ada cara umum untuk menyembunyikannya. |
-| Bar atas | Sebagian | Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Belum dicoba di desktop asli. |
+| Bar atas | Sebagian | Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Panel Avalonia sudah memakai `Topmost`. Belum dicoba di desktop asli. |
 | Menu Mulai | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Dock, bar, atau pintasan. Belum dicoba di desktop asli. |
 | Widget desktop | Sebagian | Belum dicoba di desktop asli. |
 | Wallpaper | Sebagian | Satu gambar untuk semua monitor, tanpa riwayat. GNOME, KDE, Xfce, Cinnamon, dan MATE. Belum dicoba di desktop asli. |
@@ -116,4 +116,5 @@ Yang terbaru di atas. Tulis versi, perubahannya, dan apa yang perlu dibuat di Li
 
 | Versi | Perubahan di Windows | Yang perlu dibuat di Linux |
 | --- | --- | --- |
+| Setelah 1.5.2 | Dropdown bar atas tetap di depan saat aplikasi yang dipin naik lagi. | Pengaturan urutan HWND khusus Windows. Uji buka ulang menu di atas aplikasi yang dipin pada X11 dan Wayland. Bila tertutup, perbaiki urutan popup Avalonia. |
 | Setelah 1.5.2 | Kompilasi ulang berpemandu (`TieredPGO`) dimatikan supaya animasi pertama lebih ringan. | Ukur dulu animasi pertama di desktop Linux asli. Bila sama beratnya, matikan juga di `Lekuk.App.Linux.csproj`. |

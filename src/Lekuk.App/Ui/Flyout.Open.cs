@@ -21,6 +21,7 @@ public sealed partial class Flyout
     private nint _before;
     private bool _borrowed;
     private IInputElement? _focus;
+    private DispatcherTimer? _pinWatch;
 
     public Flyout(Window owner, double width)
     {
@@ -37,6 +38,7 @@ public sealed partial class Flyout
         card.SetResourceReference(TextBlock.FontFamilyProperty, "TextFont");
         Card = card.Reads();
         _popup = new() { Child = card, PlacementTarget = owner, AllowsTransparency = true, StaysOpen = false, PopupAnimation = PopupAnimation.Fade };
+        if (owner is Docking.BarWindow bar) _popup.Opened += (_, _) => KeepAbove(bar.ActiveApp);
     }
 
     public Window Owner { get; }
@@ -106,8 +108,30 @@ public sealed partial class Flyout
         }
     }
 
+    private void KeepAbove(nint active)
+    {
+        // Popup WPF punya HWND sendiri. Menaikkan bar justru ikut menutupi notch.
+        if (!IsOpen || PresentationSource.FromVisual(Card) is not HwndSource source) return;
+        nint popup = source.Handle;
+        if (popup == 0 || popup == new WindowInteropHelper(Owner).Handle) return;
+        OverlayWindow.RaisePopup(popup);
+
+        // Aplikasi yang dipin bisa naik lagi tanpa merebut fokus saat menu membuka.
+        // Periksa hanya selama menu di atas aplikasi semacam itu masih terbuka.
+        if (active == 0 || !AppWindows.IsTopmost(active)) return;
+        _pinWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(64) };
+        _pinWatch.Tick += (_, _) =>
+        {
+            if (IsOpen && source.Handle == popup && OverlayWindow.IsAbove(active, popup))
+                OverlayWindow.RaisePopup(popup);
+        };
+        _pinWatch.Start();
+    }
+
     private void HandBack(nint hwnd)
     {
+        _pinWatch?.Stop();
+        _pinWatch = null;
         Shown.Remove(this);
         Owner.Deactivated -= OnLeave;
         Owner.PreviewKeyDown -= OnKey;

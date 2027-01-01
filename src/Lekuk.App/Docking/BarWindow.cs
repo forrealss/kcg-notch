@@ -48,6 +48,7 @@ public sealed class BarWindow : Window
     }
 
     public string Device => _monitor.Device;
+    internal nint ActiveApp => _host.Running.Active;
     internal (int X, int Y)? Fixed { get; init; }
     /// <summary>Panel Pusat Kontrol, dipakai bersama oleh bar di semua layar.</summary>
     internal BarHost? Owns { get; init; }
@@ -122,7 +123,7 @@ public sealed class BarWindow : Window
         if (_hwnd == 0 || Fixed is not null) return;
         bool full = _app.IsFullscreenOn(_monitor);
         if (full != _full) { _full = full; if (full) Hide(); else { Show(); Locate(); Refresh(); } }
-        nint active = _host.Running.Active;
+        nint active = ActiveApp;
         _maximized = !Settings.BarAutoHide && Settings.BarHideMaximized && active != 0 && AppWindows.IsMaximized(active) &&
             _host.Running.Of(active)?.Windows.Any(w => w.Handle == active && w.Monitor == Device) == true;
         CheckEdge(DisplayInfo.Cursor());

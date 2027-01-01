@@ -35,6 +35,10 @@ public static class OverlayWindow
 
     public static void SetTopmost(nint hwnd, bool on) => SetWindowPos(hwnd, on ? -1 : -2, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
 
+    /// <summary>Naikkan hanya panelnya. Bar pemiliknya tetap di belakang notch dan fokus tidak berpindah.</summary>
+    public static void RaisePopup(nint hwnd) =>
+        SetWindowPos(hwnd, -1, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+
     /// <summary>Di atas semua jendela biasa, tetapi di belakang semua jendela lain yang juga selalu di atas, misalnya notch dan Pusat Kontrol.</summary>
     public static void SetLowestTopmost(nint hwnd)
     {
@@ -101,7 +105,7 @@ public static class OverlayWindow
 
     [DllImport("user32.dll")] private static extern nint GetWindow(nint hwnd, uint which);
     [DllImport("user32.dll")] private static extern nint GetTopWindow(nint hwnd);
-    private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10;
+    private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_NOOWNERZORDER = 0x200;
     [StructLayout(LayoutKind.Sequential)] private struct WINDOWPOS { public nint Window, After; public int X, Y, Width, Height; public uint Flags; }
     [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] private static extern bool GetWindowRect(nint hwnd, out RECT rect);
