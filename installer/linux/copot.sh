@@ -1,13 +1,15 @@
 #!/bin/sh
-# Mencopot HanzDeck. Pengaturan dan data pengguna dibiarkan.
+# Mencopot KCG Notch. Pengaturan dan data pengguna dibiarkan.
 set -eu
 
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 atur=${XDG_CONFIG_HOME:-$HOME/.config}
-tujuan=$HOME/.local/lib/hanzdeck
+tujuan=$HOME/.local/lib/kcgnotch
 
-if [ -f "$tujuan/hanzdeck" ]; then rm -rf "$tujuan"; fi
-if [ -L "$HOME/.local/bin/hanzdeck" ]; then rm -f "$HOME/.local/bin/hanzdeck"; fi
-rm -f "$data/applications/hanzdeck.desktop" "$atur/autostart/hanzdeck.desktop" "$data/icons/hicolor/256x256/apps/hanzdeck.png"
+if [ -f "$tujuan/kcgnotch" ]; then rm -rf "$tujuan"; fi
+# Tautan yang tersisa dari nama lamanya.
+if [ -L "$HOME/.local/lib/hanzdeck/hanzdeck" ]; then rm -rf "$HOME/.local/lib/hanzdeck"; fi
+if [ -L "$HOME/.local/bin/kcgnotch" ]; then rm -f "$HOME/.local/bin/kcgnotch"; fi
+rm -f "$data/applications/kcgnotch.desktop" "$atur/autostart/kcgnotch.desktop" "$data/icons/hicolor/256x256/apps/kcgnotch.png"
 
-echo "HanzDeck sudah dicopot. Datanya masih ada di ${data}/hanzdeck."
+echo "KCG Notch sudah dicopot. Datanya masih ada di ${data}/hanzdeck."

@@ -34,7 +34,7 @@ public partial class SettingsWindow
         Note("Memakai penyedia dan model yang sama dengan Tanya AI. Bila dimatikan, tekan Enter untuk menerjemahkan.");
 
         Header("Privasi");
-        Note("Pertanyaan dikirim langsung ke penyedia yang dipilih, tanpa server perantara. HanzDeck tidak menyimpan obrolan ke disk.");
+        Note("Pertanyaan dikirim langsung ke penyedia yang dipilih, tanpa server perantara. KCG Notch tidak menyimpan obrolan ke disk.");
         Note("OpenAI dan Gemini diminta tidak menyimpan percakapan. Claude Opus 5.6 mewajibkan penyimpanan 30 hari di Anthropic; pilih model lain bila itu tidak sesuai untuk Anda.");
         Note("Bila pengaman Claude menolak pertanyaan yang sebenarnya wajar, Anthropic mencoba menjawabnya dengan model pengganti.");
     }

@@ -23,7 +23,7 @@ public sealed partial class SharedTests
     [Fact]
     public void Every_icon_in_the_code_exists_in_the_linux_icon_font()
     {
-        using var font = SKTypeface.FromFile(Path.Combine(Root, "src/Lekuk.App.Linux/Huruf/HanzDeckIkon.ttf"));
+        using var font = SKTypeface.FromFile(Path.Combine(Root, "src/Lekuk.App.Linux/Huruf/KcgNotchIkon.ttf"));
         using var sized = new SKFont(font);
         var used = Glyphs.Matches(Code).Select(m => m.Groups[3].Success ? m.Groups[3].Value[0] : (int)Convert.ToUInt32(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, 16))
             .Concat(Enumerable.Range(0xE850, 11)).Concat(Enumerable.Range(0xE85A, 9)).Distinct().Order().ToArray();
@@ -63,7 +63,7 @@ public sealed partial class SharedTests
     public void Text_fonts_measure_like_the_windows_ones()
     {
         // Lebar dan tinggi baris Segoe UI, supaya tata letak bersama tidak bergeser.
-        using var font = SKTypeface.FromFile(Path.Combine(Root, "src/Lekuk.App.Linux/Huruf/HanzDeckSans-Regular.ttf"));
+        using var font = SKTypeface.FromFile(Path.Combine(Root, "src/Lekuk.App.Linux/Huruf/KcgNotchSans-Regular.ttf"));
         using var sized = new SKFont(font, 2048) { Subpixel = true, Hinting = SKFontHinting.None };
         Assert.Equal(1104, sized.MeasureText("0"), 1f);
         Assert.Equal((2210, 514), ((int)-sized.Metrics.Ascent, (int)sized.Metrics.Descent));

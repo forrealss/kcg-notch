@@ -59,7 +59,7 @@ public sealed class BackupService(AppServices app)
         {
             foreach (string target in new[] { folder, fallback }.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                try { return Backups.Create(data, target, DateTime.Now) is { } backup ? (backup, (string?)null) : (null, T("Data HanzDeck rusak. Cadangan lama tetap disimpan.")); }
+                try { return Backups.Create(data, target, DateTime.Now) is { } backup ? (backup, (string?)null) : (null, T("Data KCG Notch rusak. Cadangan lama tetap disimpan.")); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException or NotSupportedException or ArgumentException) { } // misalnya disk luar yang sedang dilepas
             }
             return (null, T("Foldernya tidak bisa ditulis."));
@@ -70,13 +70,13 @@ public sealed class BackupService(AppServices app)
         return made is not null;
     }
 
-    /// <summary>Menyiapkan cadangan ini, mencadangkan data sekarang, lalu memulai ulang HanzDeck.</summary>
+    /// <summary>Menyiapkan cadangan ini, mencadangkan data sekarang, lalu memulai ulang KCG Notch.</summary>
     /// <returns>Pesan bila tidak jadi; datanya tidak berubah.</returns>
     public async Task<string?> RestoreAsync(string file)
     {
         if (IsBusy) return T("Cadangan lain sedang dibuat. Coba lagi sebentar.");
         string data = app.Folder;
-        if (!await Task.Run(() => Backups.Prepare(data, file))) return T("Ini bukan cadangan HanzDeck yang utuh. Tidak ada yang diubah.");
+        if (!await Task.Run(() => Backups.Prepare(data, file))) return T("Ini bukan cadangan KCG Notch yang utuh. Tidak ada yang diubah.");
         // Data sekarang ikut dicadangkan, jadi pemulihannya bisa dibatalkan. Yang hanya di memori tidak bisa.
         if (!app.Data.IsTemporary && !await CreateAsync())
         {

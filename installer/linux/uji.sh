@@ -3,7 +3,7 @@
 # Butuh: xvfb, openbox, picom, dbus, x11-utils, hsetroot, xdotool, imagemagick.
 # Pakai: dbus-run-session -- xvfb-run -s "-screen 0 1920x1080x24" installer/linux/uji.sh <folder program> [folder gambar]
 set -eu
-program=$1/hanzdeck
+program=$1/kcgnotch
 gambar=${2:-$(mktemp -d)}
 mkdir -p "$gambar"
 LEKUK_DATA=$(mktemp -d)
@@ -16,14 +16,14 @@ trap 'kill $app ${lapis:-} $wm 2>/dev/null || true; rm -rf "$LEKUK_DATA"' EXIT
 
 gagal=0
 salah() { echo "GAGAL: $1" >&2; gagal=1; }
-hidup() { kill -0 $app 2>/dev/null || { echo "HanzDeck berhenti sendiri." >&2; cat "$LEKUK_DATA/galat.txt" 2>/dev/null >&2 || true; exit 1; }; }
+hidup() { kill -0 $app 2>/dev/null || { echo "KCG Notch berhenti sendiri." >&2; cat "$LEKUK_DATA/galat.txt" 2>/dev/null >&2 || true; exit 1; }; }
 
-# Jendela notch jenisnya Dock dan namanya HanzDeck.
+# Jendela notch jenisnya Dock dan namanya KCG Notch.
 cari() {
     jendela=
     for _ in $(seq 60); do
         hidup
-        for satu in $(xdotool search --onlyvisible --name '^HanzDeck$' 2>/dev/null || true); do
+        for satu in $(xdotool search --onlyvisible --name '^KCG Notch$' 2>/dev/null || true); do
             if xprop -id "$satu" _NET_WM_WINDOW_TYPE 2>/dev/null | grep -q _DOCK; then jendela=$satu; fi
         done
         [ -z "$jendela" ] || break
@@ -37,7 +37,7 @@ cari() {
 tutup() {
     timeout 15 "$program" --tutup || salah "perintah --tutup tidak selesai"
     for _ in $(seq 20); do kill -0 $app 2>/dev/null || return 0; sleep 0.5; done
-    salah "HanzDeck tidak mau ditutup lewat --tutup"; kill $app
+    salah "KCG Notch tidak mau ditutup lewat --tutup"; kill $app
 }
 
 # Pertama kali dibuka: jendela perkenalan.
@@ -45,7 +45,7 @@ tutup() {
 sleep 9
 hidup
 import -window root "$gambar/perkenalan.png"
-xdotool search --onlyvisible --name '^HanzDeck$' > /dev/null || salah "jendela perkenalan tidak muncul"
+xdotool search --onlyvisible --name '^KCG Notch$' > /dev/null || salah "jendela perkenalan tidak muncul"
 tutup
 
 "$program" --mulai & app=$!
@@ -98,14 +98,14 @@ sleep 2
 periksa compositor-menyusul
 [ "$sudut" = "#4682B4" ] || echo "CATATAN: sudutnya siku bila compositor dinyalakan belakangan: $sudut"
 
-# Yang biasa terjadi: compositor sudah ada sebelum HanzDeck dibuka.
+# Yang biasa terjadi: compositor sudah ada sebelum KCG Notch dibuka.
 tutup
 "$program" --mulai & app=$!
 cari
 periksa dengan-compositor
 [ "$sudut" = "#4682B4" ] || salah "sudut notch tidak membulat: $sudut"
 
-timeout 15 "$program" --mulai || salah "HanzDeck kedua tidak langsung selesai"
+timeout 15 "$program" --mulai || salah "KCG Notch kedua tidak langsung selesai"
 hidup
 tutup
 [ ! -e "$LEKUK_DATA/galat.txt" ] || { cat "$LEKUK_DATA/galat.txt" >&2; salah "ada galat tercatat"; }

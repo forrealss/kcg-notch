@@ -14,27 +14,28 @@ public static class Backups
 {
     /// <summary>Cadangan yang disimpan; yang lebih tua dihapus.</summary>
     public const int Keep = 14;
-    private const string Prefix = "HanzDeck ", Stamp = "yyyy-MM-dd HHmmss", Data = "data.db", Calendars = "kalender", Waiting = "pulihkan", Ready = "siap";
+    private const string Prefix = "KCG Notch ", OldPrefix = "HanzDeck ", Stamp = "yyyy-MM-dd HHmmss", Data = "data.db", Calendars = "kalender", Waiting = "pulihkan", Ready = "siap";
     private static readonly string[] Files = ["pengaturan.json", "pengingat.json", "rak.json", "waktu.json"];
     /// <summary>Batas saat membuka cadangan, supaya berkas yang dibuat-buat tidak memenuhi disk.</summary>
     private const long Largest = 1024L * 1024 * 1024;
 
     public static string DefaultFolder(string data) => Path.Combine(data, "cadangan");
 
-    /// <summary>Terbaru lebih dulu. Hanya berkas yang namanya dibuat HanzDeck yang dihitung.</summary>
+    /// <summary>Terbaru lebih dulu. Hanya berkas yang namanya dibuat KCG Notch yang dihitung.</summary>
     public static IReadOnlyList<Backup> List(string folder)
     {
         try
         {
             if (!Directory.Exists(folder)) return [];
-            return [.. new DirectoryInfo(folder).EnumerateFiles(Prefix + "*.zip").Select(f => (File: f, At: TimeOf(f.Name))).Where(x => x.At is not null)
+            return [.. new DirectoryInfo(folder).EnumerateFiles("*.zip").Select(f => (File: f, At: TimeOf(f.Name))).Where(x => x.At is not null)
                 .Select(x => new Backup(x.File.FullName, x.At!.Value, x.File.Length)).OrderByDescending(b => b.At)];
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
     }
 
-    private static DateTime? TimeOf(string name) => name.StartsWith(Prefix, StringComparison.Ordinal)
-        && DateTime.TryParseExact(Path.GetFileNameWithoutExtension(name)[Prefix.Length..], Stamp, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? at : null;
+    /// <summary>Cadangan yang dibuat sebelum namanya berganti tetap dikenali.</summary>
+    private static DateTime? TimeOf(string name) => new[] { Prefix, OldPrefix }.FirstOrDefault(p => name.StartsWith(p, StringComparison.Ordinal)) is { } prefix
+        && DateTime.TryParseExact(Path.GetFileNameWithoutExtension(name)[prefix.Length..], Stamp, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at) ? at : null;
 
     /// <summary>Membuat cadangan baru, lalu membuang yang paling tua. Aman dijalankan di latar belakang selagi datanya dipakai.</summary>
     /// <returns>Null bila datanya sendiri sudah rusak; cadangan lama tidak disentuh.</returns>
@@ -97,9 +98,9 @@ public static class Backups
     }
 
     /// <summary>
-    /// Membuka cadangan ke folder tunggu. Datanya sedang dipakai, jadi baru ditukar oleh <see cref="Apply"/> saat HanzDeck dimulai lagi.
+    /// Membuka cadangan ke folder tunggu. Datanya sedang dipakai, jadi baru ditukar oleh <see cref="Apply"/> saat KCG Notch dimulai lagi.
     /// </summary>
-    /// <returns>Salah bila berkasnya bukan cadangan HanzDeck yang utuh; tidak ada yang berubah.</returns>
+    /// <returns>Salah bila berkasnya bukan cadangan KCG Notch yang utuh; tidak ada yang berubah.</returns>
     public static bool Prepare(string data, string file)
     {
         string waiting = Path.Combine(data, Waiting), raw = Path.Combine(waiting, "asal.db");

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>HanzDeckSensor</AssemblyName>
-    <Description>HanzDeck Sensor</Description>
+    <Description>KCG Notch Sensor</Description>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -11,7 +11,7 @@
     <DebugType>none</DebugType>
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
-    <ApplicationIcon>..\Lekuk.App\Aset\hanzdeck.ico</ApplicationIcon>
+    <ApplicationIcon>..\Lekuk.App\Aset\kcgnotch.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Management" />

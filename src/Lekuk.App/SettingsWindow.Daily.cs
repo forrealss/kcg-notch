@@ -77,7 +77,7 @@ public partial class SettingsWindow
             if (s.PrayerSound == PrayerSound.Takbir) Range("Panjang takbir dari awal berkas", 5, 60, 1, T(" dtk"), s.PrayerTakbirSeconds, (x, v) => x.PrayerTakbirSeconds = v, 58);
             Toggle("Jeda musik selama azan diputar", s.PrayerPauseMusic, (x, v) => x.PrayerPauseMusic = v);
         }
-        Note("HanzDeck tidak menyertakan rekaman azan. Pilih berkas azan milik Anda bila ingin memakainya.");
+        Note("KCG Notch tidak menyertakan rekaman azan. Pilih berkas azan milik Anda bila ingin memakainya.");
         Toggle("Ucapkan pengingatnya", s.PrayerVoice, (x, v) => { x.PrayerVoice = v; Dispatcher.BeginInvoke(Build); });
         if (s.PrayerVoice || s.PrayerSound is PrayerSound.File or PrayerSound.Takbir) Range("Volume suara", 0, 100, 5, "%", s.PrayerVolume, (x, v) => x.PrayerVolume = v);
         if (s.Worship == WorshipMode.Prayer)

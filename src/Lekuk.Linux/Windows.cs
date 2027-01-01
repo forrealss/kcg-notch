@@ -391,7 +391,7 @@ public static class DisplayInfo
     private static readonly Dictionary<string, int> Panels = [];
     private static readonly Dictionary<string, long> Held = [];
 
-    /// <summary>Bar milik HanzDeck sendiri ikut mengurangi ruang yang dilaporkan desktop, jadi selama itu tinggi panelnya memakai yang terakhir diketahui.</summary>
+    /// <summary>Bar milik KCG Notch sendiri ikut mengurangi ruang yang dilaporkan desktop, jadi selama itu tinggi panelnya memakai yang terakhir diketahui.</summary>
     internal static void Hold(string device, bool on) { lock (Panels) Held[device] = on ? long.MaxValue : Environment.TickCount64 + 1500; }
 
     /// <summary>

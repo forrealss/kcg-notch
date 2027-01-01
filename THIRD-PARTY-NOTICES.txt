@@ -1,4 +1,4 @@
-﻿HanzDeck uses the components below. Each one stays under its own licence, printed in full further down.
+﻿KCG Notch uses the components below. Each one stays under its own licence, printed in full further down.
 
 * Anthropic C# SDK 13.25.0
     Apache-2.0. Copyright 2023 Anthropic, PBC.
@@ -22,9 +22,9 @@
     Ms-PL. Copyright (c) Wieslaw Soltes 2026 and the SVG.NET contributors
 * Icons from Fluent UI System Icons (Linux)
     MIT. Copyright (c) 2020 Microsoft Corporation
-* Text font based on Selawik 1.01, renamed "HanzDeck Sans" (Linux)
+* Text font based on Selawik 1.01, renamed "KCG Notch Sans" (Linux)
     SIL Open Font License 1.1. (c) 2015 Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik
-* Greeting font based on Caveat, renamed "HanzDeck Tulis" (Linux)
+* Greeting font based on Caveat, renamed "KCG Notch Tulis" (Linux)
     SIL Open Font License 1.1. Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
 * SQLite
     Public domain. https://www.sqlite.org/copyright.html
@@ -437,7 +437,7 @@ A "contributor" is any person that distributes its contribution under this licen
 (E) The software is licensed "as-is." You bear the risk of using it. The contributors give no express warranties, guarantees or conditions. You may have additional consumer rights under your local laws which this license cannot change. To the extent permitted under your local laws, the contributors exclude the implied warranties of merchantability, fitness for a particular purpose and non-infringement.
 
 ====================================================================================================
-SIL Open Font License 1.1: HanzDeck Sans (from Selawik) and HanzDeck Tulis (from Caveat)
+SIL Open Font License 1.1: KCG Notch Sans (from Selawik) and KCG Notch Tulis (from Caveat)
 ====================================================================================================
 
 (c) 2015 Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik. Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.

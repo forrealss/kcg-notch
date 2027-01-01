@@ -38,12 +38,25 @@ public sealed class BackupTests : IDisposable
     {
         Write("isi");
         Directory.CreateDirectory(Folder);
-        string mine = Path.Combine(Folder, "HanzDeck foto liburan.zip");
+        string mine = Path.Combine(Folder, "KCG Notch foto liburan.zip");
         File.WriteAllText(mine, "bukan cadangan");
         for (int i = 0; i < Backups.Keep + 3; i++) Backups.Create(_data, Folder, Now.AddDays(i));
         var list = Backups.List(Folder);
         Assert.Equal((Backups.Keep, Now.AddDays(Backups.Keep + 2), Now.AddDays(3)), (list.Count, list[0].At, list[^1].At));
         Assert.True(File.Exists(mine));
+    }
+
+    [Fact]
+    public void Cadangan_dari_sebelum_namanya_berganti_tetap_dikenali_dan_ikut_dirapikan()
+    {
+        Write("isi");
+        var old = Backups.Create(_data, Folder, Now)!;
+        string renamed = old.Path.Replace("KCG Notch ", "HanzDeck ");
+        File.Move(old.Path, renamed);
+        Assert.Equal((renamed, Now), (Assert.Single(Backups.List(Folder)).Path, Backups.List(Folder)[0].At));
+        for (int i = 1; i <= Backups.Keep; i++) Backups.Create(_data, Folder, Now.AddDays(i));
+        Assert.False(File.Exists(renamed));
+        Assert.Equal(Backups.Keep, Backups.List(Folder).Count);
     }
 
     [Fact]

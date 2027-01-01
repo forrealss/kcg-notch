@@ -153,7 +153,7 @@ public sealed class SpotlightResults : Grid
     private static string NameOf(ResultKind kind) => kind switch
     {
         ResultKind.Answer => T("Jawaban"), ResultKind.Command => T("Perintah"), ResultKind.App => T("Aplikasi lain"), ResultKind.Setting => T("Pengaturan Windows"),
-        ResultKind.Page => "HanzDeck", ResultKind.Folder => T("Folder"), ResultKind.File => T("Berkas"), _ => T("Di web"),
+        ResultKind.Page => "KCG Notch", ResultKind.Folder => T("Folder"), ResultKind.File => T("Berkas"), _ => T("Di web"),
     };
 
     private Button Top(SearchResult result)
@@ -168,7 +168,7 @@ public sealed class SpotlightResults : Grid
     {
         var title = new TextBlock { Text = result.Title, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center }.Own();
         if (result.Kind is not (ResultKind.File or ResultKind.Folder or ResultKind.Page)) return Line(result, 22, title, RowHeight);
-        // Berkas bernama sama dibedakan dari foldernya; halaman dan pengaturan HanzDeck dari keterangannya.
+        // Berkas bernama sama dibedakan dari foldernya; halaman dan pengaturan KCG Notch dari keterangannya.
         var place = Make.Text(result.Kind != ResultKind.Page && System.IO.Path.GetFileName(result.Detail) is { Length: > 0 } folder ? folder : result.Detail, "Dim", 12);
         (place.MaxWidth, place.TextTrimming, place.Margin) = (150, TextTrimming.CharacterEllipsis, new Thickness(10, 0, 0, 0));
         var line = new DockPanel();

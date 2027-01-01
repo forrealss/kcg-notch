@@ -35,7 +35,7 @@ public class LayoutCodeTests
         using var packed = new MemoryStream();
         using (var brotli = new BrotliStream(packed, CompressionLevel.Fastest, true)) brotli.Write(Encoding.UTF8.GetBytes(json));
         byte[] data = packed.ToArray();
-        return $"HANZDECK1#{Convert.ToBase64String([.. SHA256.HashData(data)[..4], .. data])}#";
+        return $"KCGNOTCH1#{Convert.ToBase64String([.. SHA256.HashData(data)[..4], .. data])}#";
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class LayoutCodeTests
         Assert.InRange(code.Length, 20, 1500);
         Assert.DoesNotContain(code, c => "*_~`".Contains(c)); // tanda tebal dan miring di WhatsApp
         string broken = string.Join("\r\n", code.Chunk(40).Select(c => new string(c) + "\u200B"));
-        Assert.Equal(60, Apply($"Nih bro, tempel di HanzDeck ya:\n{broken}\nselamat mencoba #keren", new()).DockSize);
+        Assert.Equal(60, Apply($"Nih bro, tempel di KCG Notch ya:\n{broken}\nselamat mencoba #keren", new()).DockSize);
         Assert.Equal(new AppSettings().DockSize, Apply(LayoutCode.Write(new AppSettings().Normalize()), Sample()).DockSize);
     }
 
@@ -102,10 +102,11 @@ public class LayoutCodeTests
         LayoutCodeProblem Try(string? text) { var problem = LayoutCode.Read(text, new(), Installed, out var next); Assert.Equal(problem == LayoutCodeProblem.None, next is not null); return problem; }
         Assert.Equal(LayoutCodeProblem.Missing, Try(null));
         Assert.Equal(LayoutCodeProblem.Missing, Try("halo bro"));
-        Assert.Equal(LayoutCodeProblem.Newer, Try(code.Replace("HANZDECK1#", "HANZDECK2#")));
+        Assert.Equal(LayoutCodeProblem.Newer, Try(code.Replace("KCGNOTCH1#", "KCGNOTCH2#")));
+        Assert.Equal(LayoutCodeProblem.None, Try(code.Replace("KCGNOTCH1#", "HANZDECK1#"))); // dibagikan sebelum namanya berganti
         Assert.Equal(LayoutCodeProblem.Broken, Try(code[..^5]));
         Assert.Equal(LayoutCodeProblem.Broken, Try(code[..30] + (code[30] == 'A' ? 'B' : 'A') + code[31..]));
-        Assert.Equal(LayoutCodeProblem.Broken, Try("HANZDECK1##"));
+        Assert.Equal(LayoutCodeProblem.Broken, Try("KCGNOTCH1##"));
         Assert.Equal(LayoutCodeProblem.Broken, Try(Forge("[]")));
         Assert.Equal(LayoutCodeProblem.Broken, Try(Forge("bukan json")));
         Assert.Equal(LayoutCodeProblem.Broken, Try(Forge("{ \"a\": \"" + new string('x', 1_100_000) + "\" }"))); // mengembang jauh lebih besar dari teksnya

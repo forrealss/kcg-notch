@@ -20,7 +20,7 @@ public sealed class SpotlightHost : IDisposable
         app.ToggleSpotlight = Toggle;
         app.Input.Pressed += OnHotkey;
         app.Input.WindowsKey += Toggle;
-        // Disiapkan saat HanzDeck sudah tenang, supaya tekanan tombol yang pertama pun langsung memunculkannya.
+        // Disiapkan saat KCG Notch sudah tenang, supaya tekanan tombol yang pertama pun langsung memunculkannya.
         _warm.Tick += (_, _) => { _warm.Stop(); if (_app.Settings.Current.StartWindowsKey) Window.Warm(); };
         _warm.Start();
     }

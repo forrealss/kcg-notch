@@ -3,7 +3,7 @@
 # Butuh: xvfb, openbox, picom, dbus, xdotool, imagemagick, hsetroot, dunst, libnotify-bin, xterm.
 # Pakai: dbus-run-session -- xvfb-run -s "-screen 0 1920x1080x24" installer/linux/uji-lengkap.sh <folder program> [folder gambar]
 set -eu
-program=$1/hanzdeck
+program=$1/kcgnotch
 gambar=${2:-$(mktemp -d)}
 mkdir -p "$gambar"
 LEKUK_DATA=$(mktemp -d)
@@ -15,7 +15,7 @@ trap 'kill ${app:-} ${lapis:-} ${wm:-} ${kabar:-} ${xt:-} 2>/dev/null || true; r
 gagal=0
 salah() { echo "GAGAL: $1" >&2; gagal=1; }
 foto() { import -window root "$gambar/$1.png"; }
-hidup() { kill -0 $app 2>/dev/null || { echo "HanzDeck berhenti sendiri setelah: $1" >&2; cat "$LEKUK_DATA/galat.txt" 2>/dev/null >&2 || true; exit 1; }; }
+hidup() { kill -0 $app 2>/dev/null || { echo "KCG Notch berhenti sendiri setelah: $1" >&2; cat "$LEKUK_DATA/galat.txt" 2>/dev/null >&2 || true; exit 1; }; }
 
 openbox & wm=$!
 sleep 1
@@ -35,7 +35,7 @@ sleep 12
 hidup "mulai"
 xdotool mousemove 960 800; sleep 1
 foto lengkap-desktop
-xwininfo -root -tree | grep -i 'hanzdeck\|Terminal Uji' || true
+xwininfo -root -tree | grep -i 'kcgnotch\|Terminal Uji' || true
 akar=$(($(xwininfo -root | sed -n 's/.*Window id: \(0x[0-9a-f]*\).*/\1/p')))
 # Jendela Dock dan bar selebar layar, tetapi klik di bagian yang kosong harus sampai ke bawahnya.
 di() { xdotool mousemove "$1" "$2"; sleep 0.6; xdotool getmouselocation --shell | sed -n 's/^WINDOW=//p'; }
@@ -82,14 +82,14 @@ xdotool key Escape; sleep 0.5
 
 timeout 15 "$program" --tutup || salah "perintah --tutup tidak selesai"
 sleep 3
-if kill -0 $app 2>/dev/null; then salah "HanzDeck tidak menutup"; fi
+if kill -0 $app 2>/dev/null; then salah "KCG Notch tidak menutup"; fi
 # Layar berskala 150%: notch tetap di tengah atas, dan ukurannya ikut membesar.
 rm -f "$LEKUK_DATA/pengaturan.json"
 AVALONIA_GLOBAL_SCALE_FACTOR=1.5 "$program" --mulai & app=$!
 sleep 9; hidup "skala 150%"
 # Panel desktop di tepi atas, seperti di GNOME: notch turun ke bawahnya, lalu naik lagi saat panelnya hilang.
 letak_notch() {
-    for satu in $(xdotool search --onlyvisible --name '^HanzDeck$'); do
+    for satu in $(xdotool search --onlyvisible --name '^KCG Notch$'); do
         if xprop -id "$satu" _NET_WM_WINDOW_TYPE | grep -q _DOCK; then xwininfo -id "$satu" | sed -n 's/.*Absolute upper-left Y: *//p'; fi
     done
 }

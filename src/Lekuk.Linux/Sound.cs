@@ -15,7 +15,7 @@ public sealed class SoundOutput : IDisposable
     {
         if (wave.Length == 0) return null;
         // Folder milik pengguna sendiri; berkasnya dihapus begitu selesai.
-        string folder = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } own && Directory.Exists(own) ? own : Path.GetTempPath(), file = Path.Combine(folder, "hanzdeck-" + Guid.NewGuid().ToString("N") + ".wav");
+        string folder = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") is { Length: > 0 } own && Directory.Exists(own) ? own : Path.GetTempPath(), file = Path.Combine(folder, "kcgnotch-" + Guid.NewGuid().ToString("N") + ".wav");
         try { File.WriteAllBytes(file, wave); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
         return Start(file, 1, loop, () => { ended?.Invoke(); try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } });
@@ -37,7 +37,7 @@ public sealed class SoundOutput : IDisposable
         bool rich = !wave || from > TimeSpan.Zero; // paplay selalu mulai dari awal
         if (rich && Tools.Has("mpv")) return ("mpv", ["--no-video", "--really-quiet", "--no-terminal", "--script-opts=mpris-disable=yes", "--volume=" + level, "--start=" + start, "--", file]);
         if (rich && Tools.Has("ffplay")) return ("ffplay", ["-nodisp", "-autoexit", "-loglevel", "quiet", "-volume", level, "-ss", start, file]);
-        if (Tools.Has("paplay")) return ("paplay", ["--volume=" + Math.Round(Math.Clamp(volume, 0, 1) * 65536).ToString(CultureInfo.InvariantCulture), "--client-name=HanzDeck", "--", file]);
+        if (Tools.Has("paplay")) return ("paplay", ["--volume=" + Math.Round(Math.Clamp(volume, 0, 1) * 65536).ToString(CultureInfo.InvariantCulture), "--client-name=KCG Notch", "--", file]);
         if (Tools.Has("pw-play")) return ("pw-play", ["--volume=" + Math.Clamp(volume, 0, 1).ToString("0.00", CultureInfo.InvariantCulture), file]);
         if (Tools.Has("gst-play-1.0")) return ("gst-play-1.0", ["-q", "--volume=" + Math.Clamp(volume, 0, 1).ToString("0.00", CultureInfo.InvariantCulture), file]);
         return wave && Tools.Has("aplay") ? ("aplay", ["-q", file]) : null;

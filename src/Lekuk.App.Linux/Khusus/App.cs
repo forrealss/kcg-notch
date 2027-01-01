@@ -10,7 +10,7 @@ using Lekuk.Platform;
 
 namespace Lekuk.App;
 
-/// <summary>Menyusun semua bagian HanzDeck. Urutannya sama dengan App.xaml.cs di Windows.</summary>
+/// <summary>Menyusun semua bagian KCG Notch. Urutannya sama dengan App.xaml.cs di Windows.</summary>
 public sealed class App : Application
 {
     private TrayIcon? _tray;
@@ -43,16 +43,16 @@ public sealed class App : Application
 
     public override void Initialize()
     {
-        Name = "HanzDeck";
+        Name = "KCG Notch";
         Words.Start();
         Styles.Add(new FluentTheme());
         // Huruf besar dengan jarak baris rapat boleh melewati barisnya, seperti di WPF.
         Styles.Add(new Avalonia.Styling.Style(x => x.OfType<TextBlock>()) { Setters = { new Avalonia.Styling.Setter(Visual.ClipToBoundsProperty, false) } });
         // Kontrol WPF tidak memotong isinya, misalnya bayangan dan lencana yang menonjol keluar.
         Styles.Add(new Avalonia.Styling.Style(x => x.Is<TemplatedControl>()) { Setters = { new Avalonia.Styling.Setter(Visual.ClipToBoundsProperty, false) } });
-        var kit = new ResourceInclude(new Uri("avares://hanzdeck/")) { Source = new Uri("avares://hanzdeck/Ui/Kit.axaml") };
+        var kit = new ResourceInclude(new Uri("avares://kcgnotch/")) { Source = new Uri("avares://kcgnotch/Ui/Kit.axaml") };
         Resources.MergedDictionaries.Add(kit);
-        Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://hanzdeck/")) { Source = new Uri("avares://hanzdeck/Khusus/Bawaan.axaml") });
+        Resources.MergedDictionaries.Add(new ResourceInclude(new Uri("avares://kcgnotch/")) { Source = new Uri("avares://kcgnotch/Khusus/Bawaan.axaml") });
         // Bagian bawaan Avalonia yang masih terlihat, misalnya dialog berkas, mengikuti terang gelapnya notch.
         RequestedThemeVariant = ThemeVariant.Dark;
         ShellIcons.Decode = Images.Icon;
@@ -142,7 +142,7 @@ public sealed class App : Application
         Shutdown();
     }
 
-    // HanzDeck dibuka lagi padahal sudah berjalan.
+    // KCG Notch dibuka lagi padahal sudah berjalan.
     private void Reveal()
     {
         if (_intro is not null) _intro.Activate(); else _notch?.Reveal(false);
@@ -172,7 +172,7 @@ public sealed class App : Application
 
     private void Restart(string? section)
     {
-        var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "hanzdeck")) { ArgumentList = { Program.Restarted, Environment.ProcessId.ToString(CultureInfo.InvariantCulture) } };
+        var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "kcgnotch")) { ArgumentList = { Program.Restarted, Environment.ProcessId.ToString(CultureInfo.InvariantCulture) } };
         if (section is not null) start.ArgumentList.Add(section);
         System.Diagnostics.Process.Start(start)?.Dispose();
         Quit();
@@ -190,7 +190,7 @@ public sealed class App : Application
             services.Settings.Update(s => (s.ControlModules, s.BarLeft, s.BarRight) = ([.. s.ControlModules.Where(m => m != cast)], [.. s.BarLeft.Where(i => i != tray)], [.. s.BarRight.Where(i => i != tray)]));
         L.Use(services.Settings.Current.Language, CultureInfo.CurrentUICulture, CultureInfo.CurrentCulture);
         ApplyClock();
-        services.Settings.Changed += ApplyClock; // bahasa baru berlaku setelah HanzDeck dimulai ulang, format jam langsung
+        services.Settings.Changed += ApplyClock; // bahasa baru berlaku setelah KCG Notch dimulai ulang, format jam langsung
 
         void ApplyClock() => L.UseClock(services.Settings.Current.Clock, CultureInfo.CurrentCulture);
 

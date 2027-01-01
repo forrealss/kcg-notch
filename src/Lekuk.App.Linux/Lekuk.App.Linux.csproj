@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    HanzDeck untuk Linux. Tampilannya kode yang sama dengan Lekuk.App: berkas C# dikompilasi langsung dari sana, dan XAML-nya
+    KCG Notch untuk Linux. Tampilannya kode yang sama dengan Lekuk.App: berkas C# dikompilasi langsung dari sana, dan XAML-nya
     diterjemahkan Lekuk.Xaml saat build. Folder Wpf menyediakan nama-nama WPF yang dipakai kode itu, di atas Avalonia.
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>hanzdeck</AssemblyName>
+    <AssemblyName>kcgnotch</AssemblyName>
     <!-- Nomor beta dari tag rilisnya, dipakai pencari pembaruan. -->
     <Beta Condition="'$(Beta)' == ''">0</Beta>
     <AssemblyVersion>$(Version).$(Beta)</AssemblyVersion>

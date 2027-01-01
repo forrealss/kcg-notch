@@ -8,15 +8,15 @@ public class ReleaseTests
     private static readonly byte[] File = [1, 2, 3, 4];
     private static readonly string Digest = "sha256:" + Convert.ToHexString(SHA256.HashData(File)).ToLowerInvariant();
 
-    private static string Json(string tag = "v1.3.0", string name = "HanzDeck-1.3.0-setup.exe", string? digest = null, string host = "https://github.com", string more = "\"draft\":false,\"prerelease\":false") =>
-        $$"""{"tag_name":"{{tag}}",{{more}},"assets":[{"name":"HanzDeck-1.3.0.zip","size":9,"digest":"x","browser_download_url":"y"},{"name":"{{name}}","size":4,"digest":"{{digest ?? Digest}}","browser_download_url":"{{host}}/a/b/releases/download/v1.3.0/{{name}}"}]}""";
+    private static string Json(string tag = "v1.3.0", string name = "KcgNotch-1.3.0-setup.exe", string? digest = null, string host = "https://github.com", string more = "\"draft\":false,\"prerelease\":false") =>
+        $$"""{"tag_name":"{{tag}}",{{more}},"assets":[{"name":"KcgNotch-1.3.0.zip","size":9,"digest":"x","browser_download_url":"y"},{"name":"{{name}}","size":4,"digest":"{{digest ?? Digest}}","browser_download_url":"{{host}}/a/b/releases/download/v1.3.0/{{name}}"}]}""";
 
     [Fact]
     public void Reads_the_setup_of_a_release()
     {
         var release = Release.Parse(Json())!;
         Assert.Equal(new Version(1, 3, 0), release.Version);
-        Assert.EndsWith("/HanzDeck-1.3.0-setup.exe", release.Setup);
+        Assert.EndsWith("/KcgNotch-1.3.0-setup.exe", release.Setup);
         Assert.True(release.Version > new Version(1, 2, 9));
         Assert.False(release.Version > new Version(1, 3, 0));
     }
@@ -46,15 +46,15 @@ public class ReleaseTests
         Assert.False(release.Matches(new MemoryStream([1, 2, 3])));
     }
 
-    private static string Linux(string tag, string version = "1.5.2", string more = "\"draft\":false,\"prerelease\":true") => Json(tag, $"HanzDeck-{version}-linux-x64.tar.gz", more: more);
+    private static string Linux(string tag, string version = "1.5.2", string more = "\"draft\":false,\"prerelease\":true") => Json(tag, $"KcgNotch-{version}-linux-x64.tar.gz", more: more);
 
     [Fact]
     public void Linux_takes_its_newest_beta_from_the_list()
     {
-        string windows = Json("v9.0.0", "HanzDeck-9.0.0-setup.exe");
+        string windows = Json("v9.0.0", "KcgNotch-9.0.0-setup.exe");
         var release = Release.ParseLinux($"[{windows},{Linux("linux-v1.5.2-beta.2")},{Linux("linux-v1.5.2-beta.10")},{Linux("linux-v1.4.9-beta.30", "1.4.9")}]")!;
         Assert.Equal(new Version(1, 5, 2, 10), release.Version);
-        Assert.EndsWith("/HanzDeck-1.5.2-linux-x64.tar.gz", release.Setup);
+        Assert.EndsWith("/KcgNotch-1.5.2-linux-x64.tar.gz", release.Setup);
         Assert.Equal(new Version(1, 6, 0, 1), Release.ParseLinux($"[{Linux("linux-v1.5.2-beta.10")},{Linux("linux-v1.6.0-beta.1", "1.6.0")}]")!.Version);
     }
 

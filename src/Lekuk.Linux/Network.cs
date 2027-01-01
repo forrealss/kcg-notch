@@ -9,7 +9,7 @@ namespace Lekuk.Platform;
 public sealed class Connections : IDisposable
 {
     internal const string Manager = "org.freedesktop.NetworkManager", ManagerPath = "/org/freedesktop/NetworkManager", BlueZ = "org.bluez";
-    private const string HotspotName = "HanzDeck Hotspot";
+    private const string HotspotName = "KCG Notch Hotspot", OldHotspotName = "HanzDeck Hotspot";
     private IDisposable? _watch;
 
     public event Action? Changed;
@@ -80,12 +80,12 @@ public sealed class Connections : IDisposable
     public static bool? ReadHotspot()
     {
         if (!Tools.Has("nmcli") || !Directory.Exists("/sys/class/net") || !Directory.EnumerateDirectories("/sys/class/net").Any(d => Directory.Exists(Path.Combine(d, "wireless")))) return null;
-        return (Tools.Read("nmcli", "-t", "-f", "NAME", "connection", "show", "--active") ?? "").Split('\n').Any(l => l is HotspotName or "Hotspot");
+        return (Tools.Read("nmcli", "-t", "-f", "NAME", "connection", "show", "--active") ?? "").Split('\n').Any(l => l is HotspotName or OldHotspotName or "Hotspot");
     }
 
     /// <summary>NetworkManager membuat sandi acaknya sendiri; terlihat di pengaturan jaringan desktop.</summary>
     public static Task<bool> SetHotspotAsync(bool on) => Task.Run(() =>
-        on ? Tools.Run("nmcli", "connection", "up", HotspotName) || Tools.Run("nmcli", "device", "wifi", "hotspot", "con-name", HotspotName) : Tools.Run("nmcli", "connection", "down", HotspotName) || Tools.Run("nmcli", "connection", "down", "Hotspot"));
+        on ? Tools.Run("nmcli", "connection", "up", HotspotName) || Tools.Run("nmcli", "device", "wifi", "hotspot", "con-name", HotspotName) : Tools.Run("nmcli", "connection", "down", HotspotName) || Tools.Run("nmcli", "connection", "down", OldHotspotName) || Tools.Run("nmcli", "connection", "down", "Hotspot"));
 
     public void Dispose()
     {
@@ -178,7 +178,7 @@ public static class WifiNetworks
 
 public sealed class BluetoothDevices : IDisposable
 {
-    private const string Device = "org.bluez.Device1", AgentPath = "/id/hanzdeck/agent";
+    private const string Device = "org.bluez.Device1", AgentPath = "/id/kcgnotch/agent";
     private CancellationTokenSource? _looking;
 
     public event Action? Changed;

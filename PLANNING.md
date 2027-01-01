@@ -1,7 +1,11 @@
-# HanzDeck: planning
+# KCG Notch: planning
 
-Notch interaktif untuk Windows. Dulu bernama "Lekuk"; sejak 25 Desember 2026 namanya **HanzDeck**.
-Yang tetap memakai nama lama supaya data pengguna tidak hilang: folder data `%LOCALAPPDATA%\Lekuk`, kunci di Credential Manager, catatan di registry, `LEKUK_DATA`, dan nama proyek di kode.
+Notch interaktif untuk Windows. Dulu bernama "Lekuk", lalu "HanzDeck" sejak 25 Desember 2026. Sejak 2 Januari 2027 namanya **KCG Notch**.
+Yang tetap memakai nama lama supaya data pengguna tidak hilang:
+- "Lekuk": folder data `%LOCALAPPDATA%\Lekuk`, kunci di Credential Manager, catatan di registry, `LEKUK_DATA`, dan nama proyek di kode.
+- "HanzDeck": folder data Linux `~/.local/share/hanzdeck`, kunci di Secret Service, serta layanan kipas `HanzDeckSensor` beserta foldernya, karena menggantinya butuh izin administrator lagi.
+- Cadangan dan kode berbagi setelan buatan HanzDeck tetap bisa dibaca. Kode baru berawalan `KCGNOTCH`, yang tidak dikenali HanzDeck 1.7.0 ke bawah.
+- Setiap rilis menyertakan salinan pemasang bernama `HanzDeck-<versi>-...`, karena HanzDeck yang sudah terpasang hanya mencari nama itu.
 Acuan fitur: `../Catatan fitur Aya Notch.txt` (tinjauan antarmuka Aya Notch v1.3.5, belum semua fungsinya diuji).
 
 Disusun 23 Desember 2026.
@@ -176,7 +180,7 @@ Hasil ukur Tahap 1 (23 Desember 2026, panel 144 Hz, skala 125%, tersambung listr
 | 60 | 60 | 58,9 FPS | 37,7 ms | 45,6 ms |
 | 30 | 30 | 31,1 FPS | 52,9 ms | 57,3 ms |
 
-CPU saat diam 0,31% dari satu core, memori 114 MB. Ukur ulang: `HanzDeck.exe --measure <folder>`.
+CPU saat diam 0,31% dari satu core, memori 114 MB. Ukur ulang: `KcgNotch.exe --measure <folder>`.
 Mode 60 dan 30 rata-ratanya tepat, tetapi jarak antarframe belum merata.
 
 Belum diuji: hover dan klik dengan mouse asli, menu tray, skala 100/150%, dua monitor, monitor 60 Hz. Saat diuji, Aya Notch sedang berjalan dan menutupi posisi yang sama.
@@ -194,7 +198,7 @@ dan pintasan Beranda yang bisa diubah.
 Performa setelah Tahap 2 (panel 144 Hz, laptop sedang dipakai): 127-129 FPS, jeda terburuk 16-20 ms.
 Versi Tahap 1 dalam kondisi serupa: 132-136 FPS. CPU saat diam 0-0,2%, dengan satu lonjakan 4% yang tidak berulang.
 Pelajaran: penyimpanan JSON di thread tampilan membuat animasi macet sekitar 100 ms; sekarang di latar belakang.
-Ukur cepat: `HanzDeck.exe --fps <folder>`. Gambar tampilan: `HanzDeck.exe --snapshot <folder>`.
+Ukur cepat: `KcgNotch.exe --fps <folder>`. Gambar tampilan: `KcgNotch.exe --snapshot <folder>`.
 
 - [x] Tahap 3: status AI coding (60 tes lulus)
 
@@ -313,10 +317,10 @@ Windows, format jam 12/24, notch minimal dan tipis, pilihan layar dan posisi, se
 
 Bahasa: Indonesia, Inggris, Melayu, Spanyol, dan Rusia. Arab, Portugis, Turki, dan Polandia belum diterjemahkan, jadi tidak ditawarkan.
 Pemilik proyek memutuskan bahasa cukup sampai di sini (24 Desember 2026). Bila berkas terjemahannya ditambahkan ke `src/Lekuk.Core/Bahasa`,
-bahasanya muncul sendiri di aplikasi; di `installer/hanzdeck.iss` barisnya perlu ditambahkan lagi.
+bahasanya muncul sendiri di aplikasi; di `installer/kcgnotch.iss` barisnya perlu ditambahkan lagi.
 
 Installer: Inno Setup, untuk satu pengguna tanpa hak administrator, sekitar 63 MB. Buat ulang:
-`powershell -ExecutionPolicy Bypass -File installer\buat.ps1`. Hasilnya `artifacts\HanzDeck-<versi>-setup.exe`, tidak masuk Git. `buat-zip.cmd` membuat ZIP siap kirim, dan `rilis.cmd` mengunggahnya ke GitHub Releases, tempat HanzDeck di komputer lain mencari pembaruan sekali sehari.
+`powershell -ExecutionPolicy Bypass -File installer\buat.ps1`. Hasilnya `artifacts\KcgNotch-<versi>-setup.exe`, tidak masuk Git. `buat-zip.cmd` membuat ZIP siap kirim, dan `rilis.cmd` mengunggahnya ke GitHub Releases, tempat KCG Notch di komputer lain mencari pembaruan sekali sehari.
 
 Belum diuji: pasang, perbarui, dan hapus di Windows bersih; terjemahan Melayu, Spanyol, dan Rusia oleh penutur aslinya.
 Installer belum ditandatangani, jadi SmartScreen bisa memberi peringatan.
@@ -327,13 +331,13 @@ Bug yang diperbaiki:
 - Mode tenang juga menahan notch yang membuka sendiri karena status AI.
 - Kalender yang gagal diambil dicoba lagi setelah 1, 2, 4, 8, 16, lalu 30 menit, bukan langsung menunggu 30 menit.
 - Pengingat awal waktu ibadah sesaat setelah tengah malam sudah berbunyi sebelum harinya berganti.
-- Dock tidak lagi menata ulang isinya selagi sedang ditata; dulu ini sekali membuat HanzDeck berhenti saat layarnya berubah.
-- Data yang terkunci atau disk yang penuh tidak lagi menghentikan HanzDeck: pengguna diberi tahu, dan data di disk tidak disentuh.
+- Dock tidak lagi menata ulang isinya selagi sedang ditata; dulu ini sekali membuat KCG Notch berhenti saat layarnya berubah.
+- Data yang terkunci atau disk yang penuh tidak lagi menghentikan KCG Notch: pengguna diberi tahu, dan data di disk tidak disentuh.
 - Pengingat penting yang hilang sebelum dilihat ditandai terlewat: angka di notch tertutup, lonceng di notch terbuka, dan di halaman Notifikasi.
 
 Tambahan:
 - Cadangan harian (`Backups`, `BackupService`): satu ZIP per hari di `cadangan` atau folder pilihan, 14 terakhir disimpan, API key tidak ikut.
-  Pemulihan disiapkan di folder `pulihkan` dan baru ditukar saat HanzDeck dibuka lagi. Data yang rusak otomatis diganti cadangan terakhir yang utuh.
+  Pemulihan disiapkan di folder `pulihkan` dan baru ditukar saat KCG Notch dibuka lagi. Data yang rusak otomatis diganti cadangan terakhir yang utuh.
 - Tugas berulang dan pengingat mingguan atau bulanan (`Repeat`): "setiap senin dan kamis", "setiap hari kerja", "setiap tanggal 5", di kelima bahasa.
   Kalender hanya menampilkan jadwal terdekat dari tugas berulang; berikutnya muncul setelah yang ini diselesaikan.
 - Riwayat salinan juga mengingat gambar, paling banyak 48 MB dan hanya di memori.
@@ -379,7 +383,7 @@ Belum diuji: lirik dengan mouse dan lagu sungguhan di layar asli.
 - `SummonedWindow` memegang cara mengambil fokus dan menutup diri, dipakai bersama Menu Mulai dan Spotlight.
 - Urutan hasil ada di Core (`ResultGroups`): satu yang terbaik, lalu kelompok menurut jenisnya. Berkas yang menyusul tidak menggeser hasil yang sudah dilihat, kecuali sejauh itu hanya ada "cari di web".
 - Kategori aplikasi ditebak dari nama (`AppKinds`), karena Windows tidak menyimpannya. Perintah (`QuickCommand`) memakai pembaca kalimat yang sama dengan halaman Tugas, Pengingat, dan Waktu. Pengingat sekali jalan disimpan sebagai tugas berjam.
-- Jendelanya disiapkan empat detik setelah HanzDeck mulai bila tombol Windows dipakai, supaya pembukaan pertama tidak menunggu.
+- Jendelanya disiapkan empat detik setelah KCG Notch mulai bila tombol Windows dipakai, supaya pembukaan pertama tidak menunggu.
 - Pemeriksa: `spotlight` untuk gambar; `spotlight-layar` memakai jendela sungguhan, hanya dengan `LEKUK_TERSEMBUNYI=1`, hasilnya di `periksa-spotlight.txt`.
 
 Tombol Windows diuji di layar asli lewat penekanan dari program: terbuka, memegang fokus, menutup, dan fokus kembali ke jendela semula.

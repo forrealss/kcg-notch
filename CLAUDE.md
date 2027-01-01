@@ -1,4 +1,4 @@
-# HanzDeck
+# KCG Notch
 
 Satu repo dan satu kode tampilan untuk Windows (WPF, `src/Lekuk.App`) dan Linux (kode yang sama di atas Avalonia, `src/Lekuk.App.Linux`). Logika bersama ada di `src/Lekuk.Core`. Arsitektur dan keputusan ada di `PLANNING.md`.
 

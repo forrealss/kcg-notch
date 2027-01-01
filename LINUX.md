@@ -31,7 +31,7 @@ Status yang dipakai:
 | `NotchPage.Prayer` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Weather` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Reminders` | Sebagian | Belum dicoba di desktop asli. |
-| `NotchPage.Notifications` | Sebagian | Notifikasi dibaca dari D-Bus sejak HanzDeck berjalan; yang datang sebelumnya tidak ikut. Menghapusnya hanya dari notch. Belum dicoba di desktop asli. |
+| `NotchPage.Notifications` | Sebagian | Notifikasi dibaca dari D-Bus sejak KCG Notch berjalan; yang datang sebelumnya tidak ikut. Menghapusnya hanya dari notch. Belum dicoba di desktop asli. |
 | `NotchPage.Money` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Prompter` | Sebagian | Belum dicoba di desktop asli. |
 | `NotchPage.Color` | Sebagian | Kamera lewat V4L2, jadi butuh webcam yang menyediakan YUYV. Ucapan butuh `espeak-ng`. Belum dicoba di desktop asli. |
@@ -90,13 +90,13 @@ Status yang dipakai:
 | Slot di notch tertutup dan cincin status | Sebagian | Belum dicoba di desktop asli. |
 | Notch tipis, minimal, dan sembunyi saat layar penuh | Sebagian | Di Wayland, layar penuh aplikasi Wayland tidak terbaca. Belum dicoba di desktop asli. |
 | Menggeser notch dan mengingat halaman terakhir | Sebagian | Belum dicoba di desktop asli. |
-| Jendela Pengaturan | Sebagian | Baris yang tidak berlaku di Linux tidak ditampilkan; daftarnya di `Khusus/Words.cs`. Warna aksen sistem memakai hijau HanzDeck. Belum dicoba di desktop asli. |
+| Jendela Pengaturan | Sebagian | Baris yang tidak berlaku di Linux tidak ditampilkan; daftarnya di `Khusus/Words.cs`. Warna aksen sistem memakai hijau KCG Notch. Belum dicoba di desktop asli. |
 | Peringatan, HUD, dan mata notch | Sebagian | Mata tidak terpejam saat sandi diketik, karena jenis kolom di aplikasi lain tidak terbaca. Belum dicoba di desktop asli. |
 | Mengganti indikator volume bawaan | Sebagian | Hanya bila desktopnya belum memegang tombol volume. GNOME dan KDE biasanya memegangnya. |
 | Status AI coding | Sebagian | Butuh `/usr/bin/curl`. Belum dicoba di desktop asli. |
 | Lirik dan lirik melayang | Sebagian | Tombol Buka kunci dan tombol layar penuh muncul menurut letak mouse, yang di Wayland hanya terbaca di atas jendela XWayland; kuncinya tetap bisa dibuka dari halaman Musik, Pengaturan, atau tray. Belum dicoba di desktop asli. |
 | Perkenalan, tur, dan sapaan | Sebagian | Belum dicoba di desktop asli. |
-| Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `hanzdeck --tutup` atau klik kanan ikon aplikasinya. |
+| Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `kcgnotch --tutup` atau klik kanan ikon aplikasinya. |
 | Dock dan Stage | Sebagian | Animasi memperkecil jendela digambar desktopnya sendiri. Jendela aplikasi Wayland tidak terlihat. Belum dicoba di desktop asli. |
 | Menyembunyikan taskbar | Tidak berlaku | Tiap desktop punya panel sendiri dan tidak ada cara umum untuk menyembunyikannya. |
 | Bar atas | Sebagian | Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Panel Avalonia sudah memakai `Topmost`. Belum dicoba di desktop asli. |

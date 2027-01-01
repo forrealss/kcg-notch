@@ -117,7 +117,7 @@ public partial class ChatPage : PageView
         Composer.Show(ready && !_choosing);
         NoKeyTitle.Text = T("Tanya AI butuh API key {0}", chat.Provider.Name);
         CreateKey.Content = T("Buka situs {0}", chat.Provider.Name);
-        StartText.Text = T("Tanya apa saja. Obrolan ini hanya ada di memori dan hilang saat HanzDeck ditutup.");
+        StartText.Text = T("Tanya apa saja. Obrolan ini hanya ada di memori dan hilang saat KCG Notch ditutup.");
         string? copied = LastCopied();
         ClipPart.Show(copied is not null);
         ClipText.Text = copied is null ? "" : ClipboardHistory.Preview(copied);

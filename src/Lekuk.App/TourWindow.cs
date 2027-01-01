@@ -45,7 +45,7 @@ public sealed class TourWindow : Window
             new(Spot.Pin, T("Biarkan terbuka"), T("Klik ikon pin supaya notch tidak menutup sendiri. Klik sekali lagi untuk melepasnya.")),
         ];
         if (search.Length > 0 && ask.Length > 0) _steps.Add(new(Spot.None, T("Dari keyboard"), T("{0} untuk mencari, {1} untuk Tanya AI. Semua pintasan bisa diganti.", search, ask)));
-        _steps.Add(new(Spot.Settings, T("Semua pengaturan"), T("Klik ikon roda gigi, atau klik kanan ikon HanzDeck di dekat jam Windows. Tur ini bisa diulang dari bagian Umum.")));
+        _steps.Add(new(Spot.Settings, T("Semua pengaturan"), T("Klik ikon roda gigi, atau klik kanan ikon KCG Notch di dekat jam Windows. Tur ini bisa diulang dari bagian Umum.")));
 
         _text.TextWrapping = TextWrapping.Wrap;
         _text.Margin = new Thickness(0, 6, 0, 14);

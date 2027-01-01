@@ -2,7 +2,7 @@
 #:property UseWPF=true
 #:property PublishAot=false
 #:property TreatWarningsAsErrors=false
-// Menggambar ikon HanzDeck dan gambar installernya: dotnet run installer/ikon.cs -- <keluaran.ico> <folder gambar installer>
+// Menggambar ikon KCG Notch dan gambar installernya: dotnet run installer/ikon.cs -- <keluaran.ico> <folder gambar installer>
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -59,11 +59,11 @@ static byte[] Png(int size)
     using (var dc = drawing.RenderOpen())
     {
         dc.DrawRoundedRectangle(new LinearGradientBrush(Color.FromRgb(0x5A, 0x4B, 0xE0), Color.FromRgb(0x1A, 0x15, 0x4E), 70), null, new Rect(edge, edge, side, side), side * 0.25, side * 0.25);
-        // Huruf H dari tujuh ubin aplikasi, sama dengan src/Lekuk.App/Ui/Logo.cs. Baris tengahnya seperti dock; ubin kuning yang sedang dipakai.
+        // Huruf K dari enam ubin aplikasi, sama dengan src/Lekuk.App/Ui/Logo.cs. Ubin kuning yang sedang dipakai.
         double high = side * (small ? 0.72 : 0.6), tile = Math.Round(high * 0.3), gap = Math.Max(1, Math.Round(high * 0.05)), start = Math.Floor((size - 3 * tile - 2 * gap) / 2);
         for (int column = 0; column < 3; column++)
             for (int row = 0; row < 3; row++)
-                if (column != 1 || row == 1)
+                if (column == 0 || column + row == 2 || column == row)
                     dc.DrawRoundedRectangle(column == 1 ? new SolidColorBrush(Color.FromRgb(0xFF, 0xD1, 0x5C)) : Brushes.White, null, new Rect(start + column * (tile + gap), start + row * (tile + gap), tile, tile), tile * 0.25, tile * 0.25);
     }
     return Encode(drawing, size, size);

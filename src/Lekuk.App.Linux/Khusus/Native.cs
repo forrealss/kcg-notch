@@ -58,7 +58,7 @@ public static class Native
         return brush;
     }
 
-    public static ResourceDictionary Dictionary(string path) => (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://hanzdeck/" + System.IO.Path.ChangeExtension(path, ".axaml")));
+    public static ResourceDictionary Dictionary(string path) => (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://kcgnotch/" + System.IO.Path.ChangeExtension(path, ".axaml")));
 
     public static Rect AreaIn(Avalonia.Controls.Control element, Visual owner) => new Rect(element.Bounds.Size).TransformToAABB(element.TransformToVisual(owner) ?? Matrix.Identity);
     public static Point CornerIn(Avalonia.Controls.Control element, Visual other) => element.TranslatePoint(default, other) ?? default;

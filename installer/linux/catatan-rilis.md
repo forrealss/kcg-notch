@@ -7,20 +7,20 @@ Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](http
 Butuh Linux 64-bit (x86-64) dengan X11, atau Wayland dengan XWayland. Tidak perlu .NET dan tidak perlu `sudo`. Bila beta sebelumnya masih terbuka, tutup dulu.
 
 ```sh
-sha256sum -c HanzDeck-@VERSI@-linux-x64.tar.gz.sha256
-tar -xzf HanzDeck-@VERSI@-linux-x64.tar.gz
-cd HanzDeck-@VERSI@-linux-x64
+sha256sum -c KcgNotch-@VERSI@-linux-x64.tar.gz.sha256
+tar -xzf KcgNotch-@VERSI@-linux-x64.tar.gz
+cd KcgNotch-@VERSI@-linux-x64
 ./pasang.sh
-~/.local/bin/hanzdeck
+~/.local/bin/kcgnotch
 ```
 
-Setelah itu HanzDeck ada di menu aplikasi. Mulai otomatis dinyalakan dari Pengaturan, bagian Umum. Untuk menutup, pakai ikon tray, atau jalankan `~/.local/bin/hanzdeck --tutup`. Untuk mencopot, jalankan `./copot.sh`; catatan dan pengaturan Anda tidak ikut dihapus.
+Setelah itu KCG Notch ada di menu aplikasi. Mulai otomatis dinyalakan dari Pengaturan, bagian Umum. Untuk menutup, pakai ikon tray, atau jalankan `~/.local/bin/kcgnotch --tutup`. Untuk mencopot, jalankan `./copot.sh`; catatan dan pengaturan Anda tidak ikut dihapus.
 
 Bila tidak mau terbuka di Debian atau Ubuntu: `sudo apt install libice6 libsm6 libfontconfig1`.
 
 ## Agar semua fitur jalan
 
-Semuanya opsional. Tanpa program ini, HanzDeck tetap jalan dan hanya fitur itu yang tidak aktif.
+Semuanya opsional. Tanpa program ini, KCG Notch tetap jalan dan hanya fitur itu yang tidak aktif.
 
 | Fitur | Paket di Debian atau Ubuntu |
 | --- | --- |
@@ -55,4 +55,4 @@ Daftar lengkapnya di [LINUX.md](https://github.com/forrealss/kcg-notch/blob/@TAG
 8. Spotlight dengan Ctrl+Alt+F: langsung bisa diketik, menutup dengan Esc atau klik di luar, dan panah bawah membuka semua aplikasi
 9. Layar penuh, dua monitor, atau skala layar selain 100%
 
-[**Laporkan di sini**](https://github.com/forrealss/kcg-notch/issues/new?title=Linux%3A%20&body=Distro%20dan%20versi%3A%0ADesktop%20%28GNOME%2FKDE%2Flainnya%29%3A%0AX11%20atau%20Wayland%20%28echo%20%24XDG_SESSION_TYPE%29%3A%0ASkala%20layar%20dan%20jumlah%20monitor%3A%0A%0AYang%20terjadi%3A%0A%0AYang%20diharapkan%3A%0A%0AIsi%20~%2F.local%2Fshare%2Fhanzdeck%2Fgalat.txt%20bila%20ada%3A%0A). Sertakan tangkapan layar bila bisa.
+[**Laporkan di sini**](https://github.com/forrealss/kcg-notch/issues/new?title=Linux%3A%20&body=Distro%20dan%20versi%3A%0ADesktop%20%28GNOME%2FKDE%2Flainnya%29%3A%0AX11%20atau%20Wayland%20%28echo%20%24XDG_SESSION_TYPE%29%3A%0ASkala%20layar%20dan%20jumlah%20monitor%3A%0A%0AYang%20terjadi%3A%0A%0AYang%20diharapkan%3A%0A%0AIsi%20~%2F.local%2Fshare%2Fkcgnotch%2Fgalat.txt%20bila%20ada%3A%0A). Sertakan tangkapan layar bila bisa.

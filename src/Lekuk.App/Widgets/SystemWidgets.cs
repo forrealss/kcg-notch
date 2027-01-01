@@ -60,7 +60,7 @@ public sealed class PowerChart : DrawnElement
     {
         if (ReferenceEquals(points, _points) && now == _now && line == _line && DateTime.Now - _drawn < TimeSpan.FromMinutes(5)) return;
         (_points, _now, _line, _track, _text, _drawn) = (points, now, line, track, text, DateTime.Now);
-        this.ToolTip = T("Baterai selama HanzDeck berjalan dalam 24 jam terakhir");
+        this.ToolTip = T("Baterai selama KCG Notch berjalan dalam 24 jam terakhir");
         InvalidateVisual();
     }
 

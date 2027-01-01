@@ -16,7 +16,7 @@ public partial class SettingsWindow
         Rebuilding("Tampilkan Dock", s.DockOn, (x, v) => x.DockOn = v);
         if (!s.DockOn) Note("Aplikasi favorit dan yang sedang berjalan di bawah layar. Saat pertama dinyalakan, isinya diambil dari aplikasi yang tersemat di taskbar.");
         Toggle("Sembunyikan taskbar Windows", s.DockHideTaskbar, (x, v) => x.DockHideTaskbar = v);
-        Note("Taskbar kembali sendiri saat Dock dimatikan atau HanzDeck ditutup, juga bila HanzDeck berhenti mendadak.");
+        Note("Taskbar kembali sendiri saat Dock dimatikan atau KCG Notch ditutup, juga bila KCG Notch berhenti mendadak.");
         Toggle("Tampilkan di semua layar", s.DockAllScreens, (x, v) => x.DockAllScreens = v);
 
         Header("Susunan");
@@ -175,7 +175,7 @@ public partial class SettingsWindow
         Choice("Letak", [("Di dekat tombolnya", StartPlace.Auto), ("Kiri", StartPlace.Left), ("Tengah", StartPlace.Center), ("Kanan", StartPlace.Right)], s.StartPlace, (x, v) => x.StartPlace = v);
         Choice("Ukuran", [("Kecil", StartSize.Small), ("Sedang", StartSize.Medium), ("Besar", StartSize.Large)], s.StartSize, (x, v) => x.StartSize = v);
         Note("Letak dan ukuran hanya berlaku untuk gaya klasik.");
-        Choice("Logo tombol", [("HanzDeck", StartLogo.Lekuk), ("Windows", StartLogo.Windows), ("Kisi titik", StartLogo.Grid), ("Gambar sendiri", StartLogo.Image)], s.StartLogo, (x, v) => { x.StartLogo = v; Dispatcher.BeginInvoke(Build); });
+        Choice("Logo tombol", [("KCG Notch", StartLogo.Lekuk), ("Windows", StartLogo.Windows), ("Kisi titik", StartLogo.Grid), ("Gambar sendiri", StartLogo.Image)], s.StartLogo, (x, v) => { x.StartLogo = v; Dispatcher.BeginInvoke(Build); });
         if (s.StartLogo == StartLogo.Image)
         {
             var pick = new Button { Content = s.StartImage.Length == 0 ? T("Pilih gambar") : T("Ganti gambar") };

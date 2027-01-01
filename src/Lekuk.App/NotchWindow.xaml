@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:Lekuk.App.Ui"
         xmlns:local="clr-namespace:Lekuk.App"
-        Title="HanzDeck" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Title="KCG Notch" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         FontFamily="{StaticResource TextFont}" Foreground="{DynamicResource Fg}"
         UseLayoutRounding="True">
@@ -76,7 +76,7 @@
                     </Button>
                     <Button x:Name="PinButton" Style="{StaticResource IconButton}" />
                     <Button x:Name="SettingsButton" Style="{StaticResource IconButton}" Content="&#xE713;"
-                            ToolTip="{ui:T 'Pengaturan HanzDeck'}" AutomationProperties.Name="{ui:T 'Pengaturan HanzDeck'}" />
+                            ToolTip="{ui:T 'Pengaturan KCG Notch'}" AutomationProperties.Name="{ui:T 'Pengaturan KCG Notch'}" />
                 </StackPanel>
             </Grid>
             </Grid>

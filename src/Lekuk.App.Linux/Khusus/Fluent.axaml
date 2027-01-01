@@ -20,7 +20,7 @@
             <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#72000000" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
-    <!-- Linux tidak punya satu warna aksen yang berlaku di semua desktop, jadi dipakai hijau HanzDeck. -->
+    <!-- Linux tidak punya satu warna aksen yang berlaku di semua desktop, jadi dipakai hijau KCG Notch. -->
     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#34C759" />
 
     <ControlTheme x:Key="{x:Type Button}" TargetType="Button">

@@ -27,16 +27,16 @@ public partial class SettingsWindow
         var start = new SettingsSwitch { IsChecked = StartsWithWindows, MinWidth = 0, IsEnabled = _app.Folder == AppServices.DefaultFolder };
         start.WhenToggled(on => { if (!SetStartsWithWindows(on)) { Say(T("Windows menolak perubahan ini.")); Build(); } });
         Row("Mulai saat masuk Windows", start, start);
-        Toggle("Sapaan saat HanzDeck dimulai", s.Greeting, (x, v) => x.Greeting = v);
-        Toggle("Sematkan terbuka saat HanzDeck dimulai", s.KeepOpen, (x, v) => x.KeepOpen = v);
+        Toggle("Sapaan saat KCG Notch dimulai", s.Greeting, (x, v) => x.Greeting = v);
+        Toggle("Sematkan terbuka saat KCG Notch dimulai", s.KeepOpen, (x, v) => x.KeepOpen = v);
 
         Header("Bahasa dan waktu");
         Choice("Bahasa", [("Ikuti Windows", AppLanguage.Windows), .. L.Available.Select(l => (l.Name, l.Id))], s.Language, (x, v) => { x.Language = v; Dispatcher.BeginInvoke(Build); });
         if (L.Resolve(s.Language, CultureInfo.CurrentUICulture) != L.Current)
         {
-            var restart = new Button { Content = T("Mulai ulang HanzDeck"), Style = (Style)this.FindResource("PrimaryAction") };
+            var restart = new Button { Content = T("Mulai ulang KCG Notch"), Style = (Style)this.FindResource("PrimaryAction") };
             restart.Click += (_, _) => { _settings.Flush(); _app.Restart("Umum"); };
-            Row("Bahasa berganti setelah HanzDeck dimulai ulang", restart, restart);
+            Row("Bahasa berganti setelah KCG Notch dimulai ulang", restart, restart);
         }
         Choice("Format jam", [("Ikuti Windows", ClockStyle.Auto), ("24 jam", ClockStyle.Hours24), ("12 jam", ClockStyle.Hours12)], s.Clock, (x, v) => x.Clock = v);
 
@@ -56,7 +56,7 @@ public partial class SettingsWindow
             var fans = new SettingsSwitch { IsChecked = SensorService.IsInstalled, MinWidth = 0, IsEnabled = _app.Folder == AppServices.DefaultFolder };
             fans.WhenToggled(on => _ = SetFansAsync(fans, on));
             Row("Baca putaran kipas (RPM)", fans, fans);
-            Note("Laptop hanya membuka putaran kipas untuk administrator, jadi HanzDeck memasang pembaca kecil terpisah. Pembaca ini hanya membaca, dan Windows meminta izin sekali saja.");
+            Note("Laptop hanya membuka putaran kipas untuk administrator, jadi KCG Notch memasang pembaca kecil terpisah. Pembaca ini hanya membaca, dan Windows meminta izin sekali saja.");
         }
 
         Header("Pindahkan tata letak");
@@ -114,7 +114,7 @@ public partial class SettingsWindow
         var dialog = new OpenFileDialog { Title = T("Pilih cadangan"), Filter = "ZIP|*.zip" };
         if (Directory.Exists(_app.Backup.Folder)) dialog.InitialDirectory = _app.Backup.Folder;
         if (dialog.ShowDialog(this) != true) return;
-        if (Direction.Ask(this, T("Semua catatan, tugas, keuangan, dan pengaturan diganti dengan isi cadangan ini, lalu HanzDeck dimulai ulang. Data sekarang dicadangkan dulu. Lanjutkan?"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (Direction.Ask(this, T("Semua catatan, tugas, keuangan, dan pengaturan diganti dengan isi cadangan ini, lalu KCG Notch dimulai ulang. Data sekarang dicadangkan dulu. Lanjutkan?"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         if (await _app.Backup.RestoreAsync(dialog.FileName) is { } problem) Say(problem);
     }
 
@@ -127,8 +127,11 @@ public partial class SettingsWindow
 
     private static string StartCommand => $"\"{Environment.ProcessPath}\" {Program.StartedByWindows}";
     public static bool StartsWithWindows => Startup.IsOn("Lekuk", Environment.ProcessPath!);
-    /// <summary>Sebelum bernama HanzDeck, programnya bernama Lekuk.exe.</summary>
-    public static void KeepStartsWithWindows() => Startup.Move("Lekuk", "Lekuk.exe", StartCommand);
+    /// <summary>Sebelum bernama KCG Notch, programnya bernama Lekuk.exe, lalu HanzDeck.exe.</summary>
+    public static void KeepStartsWithWindows()
+    {
+        foreach (string old in (string[])["Lekuk.exe", "HanzDeck.exe"]) Startup.Move("Lekuk", old, StartCommand);
+    }
     public static bool SetStartsWithWindows(bool on) => Startup.Set("Lekuk", StartCommand, on);
 
     private void PresetRow(SettingsPreset preset)
@@ -155,7 +158,7 @@ public partial class SettingsWindow
 
     private void Export()
     {
-        var dialog = new SaveFileDialog { Title = T("Simpan tata letak"), FileName = T("Tata letak HanzDeck") + ".json", Filter = "JSON|*.json" };
+        var dialog = new SaveFileDialog { Title = T("Simpan tata letak"), FileName = T("Tata letak KCG Notch") + ".json", Filter = "JSON|*.json" };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
@@ -172,7 +175,7 @@ public partial class SettingsWindow
         AppSettings? next = null;
         try { if (new FileInfo(dialog.FileName).Length < 4_000_000) next = LayoutFile.Read(File.ReadAllText(dialog.FileName), _settings.Current, Profile, Path.Exists); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        if (next is null) { Say(T("Ini bukan berkas tata letak HanzDeck. Tidak ada yang diubah.")); return; }
+        if (next is null) { Say(T("Ini bukan berkas tata letak KCG Notch. Tidak ada yang diubah.")); return; }
         var before = _settings.Current.Clone();
         _settings.Replace(next);
         Build();
@@ -199,7 +202,7 @@ public partial class SettingsWindow
         {
             case LayoutCodeProblem.Missing: Say(T("Tidak ada kode setelan di clipboard. Salin pesannya dulu, lalu coba lagi.")); return;
             case LayoutCodeProblem.Broken: Say(T("Kodenya tidak utuh. Minta dikirim ulang, lalu salin seluruhnya.")); return;
-            case LayoutCodeProblem.Newer: Say(T("Kode ini dibuat versi HanzDeck yang lebih baru. Perbarui dulu aplikasinya.")); return;
+            case LayoutCodeProblem.Newer: Say(T("Kode ini dibuat versi KCG Notch yang lebih baru. Perbarui dulu aplikasinya.")); return;
         }
         _settings.Replace(next!);
         Build();
@@ -217,11 +220,11 @@ public partial class SettingsWindow
         {
             if (_app.Updates.Found is not null) { await _app.Updates.InstallAsync(); return; }
             await _app.Updates.CheckAsync();
-            if (_app.Updates.Found is { } found) Say(T("HanzDeck {0} tersedia", Updater.Name(found.Version)));
-            if (_app.Updates.State == UpdateState.Current) Say(T("HanzDeck sudah versi terbaru."));
+            if (_app.Updates.Found is { } found) Say(T("KCG Notch {0} tersedia", Updater.Name(found.Version)));
+            if (_app.Updates.State == UpdateState.Current) Say(T("KCG Notch sudah versi terbaru."));
             if (_app.Updates.State == UpdateState.Failed) Say(T("Tidak bisa mengecek sekarang. Periksa internet Anda."));
         };
-        Row(T("HanzDeck {0}", Updater.Name(Updater.Version)), update, update);
+        Row(T("KCG Notch {0}", Updater.Name(Updater.Version)), update, update);
         Toggle("Beri tahu bila ada versi baru", _settings.Current.UpdateCheck, (x, v) => x.UpdateCheck = v);
         Action("Pengaturan, tugas, dan catatan tersimpan di folder ini", "Buka folder", () => Shell.Open(_app.Folder));
         if (ErrorLog.FileIn(_app.Folder) is { } errors) Action("Catatan galat, hanya tersimpan di komputer ini", "Buka", () => Shell.Open(errors));
@@ -229,7 +232,7 @@ public partial class SettingsWindow
         if (File.Exists(licenses)) Action("Lisensi komponen yang dipakai", "Buka", () => Shell.Open(licenses));
 
         Header("Yang dikirim ke internet");
-        Note("HanzDeck tidak punya server sendiri dan tidak mengumpulkan data pemakaian. Sambungan hanya terjadi untuk fitur berikut.");
+        Note("KCG Notch tidak punya server sendiri dan tidak mengumpulkan data pemakaian. Sambungan hanya terjadi untuk fitur berikut.");
         foreach (var (name, note) in new[]
         {
             ("Cuaca", "Koordinat kota yang Anda pilih dikirim ke Open-Meteo, paling sering tiap 30 menit."),

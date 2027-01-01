@@ -174,10 +174,10 @@ public sealed class AppServices : IDisposable
 
     private void TellAboutData()
     {
-        if (Data.IsTemporary) Alerts.Show(new(T("Data HanzDeck tidak bisa dibuka"), T("Mungkin sedang dipakai program lain atau disknya penuh. Catatan dan tugas baru hilang saat HanzDeck ditutup. Coba mulai ulang."), "\uE783")
-            { Warn = true, Persistent = true, Actions = [new(T("Mulai ulang HanzDeck"), () => Restart(null))] });
+        if (Data.IsTemporary) Alerts.Show(new(T("Data KCG Notch tidak bisa dibuka"), T("Mungkin sedang dipakai program lain atau disknya penuh. Catatan dan tugas baru hilang saat KCG Notch ditutup. Coba mulai ulang."), "\uE783")
+            { Warn = true, Persistent = true, Actions = [new(T("Mulai ulang KCG Notch"), () => Restart(null))] });
         else if (Data.IsRescued) Alerts.Show(new(T("Data dipulihkan dari cadangan"), T("Data yang rusak disimpan sebagai data.db.rusak. Perubahan setelah cadangan terakhir mungkin tidak ada."), "\uE777") { Persistent = true });
-        else if (Data.IsReset) Alerts.Show(new(T("Data HanzDeck rusak"), T("Belum ada cadangan, jadi dimulai dari kosong. Data yang rusak disimpan sebagai data.db.rusak."), "\uE783") { Warn = true, Persistent = true });
+        else if (Data.IsReset) Alerts.Show(new(T("Data KCG Notch rusak"), T("Belum ada cadangan, jadi dimulai dari kosong. Data yang rusak disimpan sebagai data.db.rusak."), "\uE783") { Warn = true, Persistent = true });
     }
 
     private DateTime _toldFailure;

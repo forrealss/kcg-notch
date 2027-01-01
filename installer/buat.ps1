@@ -1,10 +1,10 @@
-﻿# Membuat installer HanzDeck di artifacts\. Jalankan dari mana saja:
+﻿# Membuat installer KCG Notch di artifacts\. Jalankan dari mana saja:
 #   powershell -ExecutionPolicy Bypass -File installer\buat.ps1
 param([string]$Dotnet = 'C:\Program Files\dotnet\dotnet.exe')
 $ErrorActionPreference = 'Stop'
 $akar = Split-Path $PSScriptRoot
 $hasil = Join-Path $akar 'artifacts'
-$program = Join-Path $hasil 'hanzdeck'
+$program = Join-Path $hasil 'kcgnotch'
 $versi = ([xml](Get-Content "$akar\Directory.Build.props" -Raw)).Project.PropertyGroup.Version
 
 # Inno Setup diambil dari NuGet, jadi tidak ada yang dipasang ke komputer ini.
@@ -19,10 +19,10 @@ if (-not (Test-Path "$inno\tools\ISCC.exe")) {
 }
 
 # Hasil lama dihapus supaya berkas yang sudah tidak dipakai tidak ikut terbawa.
-if (Test-Path "$program\HanzDeck.exe") { Remove-Item -LiteralPath $program -Recurse -Force }
+if (Test-Path "$program\KcgNotch.exe") { Remove-Item -LiteralPath $program -Recurse -Force }
 & $Dotnet publish "$akar\src\Lekuk.App" -c Release -r win-x64 --self-contained -p:PublishReadyToRun=true -o $program -v q --nologo
 if ($LASTEXITCODE) { throw 'Penerbitan gagal.' }
 
-& "$inno\tools\ISCC.exe" /Qp "/DVersi=$versi" "/DSumber=$program" "/DHasil=$hasil" "$PSScriptRoot\hanzdeck.iss"
+& "$inno\tools\ISCC.exe" /Qp "/DVersi=$versi" "/DSumber=$program" "/DHasil=$hasil" "$PSScriptRoot\kcgnotch.iss"
 if ($LASTEXITCODE) { throw 'Pembuatan installer gagal.' }
-Get-Item "$hasil\HanzDeck-$versi-setup.exe" | ForEach-Object { '{0} ({1:0.0} MB)' -f $_.FullName, ($_.Length / 1MB) }
+Get-Item "$hasil\KcgNotch-$versi-setup.exe" | ForEach-Object { '{0} ({1:0.0} MB)' -f $_.FullName, ($_.Length / 1MB) }

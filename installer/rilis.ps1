@@ -1,4 +1,4 @@
-# Merilis versi baru ke GitHub, supaya HanzDeck di komputer lain menawarkan pembaruan. Cara termudah: klik dua kali rilis.cmd.
+# Merilis versi baru ke GitHub, supaya KCG Notch di komputer lain menawarkan pembaruan. Cara termudah: klik dua kali rilis.cmd.
 # Berkas ini sengaja hanya memakai huruf ASCII, karena Windows PowerShell 5.1 membaca berkas tanpa BOM sebagai ANSI.
 param([string]$Versi, [string]$Catatan, [string]$Dotnet = 'C:\Program Files\dotnet\dotnet.exe')
 $ErrorActionPreference = 'Stop'
@@ -14,7 +14,7 @@ $lama = ([xml](Get-Content 'Directory.Build.props' -Raw)).Project.PropertyGroup.
 if (-not $Versi) { $Versi = (Read-Host "Versi sekarang $lama. Versi yang dirilis, atau langsung Enter bila tetap").Trim() }
 if (-not $Versi) { $Versi = $lama }
 if (-not $Catatan) { $Catatan = (Read-Host 'Apa yang baru? (satu kalimat)').Trim() }
-if (-not $Catatan) { $Catatan = "HanzDeck $Versi" }
+if (-not $Catatan) { $Catatan = "KCG Notch $Versi" }
 if (gh release list -R $repo --json tagName --jq '.[].tagName' | Where-Object { $_ -eq "v$Versi" }) { throw "Versi $Versi sudah pernah dirilis. Pakai nomor yang lebih baru." }
 
 # Versi Linux boleh tertinggal, tetapi perbedaannya harus sudah diperiksa dan dicatat.
@@ -26,11 +26,13 @@ if ($LASTEXITCODE) { throw 'Ada tes yang gagal, jadi tidak dirilis.' }
 & "$PSScriptRoot\zip.ps1" -Versi $Versi
 
 if (git status --porcelain) {
-    git commit -q -m "HanzDeck $Versi" -- Directory.Build.props
+    git commit -q -m "KCG Notch $Versi" -- Directory.Build.props
     if ($LASTEXITCODE) { throw 'Nomor versi gagal di-commit.' }
 }
 git push -q origin HEAD
 if ($LASTEXITCODE) { throw 'Push ke GitHub gagal.' }
-gh release create "v$Versi" "artifacts\HanzDeck-$Versi-setup.exe" "artifacts\kirim\HanzDeck-$Versi.zip" -R $repo --target (git rev-parse HEAD) --title "HanzDeck $Versi" --notes $Catatan
+# HanzDeck 1.7.0 dan yang lebih lama hanya mencari pemasang dengan nama ini. Tanpa salinannya, mereka tidak pernah ditawari pembaruan.
+Copy-Item "artifacts\KcgNotch-$Versi-setup.exe" "artifacts\HanzDeck-$Versi-setup.exe" -Force
+gh release create "v$Versi" "artifacts\KcgNotch-$Versi-setup.exe" "artifacts\HanzDeck-$Versi-setup.exe" "artifacts\kirim\KcgNotch-$Versi.zip" -R $repo --target (git rev-parse HEAD) --title "KCG Notch $Versi" --notes $Catatan
 if ($LASTEXITCODE) { throw 'Rilis gagal dibuat.' }
-Write-Host "HanzDeck $Versi sudah dirilis. Komputer lain ditawari dalam sehari." -ForegroundColor Green
+Write-Host "KCG Notch $Versi sudah dirilis. Komputer lain ditawari dalam sehari." -ForegroundColor Green

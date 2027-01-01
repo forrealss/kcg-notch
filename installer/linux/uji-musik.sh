@@ -15,20 +15,33 @@ gagal() { echo "GAGAL: $1" >&2; cat "$HOME/.local/share/hanzdeck/galat.txt" 2>/d
 # Menunggu sampai 10 detik.
 tunggu() { for _ in $(seq 20); do if [ "$(playerctl -p mpv "$1" 2>/dev/null)" = "$2" ]; then return 0; fi; sleep 0.5; done; return 1; }
 
+# HanzDeck, nama lamanya, memperbarui dirinya menjadi KCG Notch.
+mkdir -p "$HOME/.local/lib/hanzdeck" "$HOME/.local/bin" "$HOME/.config/autostart" "$HOME/.local/share/applications"
+printf '#!/bin/sh\n' > "$HOME/.local/lib/hanzdeck/hanzdeck"
+ln -s "$HOME/.local/lib/hanzdeck/hanzdeck" "$HOME/.local/bin/hanzdeck"
+printf '[Desktop Entry]\nType=Application\nName=HanzDeck\nExec="%s" --mulai\nIcon=hanzdeck\n' "$HOME/.local/lib/hanzdeck/hanzdeck" | tee "$HOME/.local/share/applications/hanzdeck.desktop" > "$HOME/.config/autostart/hanzdeck.desktop"
+HANZDECK_PEMBARUAN=1 "$paket/pasang.sh"
+[ "$(readlink -f "$HOME/.local/lib/hanzdeck/hanzdeck")" = "$(readlink -f "$HOME/.local/lib/kcgnotch/kcgnotch")" ] || gagal "HanzDeck tidak bisa membuka penggantinya"
+grep -qx "Exec=\"$HOME/.local/lib/kcgnotch/kcgnotch\" --mulai" "$HOME/.config/autostart/kcgnotch.desktop" || gagal "mulai otomatis tidak ikut pindah"
+for berkas in .local/bin/hanzdeck .local/share/applications/hanzdeck.desktop .config/autostart/hanzdeck.desktop; do
+    [ ! -e "$HOME/$berkas" ] && [ ! -L "$HOME/$berkas" ] || gagal "$berkas masih ada setelah namanya berganti"
+done
+
 "$paket/pasang.sh" --mulai-otomatis
+[ ! -e "$HOME/.local/lib/hanzdeck" ] || gagal "tautan nama lama tidak dibuang"
 "$paket/pasang.sh" # memasang ulang di atas yang lama juga harus bisa
-for berkas in .local/bin/hanzdeck .local/share/applications/hanzdeck.desktop .config/autostart/hanzdeck.desktop .local/share/icons/hicolor/256x256/apps/hanzdeck.png; do
+for berkas in .local/bin/kcgnotch .local/share/applications/kcgnotch.desktop .config/autostart/kcgnotch.desktop .local/share/icons/hicolor/256x256/apps/kcgnotch.png; do
     [ -e "$HOME/$berkas" ] || gagal "$berkas tidak terpasang"
 done
-grep -qx "Exec=\"$HOME/.local/lib/hanzdeck/hanzdeck\"" "$HOME/.local/share/applications/hanzdeck.desktop" || gagal "alamat program di menu salah"
+grep -qx "Exec=\"$HOME/.local/lib/kcgnotch/kcgnotch\"" "$HOME/.local/share/applications/kcgnotch.desktop" || gagal "alamat program di menu salah"
 
 openbox & wm=$!
 sleep 1
 hsetroot -solid '#4682B4'
-"$HOME/.local/bin/hanzdeck" --mulai & app=$!
+"$HOME/.local/bin/kcgnotch" --mulai & app=$!
 sleep 9
 # Pemutar dibuka sesudah notch, supaya terbukti perubahannya diikuti.
-mpv --no-terminal --ao=null --vo=null --force-media-title="Lagu Uji HanzDeck" av://lavfi:sine=frequency=440:duration=300 & lagu=$!
+mpv --no-terminal --ao=null --vo=null --force-media-title="Lagu Uji KCG Notch" av://lavfi:sine=frequency=440:duration=300 & lagu=$!
 tunggu status Playing || gagal "mpv tidak memutar"
 sleep 2
 import -window root -crop 1000x320+460+0 +repage "$gambar/musik-tertutup.png"
@@ -42,13 +55,13 @@ xdotool click 1
 tunggu status Playing || gagal "tombol putar tidak sampai ke pemutar"
 kill $lagu; sleep 1.5
 import -window root -crop 1000x320+460+0 +repage "$gambar/musik-selesai.png"
-kill -0 $app || gagal "HanzDeck berhenti"
+kill -0 $app || gagal "KCG Notch berhenti"
 [ "$(stat -c %a "$HOME/.local/share/hanzdeck")" = 700 ] || gagal "folder data bisa dibaca pengguna lain"
 [ ! -e "$HOME/.local/share/hanzdeck/galat.txt" ] || gagal "ada galat tercatat"
 kill $app; sleep 1
 
 "$paket/copot.sh"
-for berkas in .local/lib/hanzdeck .local/bin/hanzdeck .local/share/applications/hanzdeck.desktop .config/autostart/hanzdeck.desktop; do
+for berkas in .local/lib/kcgnotch .local/bin/kcgnotch .local/share/applications/kcgnotch.desktop .config/autostart/kcgnotch.desktop; do
     [ ! -e "$HOME/$berkas" ] || gagal "$berkas masih ada setelah dicopot"
 done
 [ -d "$HOME/.local/share/hanzdeck" ] || gagal "data pengguna ikut terhapus"

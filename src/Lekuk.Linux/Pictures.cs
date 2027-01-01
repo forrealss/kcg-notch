@@ -43,7 +43,7 @@ public static class ScreenCapture
     {
         const string service = "org.freedesktop.portal.Desktop";
         if (await Bus.SessionAsync() is not { } bus) return null;
-        string token = "hanzdeck" + Environment.TickCount64.ToString(CultureInfo.InvariantCulture), path = $"/org/freedesktop/portal/desktop/request/{(bus.UniqueName ?? "").TrimStart(':').Replace('.', '_')}/{token}";
+        string token = "kcgnotch" + Environment.TickCount64.ToString(CultureInfo.InvariantCulture), path = $"/org/freedesktop/portal/desktop/request/{(bus.UniqueName ?? "").TrimStart(':').Replace('.', '_')}/{token}";
         var done = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
@@ -59,7 +59,7 @@ public static class ScreenCapture
             })) return null;
             if (await Task.WhenAny(done.Task, Task.Delay(30_000)) != done.Task || done.Task.Result is not { } found || !Uri.TryCreate(found, UriKind.Absolute, out var file)) return null;
             var picture = ShellIcons.Decode(file.LocalPath, 0);
-            File.Delete(file.LocalPath); // portal menaruhnya di folder gambar pengguna; HanzDeck menyimpan hasil pilihannya sendiri
+            File.Delete(file.LocalPath); // portal menaruhnya di folder gambar pengguna; KCG Notch menyimpan hasil pilihannya sendiri
             return picture is null ? null : new(new(0, 0, picture.Width, picture.Height), picture.Data);
         }
         catch (Exception ex) when (Bus.IsGone(ex) || ex is UnauthorizedAccessException) { return null; }

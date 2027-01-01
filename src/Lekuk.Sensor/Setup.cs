@@ -12,12 +12,13 @@ namespace Lekuk.Sensor;
 /// <summary>Memasang dan menghapus layanannya. Hanya dijalankan sebagai administrator.</summary>
 public static class Setup
 {
-    private const string Title = "HanzDeck Sensor", Listing = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\HanzDeckSensor";
+    // Nama layanan dan foldernya masih yang lama, supaya yang sudah terpasang tetap dikenali tanpa meminta izin administrator lagi.
+    private const string Title = "KCG Notch Sensor", Home = "HanzDeck Sensor", Listing = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\HanzDeckSensor";
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(20);
 
     public static string Self => Assembly.GetExecutingAssembly().Location;
     // Di Program Files hanya administrator yang bisa menggantinya, jadi program lain tidak bisa menumpang hak layanan ini.
-    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Title);
+    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Home);
     private static string Installed => Path.Combine(Folder, SensorHost.Name + ".exe");
 
     public static int Install()
@@ -29,12 +30,13 @@ public static class Setup
         Directory.CreateDirectory(Folder);
         if (!IsInstalledCopy) File.Copy(Self, Installed, true);
         if (!Exists) Control($"create {SensorHost.Name} binPath= \"\\\"{Installed}\\\"\" start= auto DisplayName= \"{Title}\"");
-        Control($"description {SensorHost.Name} \"Membaca putaran kipas dan suhu laptop untuk HanzDeck. Tidak mengatur apa pun.\"");
+        else Control($"config {SensorHost.Name} DisplayName= \"{Title}\"");
+        Control($"description {SensorHost.Name} \"Membaca putaran kipas dan suhu laptop untuk KCG Notch. Tidak mengatur apa pun.\"");
         using (var entry = Registry.LocalMachine.CreateSubKey(Listing))
         {
             entry.SetValue("DisplayName", Title);
             entry.SetValue("DisplayVersion", Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
-            entry.SetValue("Publisher", "HanzDeck");
+            entry.SetValue("Publisher", "KCG Notch");
             entry.SetValue("DisplayIcon", Installed);
             entry.SetValue("UninstallString", $"\"{Installed}\" {Program.RemoveMode}");
             entry.SetValue("NoModify", 1);

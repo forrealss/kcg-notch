@@ -19,14 +19,14 @@ public partial class SettingsWindow
         Note("Muncul sebentar di notch saat ada perubahan.");
         Toggle("Volume dan senyap", s.HudVolume, (x, v) => x.HudVolume = v);
         Toggle("Ganti indikator volume Windows", s.HudReplaceWindows, (x, v) => x.HudReplaceWindows = v);
-        Note("HanzDeck menangani tombol volume di keyboard supaya indikator Windows tidak ikut muncul. Berhenti otomatis saat aplikasi layar penuh dipakai.");
+        Note("KCG Notch menangani tombol volume di keyboard supaya indikator Windows tidak ikut muncul. Berhenti otomatis saat aplikasi layar penuh dipakai.");
         Toggle("Kecerahan layar", s.HudBrightness, (x, v) => x.HudBrightness = v);
         Toggle("Pengisi daya dan baterai lemah", s.HudPower, (x, v) => x.HudPower = v);
         Toggle("Jaringan tersambung atau terputus", s.HudNetwork, (x, v) => x.HudNetwork = v);
         Toggle("Headset terhubung atau dilepas", s.HudHeadset, (x, v) => x.HudHeadset = v);
         Toggle("Jeda musik saat headset dilepas", s.HeadsetPausesMusic, (x, v) => x.HeadsetPausesMusic = v);
         Toggle("Caps Lock", s.HudCapsLock, (x, v) => x.HudCapsLock = v);
-        Note("Untuk Caps Lock, Windows mengirim setiap ketukan tombol ke HanzDeck. Hanya Caps Lock yang diperiksa, yang lain langsung diabaikan dan tidak dicatat.");
+        Note("Untuk Caps Lock, Windows mengirim setiap ketukan tombol ke KCG Notch. Hanya Caps Lock yang diperiksa, yang lain langsung diabaikan dan tidak dicatat.");
         Action("Contoh indikator", "Coba", () => _app.Hud.Show(HudService.Volume(_app.System.Audio)));
     }
 
