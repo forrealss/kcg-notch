@@ -395,6 +395,11 @@ Tombol Windows diuji di layar asli lewat penekanan dari program: terbuka, memega
 - Yang dipindahkan ke Spotlight: semua sematan di baris atas, klik kanan aplikasi (sematkan, Dock, lokasi berkas, copot), dan seret ke Dock. Menu daya tetap ada di klik kanan tombol Menu Mulai di Dock dan di Pusat Kontrol.
 - Sematan Windows diambil sekali saat Spotlight pertama dibuka (`StartPins`).
 
+### Versi 1.8.1 (2 Januari 2027, 813 tes lulus): pindah ke kcgteam
+
+- Repo dan pembaruan otomatis pindah ke `kcgteam/kcg-notch`, dan kodenya berlisensi MIT.
+- 1.8.0 ke bawah masih mencari pembaruan di `forrealss/kcg-notch`. Karena itu 1.8.1 dirilis di kedua repo; versi sesudahnya cukup di `kcgteam`.
+
 ## Sumber
 
 - Claude Code hooks: https://code.claude.com/docs/en/hooks

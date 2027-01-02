@@ -31,6 +31,7 @@
     <Compile Include="$(Shared)**\*.cs" Exclude="$(Shared)obj\**;$(Shared)bin\**;@(WindowsOnly->'$(Shared)%(Identity)')" LinkBase="Bersama" />
     <SharedXaml Include="$(Shared)**\*.xaml" Exclude="$(Shared)obj\**;$(Shared)bin\**;$(Shared)App.xaml" />
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.txt" />
+    <None Include="..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Link="LICENSE.txt" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />

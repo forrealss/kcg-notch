@@ -34,5 +34,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="THIRD-PARTY-NOTICES.txt" />
+    <None Include="..\..\LICENSE" CopyToOutputDirectory="PreserveNewest" Link="LICENSE.txt" />
   </ItemGroup>
 </Project>
