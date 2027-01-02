@@ -81,3 +81,7 @@ Di Windows, klik dua kali `jalankan.cmd` untuk membangun dan membuka aplikasinya
 - [PLANNING.md](PLANNING.md): arsitektur dan riwayat keputusan
 - [LINUX.md](LINUX.md): yang sudah dan belum sama di Linux
 - [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt): komponen pihak ketiga dan lisensinya
+
+## Lisensi
+
+[MIT](LICENSE). Komponen pihak ketiga tetap memakai lisensinya masing-masing.

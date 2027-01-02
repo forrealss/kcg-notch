@@ -2,7 +2,7 @@
 
 **HanzDeck sekarang bernama KCG Notch.** Data, pengaturan, dan API key tetap terpakai. HanzDeck yang sudah terpasang dipindahkan otomatis, lalu dibuka dengan perintah `kcgnotch`. Di halaman ini, unduh berkas yang namanya diawali `KcgNotch`; yang diawali `HanzDeck` isinya sama dan hanya untuk pembaruan otomatis.
 
-Tombol Menu Mulai di Dock dan bar atas kini membuka Spotlight.
+Mulai versi ini, pembaruan diambil dari alamat baru: `kcgteam/kcg-notch`.
 
 Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/kcgteam/kcg-notch/releases/latest).
 
