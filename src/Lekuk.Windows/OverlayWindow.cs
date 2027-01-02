@@ -54,6 +54,9 @@ public static class OverlayWindow
     /// <summary>Menaruh jendela tepat di belakang jendela lain; ikut selalu di atas bila jendela itu juga.</summary>
     public static void PlaceBelow(nint hwnd, nint above) => SetWindowPos(hwnd, above, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
 
+    /// <summary>Hanya perlu di Linux. Di sini perubahan urutan dikabarkan lewat WM_WINDOWPOSCHANGED, lalu dibetulkan dengan <see cref="PlaceBelow"/>.</summary>
+    public static void KeepBelow(nint hwnd, nint above) { }
+
     public static bool IsAbove(nint hwnd, nint other)
     {
         while ((other = GetWindow(other, 3)) != 0) if (other == hwnd) return true;

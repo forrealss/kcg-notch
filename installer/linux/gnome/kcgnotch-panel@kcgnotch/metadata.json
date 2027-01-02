@@ -1,0 +1,9 @@
+{
+  "uuid": "kcgnotch-panel@kcgnotch",
+  "name": "KCG Notch",
+  "description": "Hides the GNOME top panel while the KCG Notch top bar is on. The panel stays available in the Activities overview. Does nothing on its own.",
+  "url": "https://github.com/forrealss/kcg-notch",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "session-modes": ["user", "unlock-dialog"],
+  "version": 1
+}

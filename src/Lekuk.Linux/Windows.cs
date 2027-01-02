@@ -240,6 +240,59 @@ public static class OverlayWindow
         X11.Ask((nuint)hwnd, "_NET_RESTACK_WINDOW", 2, above, 1);
     }
 
+    private static readonly object TieLock = new();
+    private static (nint Below, nint Above) _tie;
+
+    /// <summary>
+    /// Menjaga jendela ini selalu di belakang jendela lain. GNOME menaikkan jendela jenis Dock setiap kali disentuh mouse, jadi menurunkannya
+    /// sesudah itu selalu terlambat. Yang dijaga hanya satu pasang: bar atas dan notch.
+    /// </summary>
+    /// <param name="above">0 melepasnya.</param>
+    public static void KeepBelow(nint hwnd, nint above)
+    {
+        if (hwnd <= 0 || !X11.IsReady) return;
+        lock (TieLock)
+        {
+            if (above <= 0)
+            {
+                if (_tie.Below != hwnd) return;
+                if (IsTied()) X11.Delete((nuint)_tie.Above, "WM_TRANSIENT_FOR");
+                _tie = default;
+                return;
+            }
+            _tie = (hwnd, above);
+        }
+        Tie();
+    }
+
+    private static bool IsTied() => X11.Longs((nuint)_tie.Above, "WM_TRANSIENT_FOR").FirstOrDefault() == _tie.Below;
+
+    /// <summary>
+    /// Jendela yang menginduk ke jendela lain selalu ditumpuk di atas induknya. Pengelola jendela melupakan induk yang sempat disembunyikan,
+    /// jadi ini diperiksa lagi setiap kali daftar atau urutan jendela berubah.
+    /// </summary>
+    internal static void Tie()
+    {
+        lock (TieLock)
+        {
+            if (_tie.Below <= 0) return;
+            nint[] order = X11.Longs(X11.Root, "_NET_CLIENT_LIST_STACKING");
+            int below = Array.IndexOf(order, _tie.Below), above = Array.IndexOf(order, _tie.Above);
+            bool tied = IsTied(), right = above > below;
+            if (below >= 0 && above >= 0)
+            {
+                // Desktop lain yang urutannya sudah benar dibiarkan.
+                if (right && (tied || !TopPanel.IsGnome)) return;
+                if (!tied) { X11.SetWindow((nuint)_tie.Above, "WM_TRANSIENT_FOR", (nuint)_tie.Below); return; }
+            }
+            if (!tied) return;
+            X11.Delete((nuint)_tie.Above, "WM_TRANSIENT_FOR");
+            if (below < 0 || above < 0) return;
+        }
+        // Nilai yang sama tidak dibaca ulang, jadi pengelola jendela diberi waktu melihat ikatannya lepas dulu.
+        _ = Task.Delay(50).ContinueWith(static _ => Tie(), TaskScheduler.Default);
+    }
+
     public static bool IsAbove(nint hwnd, nint other)
     {
         foreach (nint window in AppWindows.Front()) if (window == hwnd) return true; else if (window == other) return false;
@@ -360,7 +413,11 @@ public static class DisplayInfo
     public static (int X, int Y) Cursor()
     {
         if (!X11.IsReady) return default;
-        lock (X11.Lock) { _ = X11.XQueryPointer(X11.Display, X11.Root, out _, out _, out int x, out int y, out _, out _, out _); return (x, y); }
+        int x, y;
+        lock (X11.Lock) _ = X11.XQueryPointer(X11.Display, X11.Root, out _, out _, out x, out y, out _, out _, out _);
+        // Di Wayland letak dari X11 berhenti berubah begitu mouse berada di atas jendela Wayland.
+        if (_edge is not { } edge || !edge.Near && At(x, y) is var m && y - m.Top >= m.Height / 10 || !X11.Attributes(X11.Root, out var root)) return (x, y);
+        return ((int)(edge.X * root.Width), (int)(edge.Y * root.Height));
     }
 
     public static MonitorBounds AtCursor() { var (x, y) = Cursor(); return At(x, y); }
@@ -394,12 +451,39 @@ public static class DisplayInfo
     /// <summary>Bar milik KCG Notch sendiri ikut mengurangi ruang yang dilaporkan desktop, jadi selama itu tinggi panelnya memakai yang terakhir diketahui.</summary>
     internal static void Hold(string device, bool on) { lock (Panels) Held[device] = on ? long.MaxValue : Environment.TickCount64 + 1500; }
 
+    /// <summary>Panel GNOME sedang disembunyikan atas permintaan KCG Notch; lihat TopPanel.</summary>
+    internal static bool IsPanelHidden { get; private set; }
+
+    /// <param name="share">Tinggi panel yang kembali, sebagai bagian dari tinggi layar utama.</param>
+    internal static void HidePanel(bool hidden, double share)
+    {
+        var main = Primary();
+        lock (Panels)
+        {
+            IsPanelHidden = hidden;
+            if (hidden) return;
+            _edge = null;
+            // Desktop baru melaporkan ruangnya sesaat kemudian, dan selama bar memesan tempat panelnya tidak terbaca dari sana.
+            Panels.Clear(); // layar utamanya bisa sudah berganti selama panelnya tersembunyi
+            Panels[main.Device] = share is > 0 and <= 0.125 ? (int)Math.Round(share * main.Height) : 0;
+            Held[main.Device] = Math.Max(Held.GetValueOrDefault(main.Device), Environment.TickCount64 + 1500);
+        }
+    }
+
+    private sealed record Edge(bool Near, double X, double Y);
+    private static volatile Edge? _edge;
+
+    /// <summary>Letak mouse menurut GNOME, sebagai bagian dari seluruh layar. Hanya dikabarkan di dekat tepi atas (sepersepuluh layar) dan saat meninggalkannya.</summary>
+    internal static void PointAt(bool near, double x, double y) => _edge = new(near, x, y);
+
     /// <summary>
     /// Tepi teratas yang boleh dipakai notch dan bar: tepat di bawah panel desktop bila ada di atas, seperti di GNOME.
     /// Panel GNOME selalu digambar di atas jendela biasa, jadi notch di tepi layar akan tertutup.
     /// </summary>
     public static int TopOf(MonitorBounds monitor)
     {
+        // Panel GNOME hanya ada satu, jadi selama ia tersembunyi tidak ada layar yang perlu menyisakan tempat.
+        if (IsPanelHidden) return monitor.Top;
         lock (Panels)
         {
             if (Held.GetValueOrDefault(monitor.Device) <= Environment.TickCount64)

@@ -127,6 +127,12 @@ public partial class SettingsWindow
         Header("Bar atas");
         Toggle("Tampilkan bar atas", s.BarOn, (x, v) => x.BarOn = v);
         Note("Bar tipis di belakang notch, terpisah dari Dock. Aplikasi yang memakai menu klasik Windows, seperti File dan Edit, menunya ikut tampil di sini.");
+        if (Ui.Native.ReplacesPanel is { } ready)
+        {
+            Toggle("Gantikan panel atas GNOME", s.BarReplacePanel, (x, v) => x.BarReplacePanel = v);
+            if (ready) Note("Selama bar atas menyala, panel GNOME beserta ikonnya hanya tampil di ringkasan Aktivitas (tombol Super).");
+            else Note("Ekstensi GNOME milik KCG Notch belum aktif. Setelah KCG Notch dipasang, keluar dari sesi lalu masuk lagi. Bila masih begini, nyalakan KCG Notch di aplikasi Ekstensi.");
+        }
         Toggle("Tampilkan di semua layar", s.BarAllScreens, (x, v) => x.BarAllScreens = v);
         Toggle("Tampilkan bar dan notch saat kursor di tepi atas", s.BarAutoHide, (x, v) => { x.BarAutoHide = v; Dispatcher.BeginInvoke(Build); });
         if (!s.BarAutoHide) Toggle("Sembunyikan saat jendela dimaksimalkan", s.BarHideMaximized, (x, v) => x.BarHideMaximized = v);

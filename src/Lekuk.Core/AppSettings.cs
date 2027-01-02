@@ -382,6 +382,8 @@ public sealed class AppSettings
     public bool BarDate { get; set; } = true;
     public bool BarSeconds { get; set; }
     public bool BarBatteryPercent { get; set; } = true;
+    /// <summary>Panel atas GNOME disembunyikan selama bar menyala. Hanya berlaku di Linux.</summary>
+    public bool BarReplacePanel { get; set; } = true;
 
     public bool StageOn { get; set; }
     public StageSide StageSide { get; set; } = StageSide.Left;

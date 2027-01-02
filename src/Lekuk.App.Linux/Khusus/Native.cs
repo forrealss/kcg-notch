@@ -28,6 +28,7 @@ public static class Native
     public static void Repaint(ImageBrush brush) { var image = brush.ImageSource; brush.ImageSource = null; brush.ImageSource = image; }
     public static bool SeesPasswords => false;
     public static bool Skips(string label) => Words.Skipped.Contains(label);
+    public static bool? ReplacesPanel => Lekuk.Platform.TopPanel.IsGnome ? Lekuk.Platform.TopPanel.IsReady : null;
     public static string Curl => "/usr/bin/curl";
 
     public static RelativePoint Origin(double x, double y) => new(x, y, RelativeUnit.Relative);

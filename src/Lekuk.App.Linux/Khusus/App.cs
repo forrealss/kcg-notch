@@ -27,6 +27,7 @@ public sealed class App : Application
     private Docking.BarHost? _bar;
     private Spotlight.SpotlightHost? _spotlight;
     private Docking.StageHost? _stage;
+    private TopPanel? _panel;
 
     static App()
     {
@@ -122,6 +123,7 @@ public sealed class App : Application
         _bar = new(_services, _dock);
         _spotlight = new(_services, _dock);
         _stage = new(_services, _dock);
+        ReplacePanel();
         _services.StartClock();
         _services.Start();
         _tray = new TrayIcon(window, _services, Quit);
@@ -132,6 +134,19 @@ public sealed class App : Application
         else if (s.KeepOpen) window.Reveal();
         else if (s.Greeting) window.Greet(T("Halo"));
         if (Program.CustomFolder is null) _services.Updates.Start();
+    }
+
+    // Panel GNOME hanya digantikan selama bar atas menyala; notch saja tidak memuat jam dan menu sistemnya.
+    private void ReplacePanel()
+    {
+        var settings = _services!.Settings;
+        var panel = _panel = new();
+        panel.Changed += () => Dispatcher.UIThread.Post(Microsoft.Win32.SystemEvents.DisplayChanged);
+        settings.Changed += Ask;
+        Ask();
+        _ = panel.StartAsync();
+
+        void Ask() => panel.Want(settings.Current is { BarOn: true, BarReplacePanel: true });
     }
 
     private void Quit()
@@ -212,6 +227,7 @@ public sealed class App : Application
     {
         _stopping = true;
         _tray?.Dispose();
+        _panel?.Dispose(); // panelnya kembali sendiri begitu program ini selesai
         _stage?.Dispose();
         _spotlight?.Dispose();
         _bar?.Dispose();

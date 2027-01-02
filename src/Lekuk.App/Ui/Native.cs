@@ -13,6 +13,9 @@ public static class Native
     /// <summary>Pengaturan yang tidak ada artinya di sistem ini, menurut teks Indonesianya.</summary>
     public static bool Skips(string label) => false;
 
+    /// <summary>Bar atas bisa menggantikan panel milik desktop, dan apakah perantaranya siap. Null bila desktopnya tidak punya panel seperti itu.</summary>
+    public static bool? ReplacesPanel => null;
+
     /// <summary>Program curl bawaan sistem.</summary>
     public static string Curl => System.IO.Path.Combine(Environment.SystemDirectory, "curl.exe");
 

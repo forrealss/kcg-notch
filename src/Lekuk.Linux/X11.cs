@@ -111,6 +111,26 @@ internal static class X11
         }
     }
 
+    internal static void SetWindow(nuint window, string property, nuint value)
+    {
+        if (!IsReady) return;
+        lock (Lock)
+        {
+            _ = XChangeProperty(Display, window, Atom(property), 33, 32, 0, [(nint)value], 1);
+            _ = XFlush(Display);
+        }
+    }
+
+    internal static void Delete(nuint window, string property)
+    {
+        if (!IsReady) return;
+        lock (Lock)
+        {
+            _ = XDeleteProperty(Display, window, Atom(property));
+            _ = XFlush(Display);
+        }
+    }
+
     /// <summary>Permintaan ke pengelola jendela, sesuai standar EWMH.</summary>
     internal static void Ask(nuint window, string message, params nint[] data)
     {
@@ -174,6 +194,7 @@ internal static class X11
     [DllImport(Lib)] internal static extern nuint XDefaultRootWindow(nint display);
     [DllImport(Lib)] internal static extern nuint XInternAtom(nint display, [MarshalAs(UnmanagedType.LPUTF8Str)] string name, int onlyIfExists);
     [DllImport(Lib)] internal static extern int XGetWindowProperty(nint display, nuint window, nuint property, nint offset, nint length, int delete, nuint type, out nuint actual, out int format, out nuint count, out nuint left, out nint data);
+    [DllImport(Lib)] internal static extern int XDeleteProperty(nint display, nuint window, nuint property);
     [DllImport(Lib)] internal static extern int XChangeProperty(nint display, nuint window, nuint property, nuint type, int format, int mode, nint[] data, int count);
     [DllImport(Lib)] internal static extern int XSendEvent(nint display, nuint window, int propagate, nint mask, ref ClientMessage e);
     [DllImport(Lib)] internal static extern int XFree(nint data);

@@ -47,7 +47,7 @@ Tidak perlu hak administrator. Versi baru ditawarkan otomatis. Pengguna HanzDeck
 
 ## Memasang di Linux (beta)
 
-Butuh Linux 64-bit dengan X11, atau Wayland dengan XWayland. Unduh `KcgNotch-...-linux-x64.tar.gz` dari [daftar rilis](https://github.com/forrealss/kcg-notch/releases), buka arsipnya, lalu jalankan `./pasang.sh` tanpa `sudo`.
+Butuh Linux 64-bit dengan X11, atau Wayland dengan XWayland. Unduh `KcgNotch-...-linux-x64.tar.gz` dari [daftar rilis](https://github.com/forrealss/kcg-notch/releases), buka arsipnya, lalu jalankan `./pasang.sh` tanpa `sudo`. Di GNOME, keluar dari sesi lalu masuk lagi sesudahnya, supaya bar atas bisa menggantikan panel bawaannya.
 
 Versi ini baru diuji otomatis dengan layar tiruan, belum di desktop Linux asli. Perbedaannya dengan Windows ada di [LINUX.md](LINUX.md).
 

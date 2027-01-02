@@ -4,6 +4,8 @@
 
 Tombol Menu Mulai di Dock dan bar atas kini membuka Spotlight.
 
+**Di GNOME, bar atas bisa menggantikan panel bawaannya.** Setelah memasang, keluar dari sesi lalu masuk lagi, dan nyalakan bar atas di Pengaturan. Panel aslinya tetap muncul saat tombol Super ditekan.
+
 Pengguna Windows: ini bukan untuk Anda, tetap pakai [rilis Windows terbaru](https://github.com/forrealss/kcg-notch/releases/latest).
 
 ## Pasang
@@ -38,9 +40,9 @@ Semuanya opsional. Tanpa program ini, KCG Notch tetap jalan dan hanya fitur itu 
 
 ## Yang memang berbeda dari Windows
 
-- Di GNOME dan desktop lain yang panelnya di atas, notch menempel tepat di bawah panel itu, bukan di tepi layar
+- Di GNOME dan desktop lain yang panelnya di atas, notch menempel tepat di bawah panel itu, bukan di tepi layar. Di GNOME 45 sampai 51, panelnya digantikan selama bar atas menyala; ini bisa dimatikan di Pengaturan, bagian Bar atas
 - Spotlight, kolom cari di tengah layar, dibuka dengan Ctrl+Alt+F. Tombol Super dan Alt+Spasi tetap milik desktopnya
-- Panel atau taskbar bawaan desktop tidak bisa disembunyikan, dan menu aplikasi lain tidak tampil di bar atas
+- Selain panel atas GNOME, panel atau taskbar bawaan desktop tidak bisa disembunyikan, dan menu aplikasi lain tidak tampil di bar atas
 - Di Wayland, pintasan global, daftar jendela, dan Dock hanya melihat aplikasi X11. Paling lengkap di sesi X11
 - Di Wayland, tombol Buka kunci pada lirik melayang bisa tidak muncul. Kuncinya tetap bisa dibuka dari halaman Musik di notch atau Pengaturan
 - Ikon tray di GNOME butuh ekstensi AppIndicator, yang sudah ada di Ubuntu
@@ -53,7 +55,7 @@ Daftar lengkapnya di [LINUX.md](https://github.com/forrealss/kcg-notch/blob/@TAG
 2. Area kosong di kiri dan kanan notch tetap bisa diklik
 3. Lagu di pemutar yang biasa dipakai: judul, sampul, jeda, lirik
 4. Volume, kecerahan, Wi-Fi, dan Bluetooth di Pusat Kontrol
-5. Dock, bar atas, dan widget dari Pengaturan
+5. Dock, bar atas, dan widget dari Pengaturan. Di GNOME: bar atas menggantikan panel bawaannya, dan panel itu kembali setelah KCG Notch ditutup
 6. Pintasan, misalnya Ctrl+Alt+N dan Ctrl+Shift+A untuk tangkapan layar
 7. Lirik melayang: dikunci, dibuka lagi dengan menunjuk liriknya atau Ctrl+Alt+K, dan diklik dua kali untuk layar penuh
 8. Spotlight dengan Ctrl+Alt+F: langsung bisa diketik, menutup dengan Esc atau klik di luar, dan panah bawah membuka semua aplikasi

@@ -56,7 +56,7 @@ public static class Messages
 
     private static unsafe void Loop()
     {
-        nuint active = X11.Atom("_NET_ACTIVE_WINDOW"), list = X11.Atom("_NET_CLIENT_LIST"), desktop = X11.Atom("_NET_CURRENT_DESKTOP"), area = X11.Atom("_NET_WORKAREA");
+        nuint active = X11.Atom("_NET_ACTIVE_WINDOW"), list = X11.Atom("_NET_CLIENT_LIST"), order = X11.Atom("_NET_CLIENT_LIST_STACKING"), desktop = X11.Atom("_NET_CURRENT_DESKTOP"), area = X11.Atom("_NET_WORKAREA");
         nint[] space = X11.Longs(X11.Root, "_NET_WORKAREA");
         long* e = stackalloc long[32];
         nint last = 0;
@@ -84,6 +84,7 @@ public static class Messages
                     space = now;
                     LayoutChanged?.Invoke();
                 }
+                else if (atom == order) OverlayWindow.Tie();
                 else if ((atom == list || atom == desktop) && _shellWindow != 0) Post(_shellWindow, ShellEvents.Message, ShellEvents.Created);
             }
             else if (type == ConfigureNotify) LayoutChanged?.Invoke();

@@ -85,7 +85,7 @@ Status yang dipakai:
 
 | Fitur | Linux | Catatan |
 | --- | --- | --- |
-| Bentuk, tema, dan animasi notch | Sebagian | Bila desktopnya punya panel di tepi atas, seperti GNOME, notch menempel tepat di bawah panel itu. Tanpa compositor sudutnya siku. Lulus di Ubuntu dengan layar tiruan. Belum dicoba di desktop asli. |
+| Bentuk, tema, dan animasi notch | Sebagian | Bila desktopnya punya panel di tepi atas, seperti GNOME, notch menempel tepat di bawah panel itu, kecuali bar atas menggantikannya. Di Wayland dengan penunjuk absolut, misalnya di mesin virtual, notch bisa tetap terbuka setelah mouse pergi, karena XWayland tidak mengabarkannya; mouse biasa tidak terpengaruh. Tanpa compositor sudutnya siku. Lulus di Ubuntu dengan layar tiruan. Belum dicoba di desktop asli. |
 | Buka dengan ditunjuk atau diklik, dan sematan | Sebagian | Lulus di Ubuntu dengan layar tiruan. Belum dicoba di desktop asli. |
 | Slot di notch tertutup dan cincin status | Sebagian | Belum dicoba di desktop asli. |
 | Notch tipis, minimal, dan sembunyi saat layar penuh | Sebagian | Di Wayland, layar penuh aplikasi Wayland tidak terbaca. Belum dicoba di desktop asli. |
@@ -98,8 +98,9 @@ Status yang dipakai:
 | Perkenalan, tur, dan sapaan | Sebagian | Belum dicoba di desktop asli. |
 | Ikon tray | Sebagian | GNOME butuh ekstensi AppIndicator (sudah ada di Ubuntu). Tanpa tray, tutup lewat `kcgnotch --tutup` atau klik kanan ikon aplikasinya. |
 | Dock dan Stage | Sebagian | Animasi memperkecil jendela digambar desktopnya sendiri. Jendela aplikasi Wayland tidak terlihat. Belum dicoba di desktop asli. |
-| Menyembunyikan taskbar | Tidak berlaku | Tiap desktop punya panel sendiri dan tidak ada cara umum untuk menyembunyikannya. |
-| Bar atas | Sebagian | Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Panel Avalonia sudah memakai `Topmost`. Belum dicoba di desktop asli. |
+| Menyembunyikan taskbar | Tidak berlaku | Tiap desktop punya panel sendiri dan tidak ada cara umum untuk menyembunyikannya. Panel atas GNOME punya caranya sendiri, lihat "Menggantikan panel GNOME". |
+| Bar atas | Sebagian | GNOME menaikkan bar setiap kali disentuh mouse, jadi notch diikat ke bar (`OverlayWindow.KeepBelow`) supaya selalu di atasnya. Di Wayland, sembunyi otomatis hanya bisa diandalkan bila panel GNOME digantikan, karena letak mouse di atas jendela Wayland tidak terbaca. Bila monitor lain berada tepat di atas layar utama, ruang kerja monitor itu rusak selama bar memesan tempat. Menu aplikasi lain (File, Edit) dan ikon tersembunyi milik aplikasi lain tidak ada. Panel Avalonia sudah memakai `Topmost`. Belum dicoba di desktop asli. |
+| Menggantikan panel GNOME | Sebagian | Khusus Linux. Selama bar atas menyala, panel GNOME disembunyikan ekstensi `kcgnotch-panel`, yang dipasang `pasang.sh` dan baru aktif setelah masuk sesi lagi. Panel dan ikon tray di dalamnya tetap tampil di ringkasan Aktivitas. Ekstensinya juga mengabarkan mouse di dekat tepi atas, supaya bar yang sembunyi otomatis bisa muncul di Wayland. GNOME 45 sampai 51; lulus di GNOME 46 dan 51 tanpa layar. Di GNOME 46, area klik bar yang sembunyi otomatis terbaca terbalik: barnya tampil tetapi kliknya bisa tembus, dan saat sembunyi tempatnya masih menangkap klik. Di desktop asli (GNOME 51.2, skala 125%) panelnya sudah tergantikan; sembunyi otomatis belum dicoba di sana. |
 | Tombol Menu Mulai | Sebagian | Di Dock dan bar atas, membuka Spotlight. Sematan awalnya tidak diambil dari desktop. Belum dicoba di desktop asli. |
 | Spotlight | Sebagian | Tombol Super tetap milik desktopnya; buka lewat Ctrl+Alt+F, tombol Menu Mulai atau ikon cari di Dock dan bar, atau tray. Pengaturan sistem yang bisa dicari hanya yang punya padanan di desktop Linux. Belum dicoba di desktop asli. |
 | Widget desktop | Sebagian | Belum dicoba di desktop asli. |

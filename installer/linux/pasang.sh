@@ -44,6 +44,25 @@ if [ "${1:-}" = "--mulai-otomatis" ]; then
     sed "s|@BERKAS@\"|$tujuan/kcgnotch\" --mulai|" "$asal/kcgnotch.desktop" | sed '/^Actions=/d; /^\[Desktop Action/,$d' > "$atur/autostart/kcgnotch.desktop"
 fi
 
+# Ekstensi kecil yang menyembunyikan panel GNOME selama bar atas KCG Notch menyala; panelnya tidak bisa disembunyikan dari luar GNOME Shell.
+ekstensi=kcgnotch-panel@kcgnotch
+masuk_lagi=
+if command -v gnome-shell > /dev/null 2>&1 && [ -d "$asal/gnome/$ekstensi" ]; then
+    rumah=$data/gnome-shell/extensions/$ekstensi
+    if [ ! -d "$rumah" ]; then masuk_lagi=1; fi
+    rm -rf "$rumah"
+    mkdir -p "$data/gnome-shell/extensions"
+    cp -R "$asal/gnome/$ekstensi" "$rumah"
+    # Hanya dinyalakan saat pertama dipasang, supaya pembaruan tidak menyalakan lagi yang sengaja dimatikan pengguna.
+    if [ -n "$masuk_lagi" ] && daftar=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null); then
+        case $daftar in
+            *"'$ekstensi'"*) ;;
+            *"'"*) gsettings set org.gnome.shell enabled-extensions "${daftar%]}, '$ekstensi']" || true ;;
+            *) gsettings set org.gnome.shell enabled-extensions "['$ekstensi']" || true ;;
+        esac
+    fi
+fi
+
 # Dulu bernama HanzDeck. Datanya tetap dipakai, jadi yang dipindahkan hanya program dan pintasannya.
 lama=$HOME/.local/lib/hanzdeck
 if [ -f "$atur/autostart/hanzdeck.desktop" ]; then
@@ -61,3 +80,4 @@ if [ -e "$lama/hanzdeck" ]; then
 fi
 
 echo "KCG Notch terpasang. Buka dari menu aplikasi, atau jalankan: $HOME/.local/bin/kcgnotch"
+if [ -n "$masuk_lagi" ]; then echo "Supaya bar atas bisa menggantikan panel GNOME, keluar dari sesi lalu masuk lagi."; fi

@@ -63,10 +63,12 @@ Satu repo, satu nomor versi, dan satu kode tampilan. WPF tidak berjalan di Linux
 - Linux memakai X11. Di Wayland ia berjalan lewat XWayland, karena layer-shell belum ada di rilis Avalonia (PR #22945).
 - Jendela transparan bertipe *dock* supaya tidak merebut fokus. Di X11 seluruh kotaknya menangkap klik, jadi `Khusus/ClickArea.cs` menghitung bagian yang tergambar dan meneruskannya lewat XFixes.
 - Panel GNOME selalu di atas jendela biasa, jadi notch dan bar menempel di bawah panel itu (`DisplayInfo.TopOf`).
+- GNOME menaikkan jendela jenis Dock setiap kali disentuh mouse. Supaya bar tidak menutupi notch, notch dijadikan anak bar lewat `WM_TRANSIENT_FOR` (`OverlayWindow.KeepBelow`), dan ikatannya dipasang lagi setiap kali bar sempat disembunyikan. Menurunkan bar sesudahnya selalu terlambat satu frame atau lebih.
+- Selama bar atas menyala, panel itu disembunyikan ekstensi GNOME Shell di `installer/linux/gnome`, satu-satunya cara yang ada. `TopPanel` memintanya lewat D-Bus, dan ekstensinya mengembalikan panel begitu sambungan KCG Notch putus. Ekstensi yang sama mengabarkan mouse di dekat tepi atas, yang di Wayland tidak terlihat dari XWayland. Jendela *override-redirect* memang bisa menutupi panel tanpa ekstensi, tetapi di Wayland tidak bisa menerima ketikan. Setiap GNOME baru perlu ditambahkan di `shell-version` setelah `uji-gnome.sh` lulus.
 - Data di `~/.local/share/hanzdeck`, hanya bisa dibaca pemiliknya. Pemasangan per pengguna, tanpa root.
 - Sampul lagu hanya dari berkas biasa, HTTPS, atau data gambar, paling besar 20 MB, karena alamatnya bisa berasal dari halaman web.
 - API key dan alamat kalender disimpan lewat Secret Service (GNOME Keyring atau KWallet), tidak pernah ke berkas biasa.
-- Paket: `sh installer/linux/buat.sh`. Uji di layar X11 tiruan: `installer/linux/uji*.sh`, dijalankan otomatis oleh `.github/workflows/periksa.yml`.
+- Paket: `sh installer/linux/buat.sh`. Uji di layar X11 tiruan: `installer/linux/uji*.sh`, dan di GNOME sungguhan tanpa layar: `uji-gnome.sh`. Semuanya dijalankan otomatis oleh `.github/workflows/periksa.yml`.
 
 Yang belum sama dengan Windows dicatat di `LINUX.md`. Belum diuji di desktop Linux sungguhan.
 

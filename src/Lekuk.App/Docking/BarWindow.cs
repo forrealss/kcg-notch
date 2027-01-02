@@ -160,7 +160,9 @@ public sealed class BarWindow : Window
     private void StayBehindNotch()
     {
         if (_hwnd == 0 || Fixed is not null) return;
-        if (_app.NotchHandle() is not (var notch and not 0)) OverlayWindow.SetTopmost(_hwnd, true);
+        nint notch = _app.NotchHandle();
+        OverlayWindow.KeepBelow(_hwnd, _shared ? notch : 0);
+        if (notch == 0) OverlayWindow.SetTopmost(_hwnd, true);
         else if (!OverlayWindow.IsAbove(notch, _hwnd)) OverlayWindow.PlaceBelow(_hwnd, notch);
     }
 
@@ -190,6 +192,7 @@ public sealed class BarWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _bar?.Release();
+        OverlayWindow.KeepBelow(_hwnd, 0);
         _hwnd = 0;
         base.OnClosed(e);
     }
